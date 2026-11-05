@@ -46,12 +46,18 @@ const ALLOWED = ["http://www.w3.org", "https://bfgtools.kuldare.com"];
    room relay of its Opponent's fleet, services/relay); the
    policies are written per path because Cloudflare merges same-named headers
    of several rules, and two CSPs mean the stricter wins. */
-const CSP_APP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; " +
-  "font-src data:; connect-src 'none'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+/* Visitor counts (prototype, 5.11.2026): the zone injects Cloudflare's
+   cookieless Web Analytics beacon into every page a browser gets, but this
+   policy blocked it, so the Registry had no counts. It now allows the beacon
+   (kit.BEACON) and nothing else: the page's own code still connects nowhere
+   (the build's external-address guard), only the beacon reports page loads to
+   /cdn-cgi/rum. Revert this commit to go back to connect-src 'none'. */
+const CSP_APP = "default-src 'none'; script-src 'unsafe-inline' " + kit.BEACON.script + "; style-src 'unsafe-inline'; img-src 'self' data:; " +
+  "font-src data:; connect-src " + kit.BEACON.connect + "; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 const CSP_SEND = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; " +
   "connect-src wss://play-relay.kuldare.com; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
-const CSP_PLAY = "default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; " +
-  "font-src data:; connect-src 'self' wss://play-relay.kuldare.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; " +
+const CSP_PLAY = "default-src 'none'; script-src 'self' 'unsafe-inline' " + kit.BEACON.script + "; style-src 'unsafe-inline'; img-src 'self' data:; " +
+  "font-src data:; connect-src " + kit.BEACON.connect + " wss://play-relay.kuldare.com; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; " +
   "form-action 'none'; frame-ancestors 'self'";
 const HEADERS = `/*
   X-Content-Type-Options: nosniff

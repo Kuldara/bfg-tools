@@ -187,10 +187,12 @@ ${page}
 }
 
 /* Cloudflare Web Analytics: the zone injects its cookieless beacon into the
-   pages it serves, and the visitor counts of Boarding, Scenario Library and
-   the Battlezone Generator come from it. Their CSPs allow it (the Registry and
-   the Meta Almanac keep theirs closed: connect-src 'none'). The beacon reports
-   to the site's own /cdn-cgi/rum, hence 'self'. */
+   pages a browser gets (a request without a browser's Accept and user agent,
+   curl's, gets the page without it), and the visitor counts come from it.
+   The CSPs of Boarding, Scenario Library, the Battlezone Generator, and since
+   5.11.2026 the Registry and Play allow it; the Meta Almanac's (made in its
+   private project) still blocks it. The beacon reports to the site's own
+   /cdn-cgi/rum, hence 'self'. */
 const BEACON = { script: "https://static.cloudflareinsights.com", connect: "'self' https://cloudflareinsights.com" };
 
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
