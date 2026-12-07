@@ -1,7 +1,7 @@
 import { appState } from "./state.js";
 import { wepClass } from "./setup.js";
 import { OPT, PLAY_VERSION, TRACK, builderRaw, lsGet } from "./storage.js";
-import { $, MID, TIMES, fnv } from "./helpers.js";
+import { $, MID, TIMES, deepen, fnv } from "./helpers.js";
 import { fleetFactsNow, fleetPoints, fleetsIn, parseDoc, resolveFleet } from "./fleet-document.js";
 import { KEY_WAKE, SQN_LETTERS, cmdShips, builderTool, carriersOf, cmdsAboard, coCmd, grpHTML, grpLabel, isEscGrp, ldPlanOf, ldRollers, loadPlay, preCounts, preRollsOf, sqnShip, toolBtn, wl2Box, wlExtra, wlTag,
   bbPartners, cmdCrown, cmdGone, isWarlord, isApplied, isBbSwapper, isClanzWarlord, isFreeCard, paidModels, skwHead, skwLd, skwName, skwUnits, swapPlay, swapRecs, tiddlaHeads, wlPartners, wlShip, ygChoice, ygEligible, ygFree } from "./game-state.js";
@@ -714,7 +714,7 @@ export function rosterRows(){
   /* A fleet without a commander has no flagship card to carry its re-rolls:
      they get a line of their own at the head of the roster. */
   const frr = fleetRR();
-  if(frr) out.unshift(`<section class="row" style="--kd:${factionCols(appState.G.ln, "")[0]};--km:${factionCols(appState.G.ln, "")[1]};padding:6px 8px 6px 10px">
+  if(frr) out.unshift(`<section class="row" style="--kd:${factionCols(appState.G.ln, "")[0]};--km:${deepen(factionCols(appState.G.ln, "")[1])};padding:6px 8px 6px 10px">
       <div class="r1"><span class="tag">RR</span><div class="name" style="min-height:32px"><b>Fleet re-rolls</b><small style="white-space:normal">${esc(frr.text)} ${MID} Fleets p. ${frr.page}</small></div></div>${rrBoxesHTML(-1)}</section>`);
   return out;
 }
@@ -835,7 +835,7 @@ export function renderGroupHead(letter, ms){
   /* an escort squadron off the table, not destroyed: card B (user 4.11.2026) */
   const gone = j => PLAY.destroyed(appState.U[j].R, appState.G.st[j]);
   const gDis = escG && ms.every(j => appState.G.st[j].disengaged || gone(j)) && !ms.every(gone);
-  return `<section class="row grp-hd${escG ? " esc" : ""}${gDis ? " dis" : ""}" data-g="${esc(letter)}" style="--kd:${kd};--km:${km};--sq:${sqColor(letter)}">
+  return `<section class="row grp-hd${escG ? " esc" : ""}${gDis ? " dis" : ""}" data-g="${esc(letter)}" style="--kd:${kd};--km:${deepen(km)};--sq:${sqColor(letter)}">
     <div class="r1"><span class="tag grp">SQN ${lab}</span>
       <div class="name"><b>${escG ? "Escort squadron " + lab + " " + TIMES + alive.reduce((a, n) => a + n, 0) + " of " + total : "Squadron " + lab}</b><small>${members}${from.idx != null ? " " + MID + " Ld of " + esc(names[from.idx]) + " (p. 95)" : ""}</small></div>
       ${ldTile(ms[0])}
@@ -886,7 +886,7 @@ export function squadronTable(units, names){
     const lost = struck.length ? (nums.length || bands ? " + " : "") + struck.map(s => `<s>${s.now}</s>`).join(" + ") : "";
     const why = struck.length ? " " + MID + " " + struck.map(s => esc(who(s.ship)) + ": " + esc(String(s.name).toLowerCase()) + " " + esc(s.why)).join("; ") : "";
     return `<tr>
-      <td class="bd"><span class="bg" style="--bd:${badge}">${letter}</span></td>
+      <td class="bd"><span class="bg" style="--bd:${deepen(badge)}">${letter}</span></td>
       <td class="st">${r.total}</td>
       <td class="hf">${half}</td>
       <td class="rg">${esc(shortRange(r.range))}</td>
@@ -1015,7 +1015,7 @@ export const ruleCount = R => (R.hulls | 0) + " " + R.ruleCard.each + ((R.hulls 
 export function renderRuleRow(i){
   const R = appState.U[i].R, rc = R.ruleCard;
   const [kd, km] = factionCols(appState.G.ln, "");
-  return `<section class="row" data-u="${i}" style="--kd:${kd};--km:${km}">
+  return `<section class="row" data-u="${i}" style="--kd:${kd};--km:${deepen(km)}">
     <div class="r1"><span class="tag">DEF${TIMES}${PLAY.tickUnit(R) ? PLAY.alive(appState.G.st[i]) : (R.hulls | 0)}</span>
       <button class="name" data-act="sheet" data-i="${i}"><b>${esc(unitName(i))}</b><small>${esc(ruleCount(R))} ${MID} ${R.points | 0} pts ${MID} Fleets p. ${rc.page}</small></button></div>
     <p class="lead">${esc(rc.lead || "")}</p>
@@ -1027,7 +1027,7 @@ export function renderRuleRow(i){
 export function renderRuleSheet(i){
   const R = appState.U[i].R, st = appState.G.st[i], rc = R.ruleCard;
   const [kd, km] = factionCols(appState.G.ln, "");
-  return `<div class="sheet" style="--kd:${kd};--km:${km}">
+  return `<div class="sheet" style="--kd:${kd};--km:${deepen(km)}">
     <div class="sh-hd"><div class="t"><h2>${esc(unitName(i))}</h2><p>${esc(ruleCount(R))} | pg. ${rc.page} | ${R.points | 0} pts</p></div><button class="x" data-act="closesheet" aria-label="Close">${CLOSE_X}</button></div>
     <div class="sh-body"><p class="lead">${esc(rc.lead || "")}</p>
       <div class="sec">${ruleTrack(i)}</div>
@@ -1040,11 +1040,11 @@ export function renderRow(i, inGroup){
   if(R.kind === "commander"){
     /* aboard a ship the commander rides on that card (J233: every one) */
     if((appState.G.flag != null && i === appState.G.cmd) || (appState.G.on && appState.G.on[i] != null)) return "";
-    return `<section class="row" style="--kd:${factionCols(appState.G.ln, "")[0]};--km:${factionCols(appState.G.ln, "")[1]};padding:6px 8px 6px 10px">
+    return `<section class="row" style="--kd:${factionCols(appState.G.ln, "")[0]};--km:${deepen(factionCols(appState.G.ln, "")[1])};padding:6px 8px 6px 10px">
       <div class="r1"><span class="tag">CMD</span><div class="name" style="min-height:32px"><b>${esc(unitName(i))}</b><small style="white-space:normal">${esc(R.rerolls && R.rerolls.text || "")}</small></div></div>${rrBoxesHTML(i)}</section>`;
   }
   if(R.kind !== "ship" && R.ruleCard) return renderRuleRow(i);
-  if(R.kind !== "ship") return `<section class="row" style="--kd:var(--line);--km:var(--ink-3);padding:6px 8px 6px 10px"><div class="r1"><span class="tag">+</span><div class="name" style="min-height:32px"><b>${esc(unitName(i))}</b><small>fleet entry, ${R.points | 0} pts</small></div></div></section>`;
+  if(R.kind !== "ship") return `<section class="row" style="--kd:var(--line);--km:#4A5B4E;padding:6px 8px 6px 10px"><div class="r1"><span class="tag">+</span><div class="name" style="min-height:32px"><b>${esc(unitName(i))}</b><small>fleet entry, ${R.points | 0} pts</small></div></div></section>`;
   const v = PLAY.view(R, st, appState.G.fleet);
   const [kd, km] = factionCols(R.entry ? R.entry.list : appState.G.ln, R.source.faction || "");
   const esq = v.escort;
@@ -1097,7 +1097,7 @@ export function renderRow(i, inGroup){
   const r1tail = compact
     ? (v.destroyed ? "" : (inGroup ? (esq ? "" : ownLdTile(i, true)) : ldTile(i, "", true)) + (esq ? "" : `<button class="crit cmini" data-act="pop" data-i="${i}" data-arg="crit" ${v.quadGone ? "disabled" : ""}>Crit<small>${critLine}</small></button>`) + (inGroup ? "" : playedBtn(i, v)))
     : (v.destroyed ? "" : inGroup ? (esq ? "" : ownLdTile(i)) : ldTile(i) + playedBtn(i, v));
-  return `<section class="${cls}" data-u="${i}" style="--kd:${kd};--km:${km}${sqc ? ";--sq:" + sqc : ""}">
+  return `<section class="${cls}" data-u="${i}" style="--kd:${kd};--km:${deepen(km)}${sqc ? ";--sq:" + sqc : ""}">
     <div class="r1"><span class="tag">${classTag(R)}</span>${esq ? `<span class="cnt" title="${v.alive} ${v.alive === 1 ? "ship" : "ships"} left">${TIMES}${v.alive}</span>` : ""}${inGroup ? `<span class="tag sq" title="Squadron ${grpHTML(appState.G.grp[i])}">SQN ${grpHTML(appState.G.grp[i])}</span>` : ""}${wlTag(i)}
       <button class="name" data-act="sheet" data-i="${i}"><b>${esc(unitName(i))}</b><small>${esc(sub)}</small></button>
       ${blastBtn}${r1tail}${actBtn}</div>
@@ -1324,7 +1324,7 @@ export function renderSheet(i){
   /* a ship that is a rule (the fire ship, Fleets p. 516): its steps are
      its armament, always on the card */
   const ruleSec = R.ruleCard ? `<div class="sec"><h3>${esc(R.ruleCard.title)}<em>Fleets p. ${R.ruleCard.page}</em></h3><p class="lead">${esc(R.ruleCard.lead || "")}</p>${ruleSteps(R)}</div>` : "";
-  return `<div class="sheet" style="--kd:${kd};--km:${km}">
+  return `<div class="sheet" style="--kd:${kd};--km:${deepen(km)}">
     <div class="sh-hd"><div class="t"><input class="shnm" type="text" data-nm="${i}" value="${esc(unitName(i))}" placeholder="${esc(baseName(i))}" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Name of this ship in the game"><p>${esc(sub)}</p></div>${ldTile(i)}<button class="x" data-act="closesheet" aria-label="Close">${CLOSE_X}</button></div>
     <div class="sh-body">${band}${upgradeLine(i)}${cmdsAboard(i).map(cmdLine).join("")}${shipRRLine(i)}${v.fort && !v.destroyed ? quadSelector(i, v) : ""}${stats}${preLine(i)}
       ${appState.V.pop && appState.V.pop.i === i && /^ld$/.test(appState.V.pop.kind) ? renderPop(i) : ""}

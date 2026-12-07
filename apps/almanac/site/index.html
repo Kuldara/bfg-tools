@@ -36,9 +36,9 @@
 :root{
   color-scheme:light;
   --ground:#E6E9ED; --panel:#F4F6F8; --sunk:#DCE1E6; --line:#C3CBD3; --line-soft:#D6DCE2;
-  --ink:#141A21; --ink-2:#3E4A57; --ink-3:#6B7885;
+  --ink:#141A21; --ink-2:#3E4A57; --ink-3:#566370;
   --accent:#1F6F63; --accent-ink:#12463E; --accent-wash:#DCEAE7;
-  --brass:#8A6A26; --brass-wash:#F0E7D2;
+  --brass:#7C5E1F; --brass-wash:#F0E7D2;
   --shadow:0 1px 2px rgba(20,26,33,.08), 0 8px 24px -16px rgba(20,26,33,.35);
   --grid:#D6DCE2; --axis:#AEB8C2;
   --a1:#2a78d6; --a2:#eb6834; --a3:#1baf7a; --a4:#eda100; --a5:#e87ba4;
@@ -152,7 +152,7 @@ table.t td.n,table.t th.n{text-align:right;font-variant-numeric:tabular-nums;fon
 .cellrow{display:flex;align-items:center;gap:8px;width:100%}
 .cellrow > div{flex:1;min-width:80px}
 .heat td.c{text-align:center;font:500 12px/1.1 var(--mono);min-width:54px;padding:6px 4px;border:2px solid var(--panel)}
-.heat td.c small{display:block;font-size:10px;opacity:.8;margin-top:2px}
+.heat td.c small{display:block;font-size:11px;font-weight:400;margin-top:2px}
 .heat th.rot{height:120px;vertical-align:bottom;padding:4px 2px}
 .heat th.rot span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:11px}
 .heat td.c.btn{cursor:pointer}
@@ -665,14 +665,22 @@ function ledger(){
 seg("bt-mode", ledger); $("#ledger-sort").addEventListener("change", ledger); NARROW.addEventListener("change", ledger); ledger();
 
 function heatColor(p,max){ const t=Math.min(1,(p||0)/max); return `color-mix(in oklab, var(--pos) ${Math.round(t*85)}%, var(--panel))`; }
+/* The text on a heat cell: white or black, whichever reads at least 4.5:1 on the colour the cell
+   really has (the old rule switched at a fixed share and left the middle of the ramp at 2.3:1). */
+const inkCtx = document.createElement("canvas").getContext("2d", {willReadFrequently:true});
+function heatInk(t){ $$("td.c", t).forEach(td=>{ if(!td.style.background) return;
+  inkCtx.clearRect(0,0,1,1); inkCtx.fillStyle="#000"; inkCtx.fillStyle=getComputedStyle(td).backgroundColor; inkCtx.fillRect(0,0,1,1);
+  const d=inkCtx.getImageData(0,0,1,1).data, f=v=>{ v/=255; return v<=0.04045? v/12.92 : Math.pow((v+0.055)/1.055,2.4); };
+  td.style.color = 1.05/(0.2126*f(d[0])+0.7152*f(d[1])+0.0722*f(d[2])+0.05) >= 4.5 ? "#fff" : "#000"; }); }
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", ()=>setTimeout(()=>{ heatInk($("#pop-heat")); heatInk($("#mx")); },0));
 function popHeat(){
   const ds=$("#pop-ds [aria-pressed=true]").dataset.d; const rows=D.popularity.filter(r=>r.dataset===ds && r.n>0); const tot=(D.popularity_era_totals||{})[ds]||{};
   const max=Math.max(5,...rows.flatMap(r=>ERAS.map(e=>r["share_"+e]||0))); const t=$("#pop-heat"); t.textContent="";
   const hr=el("tr",{}, el("th",{text:"Fleet"})); ERAS.forEach(e=>hr.append(el("th",{class:"n",text:`${ERA_LABEL[e]} (n=${NF.format(tot[e]||0)})`}))); hr.append(el("th",{class:"n",text:"All"})); t.append(el("thead",{},hr));
   const tb=el("tbody"); rows.sort((a,b)=>b.n-a.n).forEach(r=>{ const tr=el("tr",{}, el("td",{text:r.fleet}));
-    ERAS.forEach(e=>{ const p=r["share_"+e], n=r["n_"+e]; const td=el("td",{class:"c"}); if(n){ td.style.background=heatColor(p,max); td.style.color=(p||0)/max>0.55?"#fff":"var(--ink)"; td.append(fmt(p,1)+" %", el("small",{text:"n="+n})); } else td.append(el("span",{class:"muted",text:"·"})); tr.append(td); });
+    ERAS.forEach(e=>{ const p=r["share_"+e], n=r["n_"+e]; const td=el("td",{class:"c"}); if(n){ td.style.background=heatColor(p,max); td.append(fmt(p,1)+" %", el("small",{text:"n="+n})); } else td.append(el("span",{class:"muted",text:"·"})); tr.append(td); });
     tr.append(el("td",{class:"n",text:fmt(r.share,1)+" %"})); tb.append(tr); });
-  t.append(tb);
+  t.append(tb); heatInk(t);
 }
 seg("pop-ds", popHeat); popHeat();
 
@@ -689,13 +697,13 @@ function matrix(){
     present.forEach(b=>{ const r=idx[a+"|"+b]; const td=el("td",{class:"c"});
       if(!r) td.append(el("span",{class:"muted",text:"·"}));
       else if(a===b){ td.style.background="var(--sunk)"; td.append(el("span",{class:"muted",text:"mirror"}), el("small",{text:"n="+r.games})); td.classList.add("btn"); }
-      else { if(r.games>=3){ td.style.background=mxColor(r.win_pct); td.style.color=Math.abs(r.win_pct-50)>27?"#fff":"var(--ink)"; } else td.style.background="var(--sunk)"; td.append(fmt(r.win_pct)+" %", el("small",{text:"n="+r.games})); td.classList.add("btn"); }
+      else { if(r.games>=3){ td.style.background=mxColor(r.win_pct); } else td.style.background="var(--sunk)"; td.append(fmt(r.win_pct)+" %", el("small",{text:"n="+r.games})); td.classList.add("btn"); }
       if(r){ const open=()=>{ mxSel=[a,b]; $$("#mx td.sel").forEach(x=>x.classList.remove("sel")); td.classList.add("sel"); mxGames(a,b,mode); };
         td.addEventListener("click",open); td.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); open(); } });
         bindTip(td, ()=>a===b?[`${a} mirror`,`${r.games} games`]:[`${fmt(r.win_pct,1)} %`,`${a} vs ${b}`,`${r.games} games · ${fmt(r.score,1)} points scored`]); }
       tr.append(td); });
     tb.append(tr); });
-  t.append(tb);
+  t.append(tb); heatInk(t);
 }
 const GAME_HEAD=["Date","Fleets","Result","VP","Points","Scenario","Tier","Source quote",""];
 function gameRow(g, persp){

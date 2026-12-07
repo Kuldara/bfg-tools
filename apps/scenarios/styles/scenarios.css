@@ -3,13 +3,13 @@
   --void: #e7ecf2; --panel: #f4f7fa; --panel-2: #ffffff; --line: #c3cfdd; --line-soft: #d9e2ec;
   --ink: #16202e; --ink-2: #4a5a6e; --ink-3: #5a6a7f;
   --chart-bg: #e3eaf2; --chart-grid: #c8d5e3; --chart-frame: #445871; --chart-label: #4a5a6e;
-  --a: #2f6fb5; --a-soft: rgba(47,111,181,.16);
+  --a: #2763a4; --a-soft: rgba(47,111,181,.16);
   --b: #b5452f; --b-soft: rgba(181,69,47,.15);
   --c: #7442b8; --c-soft: rgba(116,66,184,.15);
   --n-soft: rgba(110,125,145,.16);
   --sun: #b47410; --ast: #9d5f22; --gas: #3d6ea8; --pln: #8a7434; --moon: #6d7a88; --rift: #7442b8;
-  --good: #2e7d4f; --good-soft: rgba(46,125,79,.14);
-  --warn: #9a6b00; --warn-soft: rgba(212,160,23,.16);
+  --good: #22663f; --good-soft: rgba(46,125,79,.14);
+  --warn: #855c00; --warn-soft: rgba(212,160,23,.16);
   --focus: #1f5fa8;
   --shadow: 0 1px 2px rgba(22,32,46,.08), 0 8px 24px -12px rgba(22,32,46,.22);
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

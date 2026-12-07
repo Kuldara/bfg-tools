@@ -715,29 +715,46 @@ export function renderCatalogue(){
    by itself. The row sticks under whatever already sticks - the top bar or
    the points strip, and the Warlord bar of a Clanz fleet - and the sections
    stop under it too (--cat-stuck, the scroll margin of .sec). */
-export function renderSecNav(){
-  const nav = $("#secnav"), wrap = $("#catalogue");
-  if(!nav || !wrap) return;
-  const secs = [...wrap.querySelectorAll("details.sec[data-sec]:not(.ref)")];
-  nav.hidden = secs.length < 2;
-  if(nav.hidden){ nav.innerHTML = ""; return; }
+/* A render calls this every time, so it must cost next to nothing: the
+   buttons are rebuilt only when the list of sections changes, and the row's
+   place is measured only when one of the bars above it changes size (a
+   measurement in the middle of a render makes the browser lay the page out
+   twice). */
+let SECNAV_SIG = null, SECNAV_RO = null;
+const SECNAV_SEEN = typeof WeakSet === "function" ? new WeakSet() : null;
+function placeSecNav(){
+  const nav = $("#secnav");
+  if(!nav || nav.hidden) return;
   const strip = $(".tb-strip"), tb = $(".topbar"), wl = $("#wlbar");
   const narrow = window.matchMedia && window.matchMedia("(max-width:1020px)").matches;
   const top = (narrow ? (strip ? strip.offsetHeight : 0) : (tb ? tb.offsetHeight : 0))
     + (wl && !wl.hidden ? wl.offsetHeight + 6 : 0);
-  nav.style.top = top + "px";
-  const keep = nav.scrollLeft;
-  nav.innerHTML = secs.map(d => {
-    const name = [...d.querySelector("summary").childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join(" ").trim();
-    return `<button type="button" data-secjump="${esc(d.dataset.sec)}">${esc(name)}</button>`;
-  }).join("");
-  nav.scrollLeft = keep;
-  document.documentElement.style.setProperty("--cat-stuck", (top + nav.offsetHeight + 8) + "px");
-  nav.querySelectorAll("[data-secjump]").forEach(b => b.onclick = () => {
-    const d = wrap.querySelector(`details.sec[data-sec="${b.dataset.secjump}"]`);
-    if(!d) return;
-    d.open = true;
-    d.scrollIntoView({ block: "start" });
+  const at = top + "px", stuck = (top + nav.offsetHeight + 8) + "px", root = document.documentElement.style;
+  if(nav.style.top !== at) nav.style.top = at;
+  if(root.getPropertyValue("--cat-stuck") !== stuck) root.setProperty("--cat-stuck", stuck);
+}
+export function renderSecNav(){
+  const nav = $("#secnav"), wrap = $("#catalogue");
+  if(!nav || !wrap) return;
+  const secs = [...wrap.querySelectorAll("details.sec[data-sec]:not(.ref)")].map(d =>
+    [d.dataset.sec, [...d.querySelector("summary").childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join(" ").trim()]);
+  const sig = JSON.stringify(secs);
+  if(sig !== SECNAV_SIG){
+    SECNAV_SIG = sig;
+    nav.hidden = secs.length < 2;
+    nav.innerHTML = nav.hidden ? "" : secs.map(([id, name]) => `<button type="button" data-secjump="${esc(id)}">${esc(name)}</button>`).join("");
+    nav.querySelectorAll("[data-secjump]").forEach(b => b.onclick = () => {
+      const d = $("#catalogue").querySelector(`details.sec[data-sec="${b.dataset.secjump}"]`);
+      if(!d) return;
+      d.open = true;
+      d.scrollIntoView({ block: "start" });
+    });
+  }
+  if(!window.ResizeObserver || !SECNAV_SEEN){ placeSecNav(); return; }
+  if(!SECNAV_RO) SECNAV_RO = new window.ResizeObserver(placeSecNav);
+  [".tb-strip", ".topbar", "#wlbar", "#secnav"].forEach(q => {
+    const e = $(q);
+    if(e && !SECNAV_SEEN.has(e)){ SECNAV_SEEN.add(e); SECNAV_RO.observe(e); }
   });
 }
 

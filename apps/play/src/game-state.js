@@ -1,6 +1,6 @@
 import { appState } from "./state.js";
 import { KEY_INFO, KEY_PLAY, PLAY_VERSION, lsGet, lsSet, normaliseUntracked } from "./storage.js";
-import { MID } from "./helpers.js";
+import { deepen, MID } from "./helpers.js";
 import { resolveFleet } from "./fleet-document.js";
 import { unitName } from "./derived.js";
 import { fleetRR } from "./render.js";
@@ -196,7 +196,7 @@ export const WL_PAL = ["#d9711c", "#1b9aa0", "#8e5bd0", "#d0457f", "#6f8f2e", "#
 export function wlColor(W){ const u = appState.U[W.unit] && appState.U[W.unit].u; return (u && u.clan && CLAN_COL[u.clan]) || WL_PAL[(W.n - 1) % WL_PAL.length]; }
 export function wlTag(i){
   const W = warlordOf(i);
-  return W ? `<span class="tag wl" style="--wl:${wlColor(W)}" title="${esc("Under " + unitName(W.unit) + ": his re-rolls only (Fleets p. 374)")}">W${W.n}</span>` : "";
+  return W ? `<span class="tag wl" style="--wl:${deepen(wlColor(W))}" title="${esc("Under " + unitName(W.unit) + ": his re-rolls only (Fleets p. 374)")}">W${W.n}</span>` : "";
 }
 /* What an Ork Warlord does besides his re-rolls: in Da Ork Clanz he "adds
    +2 to one boarding dice roll per game" (Fleets p. 374) - one box; in the

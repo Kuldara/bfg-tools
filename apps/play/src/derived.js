@@ -1,7 +1,7 @@
 import { appState } from "./state.js";
 import { wepClass } from "./setup.js";
 import { OPT } from "./storage.js";
-import { MID, TIMES } from "./helpers.js";
+import { MID, TIMES, deepen } from "./helpers.js";
 import { groupUnits } from "./actions.js";
 import { fleetRR } from "./render.js";
 import { preRollsOf } from "./game-state.js";
@@ -270,7 +270,7 @@ function arcCell(w, style, cls, label){
     : (w.half ? `<s>${w.full}</s>` : "") + `<b>${w.now}</b>` + (w.ships > 1 && w.each != null ? `<small>${w.ships}${TIMES}${w.each}${w.nocombine ? " separate" : ""}</small>` : "");
   const tip = w.name + (w.arc && w.arc !== "–" ? " · " + w.arc : "") + (w.each != null && w.ships > 1 ? " · " + w.each + " each" + (w.nocombine ? ", not combined" : "") : "") + (w.silent ? " · " + w.silent : "");
   const c = ["wx", w.half ? "half" : "", w.silent ? "off" : "", cls || ""].filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
-  return `<span class="${c}" title="${esc(tip)}"${style ? ` style="${style}"` : ""}><i class="bg" style="--bd:${w.badge}">${w.letter}</i>${val}${w.range}${label ? `<em>${esc(label)}</em>` : ""}</span>`;
+  return `<span class="${c}" title="${esc(tip)}"${style ? ` style="${style}"` : ""}><i class="bg" style="--bd:${deepen(w.badge)}">${w.letter}</i>${val}${w.range}${label ? `<em>${esc(label)}</em>` : ""}</span>`;
 }
 /* The armament as the ship seen from above (user 6.11.2026, prototype B,
    chosen over a table with the arc first and over one row per sector):
@@ -359,7 +359,7 @@ function bayCell(list, compact){
   const craft = !cs.length ? "" : compact ? speeds.join("/") : cs.map(c => `${esc(c[0])} <b>${c[1]}</b>`).join(" · ") + " cm";
   const tip = list.map(w => w.name + ": " + (w.txt != null ? w.txt : w.now) + (w.zone === "basilica" ? " (basilica)" : "") + (w.silent ? " · " + w.silent : "")).join("; ");
   const [letter, badge] = wepClass("launch bays");
-  return `<span class="wx span bays" style="grid-column:1 / 4" title="${esc(tip)}"><i class="bg" style="--bd:${badge}">${letter}</i><b class="bt${half ? " half" : ""}">${sum}</b>${made}${was ? `<s class="bl">${esc(was)}</s>` : ""}${craft ? `<span class="bc">${craft}</span>` : ""}</span>`;
+  return `<span class="wx span bays" style="grid-column:1 / 4" title="${esc(tip)}"><i class="bg" style="--bd:${deepen(badge)}">${letter}</i><b class="bt${half ? " half" : ""}">${sum}</b>${made}${was ? `<s class="bl">${esc(was)}</s>` : ""}${craft ? `<span class="bc">${craft}</span>` : ""}</span>`;
 }
 /* Gravitic hooks (Tau): what they carry, added up, under the map in the
    normal view - where a hook sits and its state do not matter in play, and
@@ -376,7 +376,7 @@ function hookNote(list, compact){
   });
   const txt = order.map(k => { const x = sums[k]; return !x.num ? k : x.n + " " + (x.n > 1 ? k.split("/").map(p => p + "s").join("/") : k); }).join(" + ");
   const [letter, badge] = wepClass(list[0].name);
-  return `<p class="hookl" title="${esc(list.map(w => w.name + ": " + w.txt).join("; "))}"><i class="bg" style="--bd:${badge}">${letter}</i>${esc(txt)}<small>gravitic hook${list.length > 1 ? "s" : ""}</small></p>`;
+  return `<p class="hookl" title="${esc(list.map(w => w.name + ": " + w.txt).join("; "))}"><i class="bg" style="--bd:${deepen(badge)}">${letter}</i>${esc(txt)}<small>gravitic hook${list.length > 1 ? "s" : ""}</small></p>`;
 }
 /* The armament as a table with the numbers first (user 2.11.2026: "what is
    big and easy to see" - the names were large and said nothing the badge
@@ -434,7 +434,7 @@ export function weaponsTable(R, st, esq){
     const two = pr === 1 ? rows[k + 1] : null;
     const nmA = two ? esc(String(a.name).replace(/^(Port|Starboard|Stbd)\s+/i, "")) + " " + MID + " port and starboard, each" : esc(a.name);
     return `${head}<tr class="${cls}">
-      <td class="bd"><span class="bg" style="--bd:${badge}">${letter}</span></td>
+      <td class="bd"><span class="bg" style="--bd:${deepen(badge)}">${letter}</span></td>
       <td class="st${txt ? " txt" : ""}${cr && !keep && !silent && half !== "" ? " was" : ""}">${txt ? esc(a.strength) : (esq ? full : n)}${esq && alive !== 1 ? `<small>${TIMES}${alive}${a.nocombine ? " separate" : n != null ? " = " + full : ""}</small>` : ""}</td>
       <td class="hf${txt ? " txt" : ""}${cr && !keep && !silent && half !== "" ? " now" : ""}">${silent ? "" : half}</td>
       <td class="rg">${rangeHTML(R, a, k, "rp")}</td>

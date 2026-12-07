@@ -306,7 +306,7 @@ b,strong{font-weight:700}
 .tab .ts{display:none}
 .tabs.t1 .tl,.tabs.t2 .tl,.tabs.t3 .tl{display:none}
 .tabs.t1 .ts,.tabs.t2 .ts,.tabs.t3 .ts{display:inline}
-.tabs.t2 .tab,.tabs.t3 .tab{flex-direction:column;gap:2px;height:42px;font-size:10.5px;padding:0 2px}
+.tabs.t2 .tab,.tabs.t3 .tab{flex-direction:column;gap:2px;height:42px;font-size:11px;padding:0 2px}
 .tabs.t2 .tab .ic,.tabs.t3 .tab .ic{width:15px;height:15px}
 .tabs.t3 .tab{font-size:9.5px;letter-spacing:-.02em}
 .grid{flex:1 1 auto;display:grid;gap:6px;min-height:0}

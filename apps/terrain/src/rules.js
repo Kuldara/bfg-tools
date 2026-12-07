@@ -62,7 +62,7 @@ export function render(result) {
       ? t.size.charAt(0).toUpperCase() + t.size.slice(1) + ' planet'
       : (t.kind === 'moon' ? 'Moon of ' + t.of : t.name);
     return '<div class="mrow' + (selected === t ? ' sel' : '') + '" data-id="' + t.id + '">' +
-      '<span class="mid" style="color:var(--' + KIND[t.kind].colour + ')">' + t.id + '</span>' +
+      '<span class="mid" style="--k:var(--' + KIND[t.kind].colour + ')">' + t.id + '</span>' +
       '<span><span class="mname">' + label + '</span>' +
       '<span class="mspec">' + spec + rings + '</span></span>' +
       '<button type="button" class="qm" data-help="' + t.id + '" aria-pressed="' +
