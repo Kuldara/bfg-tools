@@ -10304,7 +10304,7 @@
           }
         ]
       },
-      "why": "Ruling T62. Bastion Fleets prints the Mars under 'Battleships' and the Gothic Sector under 'Battlecruisers'. The limits name the class, so it is a battlecruiser here: it counts towards 'one battleship for every three cruisers or battlecruisers' and uses a battlecruiser slot. It used to count nowhere, because the headings differ."
+      "why": "Ruling T62. Bastion Fleets prints the Mars under 'Battleships' and the Gothic Sector under 'Battlecruisers'. The limits name the class, so it is a battlecruiser here: it counts towards 'up to one battleship in your fleet for every three cruisers or battlecruisers' (p.35) and uses a battlecruiser slot. It used to count nowhere, because the headings differ."
     },
     {
       "id": "bakka-mechanicus-cruiser-as-a-reserve-is-a-cruiser",
@@ -10333,7 +10333,7 @@
           }
         ]
       },
-      "why": "Ruling T62 (open interpretation). Bakka p.49 takes Mechanicus cruisers 'instead of and in the same manner as Imperial Navy battlecruisers', a rule of the Bakka list, which prints them under 'Battlecruisers'. In another list the ship is what its class says, a cruiser: it counts towards 'one battlecruiser for every two cruisers' and uses no battlecruiser slot."
+      "why": "Ruling T62 (open interpretation). Bakka p.49 takes Mechanicus cruisers 'instead of and in the same manner as Imperial Navy battlecruisers', a rule of the Bakka list, which prints them under 'Battlecruisers'. In another list the ship is what its class says, a cruiser: it counts towards 'up to one battlecruiser in your fleet for every two cruisers' (p.35) and uses no battlecruiser slot."
     },
     {
       "id": "waaagh-special-torps-warlord-with-looted-aboard",
