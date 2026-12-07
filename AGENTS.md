@@ -192,6 +192,17 @@ fails on anything the policy blocks (`npm test` runs it). HTTPS redirect, HSTS
 (6 months, subdomains), TLS 1.2+ and DNSSEC are zone settings in Cloudflare,
 not in this repository.
 
+**The UX floor** (the review of 7.12.2026): `node tools/check_ux.js` opens every
+built page as a phone shows it (360 x 800, touch), in the light and the dark
+colour scheme, walks a few states and fails on a text under 4.5:1, a text under
+11 px or a layout shift over 0.1 at load (`npm test` runs it; `--only play
+--verbose` for one page). A new state worth looking at is one line in its
+`PAGES`. Headless Chrome may report a dark scheme on its own, so a colour
+checked by hand in one theme is not checked: let the test look at both. Touch
+targets: controls get 44 px under `@media (pointer: coarse)`, either as their
+size or as a `::after` hit area, and fields are 16 px there (iOS zooms into
+smaller ones).
+
 Single checks, for the Registry:
 
 ```bash

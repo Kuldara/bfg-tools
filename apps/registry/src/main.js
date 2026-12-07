@@ -259,7 +259,9 @@ appState.SRC_ROLE = defaultRole();
 render();
 /* the page is drawn: the shell that waited out of sight comes in at once,
    already in its place (styles/touch.css, FIRST PAINT) */
-document.documentElement.classList.add("gfr-ready");
+/* (the checks that load the page's script in Node give it a document
+   without a root element) */
+if(document.documentElement) document.documentElement.classList.add("gfr-ready");
 /* A link with fleets in it (#fleet=, the To phone codes) opened here, and
    the address loses them so a reload does not take them again. The link
    does nothing by itself: it shows the dialog (J241, link-dialog.js) - Open

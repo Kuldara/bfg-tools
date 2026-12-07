@@ -729,9 +729,11 @@ function placeSecNav(){
   const narrow = window.matchMedia && window.matchMedia("(max-width:1020px)").matches;
   const top = (narrow ? (strip ? strip.offsetHeight : 0) : (tb ? tb.offsetHeight : 0))
     + (wl && !wl.hidden ? wl.offsetHeight + 6 : 0);
-  const at = top + "px", stuck = (top + nav.offsetHeight + 8) + "px", root = document.documentElement.style;
+  const at = top + "px", stuck = (top + nav.offsetHeight + 8) + "px";
+  /* no root element in the Node checks' document */
+  const root = document.documentElement && document.documentElement.style;
   if(nav.style.top !== at) nav.style.top = at;
-  if(root.getPropertyValue("--cat-stuck") !== stuck) root.setProperty("--cat-stuck", stuck);
+  if(root && root.getPropertyValue("--cat-stuck") !== stuck) root.setProperty("--cat-stuck", stuck);
 }
 export function renderSecNav(){
   const nav = $("#secnav"), wrap = $("#catalogue");

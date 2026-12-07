@@ -3,6 +3,9 @@
 A fleet builder and ship-card printer for Battlefleet Gothic: Remastered. One
 HTML file: no install, no network, works from a disk.
 Live at [bfgtools.kuldare.com](https://bfgtools.kuldare.com/).
+On the site the page also opens without a network: a service worker keeps the
+last page it fetched (network first, the saved copy only offline; `build.js`).
+The one-file package has none and needs none.
 
 ## What it does
 
@@ -81,6 +84,7 @@ All run by `npm test`; each also runs alone:
 | `check_editable.js` | the downloaded editable card sheet in Chrome: fitting, edits, tick boxes |
 | `check_links.js` | friends' fleet links in Chrome: the dialog, four links in four tabs, Save, Play from a tab |
 | `metrics/clanz.js` | builds an Ork Clanz fleet through the real UI in Chrome, at phone size |
+| `check_offline.js` | the site's service worker in Chrome: the server is stopped and the page loads again; nothing but the page is answered |
 
 Tools that are not tests:
 
