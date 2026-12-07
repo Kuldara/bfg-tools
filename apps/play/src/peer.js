@@ -317,7 +317,7 @@ export function renderPeerSide(){
   const fl = G.fleet || {};
   const [kd] = factionCols(G.ln, "");
   const when = P.scr === "setup" ? "setting up" : P.scr === "load" ? "on the fleet list" : "turn " + (fl.turn | 0) + (P.opt && P.opt.orders && fl.mine === false ? " " + MID + " their enemy turn" : "");
-  top = `<div class="top one peer-top" style="--kd:${kd}">
+  top = `<div role="banner" class="top one peer-top" style="--kd:${kd}">
       <h1><span class="pdot ${live() ? "on" : ""}"></span>${esc(peerLabel())}<small>${esc(G.ln || "")} ${MID} ${esc(when)}</small></h1>
       <div class="tools">
         <button class="tool" data-act="side" data-arg="me" title="Back to my fleet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>My fleet</span></button>
@@ -326,7 +326,7 @@ export function renderPeerSide(){
   const pts = P.U.length ? fleetPoints(P.U) : 0;
   return top + sidesStrip() +
     (!live() ? `<p class="note stale">Not live: their fleet as it was at ${clock(P.at)}. <button class="mini" data-act="peerpanel">${inRoom() ? "Room " + esc(P.room) : "Link"}</button></p>` : "") +
-    `<div class="main peerview${appState.V.compact ? " compact" : ""}">${body}</div>${edgeHandle()}
+    `<div role="main" class="main peerview${appState.V.compact ? " compact" : ""}">${body}</div>${edgeHandle()}
     <div class="bottom"><div class="brow peerbar">
       <div class="psum"><b>${esc(peerLabel())}</b>${ships} ship${ships === 1 ? "" : "s"} ${MID} ${pts} pts ${MID} ${toPlay} to play<small>read-only ${MID} ${esc(statusWord())}</small></div>
       ${vpButton("their side")}

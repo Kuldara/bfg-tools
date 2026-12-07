@@ -1,17 +1,28 @@
 /* ============================================================ TOKENS ===== */
+/* Every text colour here (--ink, --ink-2, --ink-3, --accent, --brass, --ok,
+   --warn, --bad) reads at 4.5:1 or better (WCAG 2.2, 1.4.3) on every surface
+   of its theme: --ground, --panel, --sunk and the five washes. --ink-3 is the
+   quietest text there is: do not dim it further with opacity, and check a
+   new value on --sunk (light) and --accent-wash (dark), where it is tightest
+   (tools/check_ux.js fails on text under the limit). */
 :root{
   --ground:#E6E9ED; --panel:#F4F6F8; --sunk:#DCE1E6; --line:#C3CBD3;
-  --line-soft:#D6DCE2; --ink:#141A21; --ink-2:#3E4A57; --ink-3:#6B7885;
+  --line-soft:#D6DCE2; --ink:#141A21; --ink-2:#3E4A57; --ink-3:#566370;
   --accent:#1F6F63; --accent-ink:#12463E; --accent-wash:#DCEAE7;
-  --brass:#8A6A26; --brass-wash:#F0E7D2;
+  --brass:#7C5E1F; --brass-wash:#F0E7D2;
   --ok:#2F6B48; --ok-wash:#DDEBE2;
-  --warn:#8A5B12; --warn-wash:#F5E9D5;
+  /* text on a fill of --accent: white on the light theme's dark green, near
+     black on the dark theme's light one (white there is 2.5:1) */
+  --on-acc:#FFFFFF;
+  --warn:#855710; --warn-wash:#F5E9D5;
   --bad:#993330; --bad-wash:#F6DEDC;
   --shadow:0 1px 2px rgba(20,26,33,.08), 0 8px 24px -16px rgba(20,26,33,.35);
   /* Weapon colours of the card (DOMAIN.WEP), so a ship reads the same in the
      picker and on paper. The card's own values are for ink on white; the dark
-     theme lightens them below rather than inventing a second scheme. */
-  --w-wb:#96590E; --w-lan:#1F6F8B; --w-nov:#A33A2E; --w-tor:#4E5760;
+     theme lightens them below rather than inventing a second scheme. The
+     battery's and the lance's are a shade darker than the card's, for 4.5:1
+     on --sunk (a weapon chip's ground). */
+  --w-wb:#8E540D; --w-lan:#1D6883; --w-nov:#A33A2E; --w-tor:#4E5760;
   --w-bay:#70469A; --w-min:#5F621A; --w-pul:#2E6B4A; --w-ram:#7A5230;
   --w-hook:#0A6B5E;
   --r:3px;
@@ -22,10 +33,11 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --ground:#0F151B; --panel:#161E26; --sunk:#0B1116; --line:#2C3945;
-    --line-soft:#222D38; --ink:#E4EAF0; --ink-2:#A9B6C3; --ink-3:#778695;
+    --line-soft:#222D38; --ink:#E4EAF0; --ink-2:#A9B6C3; --ink-3:#8C9AA8;
     --accent:#5FB3A3; --accent-ink:#A5D8CD; --accent-wash:#15302C;
     --brass:#C9A45C; --brass-wash:#2C2517;
     --ok:#6FBF8E; --ok-wash:#162C21;
+    --on-acc:#08110F;
     --warn:#D6A340; --warn-wash:#2E2415;
     --bad:#E5807A; --bad-wash:#331A19;
     --w-wb:#E4B25E; --w-lan:#6FB6D4; --w-nov:#E8897B; --w-tor:#A7B3BF;
@@ -36,10 +48,11 @@
 }
 :root[data-theme="dark"]{
   --ground:#0F151B; --panel:#161E26; --sunk:#0B1116; --line:#2C3945;
-  --line-soft:#222D38; --ink:#E4EAF0; --ink-2:#A9B6C3; --ink-3:#778695;
+  --line-soft:#222D38; --ink:#E4EAF0; --ink-2:#A9B6C3; --ink-3:#8C9AA8;
   --accent:#5FB3A3; --accent-ink:#A5D8CD; --accent-wash:#15302C;
   --brass:#C9A45C; --brass-wash:#2C2517;
   --ok:#6FBF8E; --ok-wash:#162C21;
+  --on-acc:#08110F;
   --warn:#D6A340; --warn-wash:#2E2415;
   --bad:#E5807A; --bad-wash:#331A19;
   --w-wb:#E4B25E; --w-lan:#6FB6D4; --w-nov:#E8897B; --w-tor:#A7B3BF;

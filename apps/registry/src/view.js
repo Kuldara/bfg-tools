@@ -705,6 +705,40 @@ export function renderCatalogue(){
   };
   wrap.querySelectorAll(".srcrole button").forEach(b => b.onclick = () => {
     appState.SRC_ROLE = b.dataset.role; renderCatalogue(); });
+  renderSecNav();
+}
+
+/* The catalogue's sections as one row over it (the UX review 7.12.2026: the
+   first cruiser's + was 1 386 px under the top of the page on a phone, the
+   whole catalogue nine screens long). A tap opens the section and brings its
+   heading under the row. It is the player's own move: nothing here scrolls
+   by itself. The row sticks under whatever already sticks - the top bar or
+   the points strip, and the Warlord bar of a Clanz fleet - and the sections
+   stop under it too (--cat-stuck, the scroll margin of .sec). */
+export function renderSecNav(){
+  const nav = $("#secnav"), wrap = $("#catalogue");
+  if(!nav || !wrap) return;
+  const secs = [...wrap.querySelectorAll("details.sec[data-sec]:not(.ref)")];
+  nav.hidden = secs.length < 2;
+  if(nav.hidden){ nav.innerHTML = ""; return; }
+  const strip = $(".tb-strip"), tb = $(".topbar"), wl = $("#wlbar");
+  const narrow = window.matchMedia && window.matchMedia("(max-width:1020px)").matches;
+  const top = (narrow ? (strip ? strip.offsetHeight : 0) : (tb ? tb.offsetHeight : 0))
+    + (wl && !wl.hidden ? wl.offsetHeight + 6 : 0);
+  nav.style.top = top + "px";
+  const keep = nav.scrollLeft;
+  nav.innerHTML = secs.map(d => {
+    const name = [...d.querySelector("summary").childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue).join(" ").trim();
+    return `<button type="button" data-secjump="${esc(d.dataset.sec)}">${esc(name)}</button>`;
+  }).join("");
+  nav.scrollLeft = keep;
+  document.documentElement.style.setProperty("--cat-stuck", (top + nav.offsetHeight + 8) + "px");
+  nav.querySelectorAll("[data-secjump]").forEach(b => b.onclick = () => {
+    const d = wrap.querySelector(`details.sec[data-sec="${b.dataset.secjump}"]`);
+    if(!d) return;
+    d.open = true;
+    d.scrollIntoView({ block: "start" });
+  });
 }
 
 /* One unit of the fleet view. A ship goes through the resolver and the pure

@@ -85,6 +85,9 @@ export function render(){
   else if(!peer && appState.V.endph && appState.G && appState.V.screen === "roster") html += renderEndPhase();
   else if(appState.V.vp && appState.G && (peer || appState.V.screen === "roster")) html += renderVpSheet();
   $("#app").innerHTML = html;
+  /* which screen is up, for the stylesheet: the BFG Tools badge stands over
+     the first screen only (styles, .fam) */
+  if(document.body) document.body.dataset.screen = peer ? "peer" : appState.V.screen;
   /* A new screen starts at its top, not at the old one's scroll (user
      19.10.2026: the set-up opened half-way down, its first ship off the
      screen), and taps are not taken for a moment (the click handler). */
@@ -274,8 +277,8 @@ export function renderLoad(){
     <button class="btn sec" data-act="receive">Receive<small>type the code another device shows</small></button>
     <label class="btn sec">Open a fleet file<input type="file" id="fleetfile" accept=".json,application/json,text/plain" style="display:none"></label>
     ${appState.V.loadErr ? `<p class="note bad">${esc(appState.V.loadErr)}</p>` : ""}</div>`;
-  return `<div class="top"><h1 style="flex:1 1 auto">Gothic Fleet Play<small>prototype ${PLAY_VERSION}</small></h1><div class="tools">${builderTool()}</div></div>
-    <div class="main">${cards}
+  return `<div role="banner" class="top"><h1 style="flex:1 1 auto">Gothic Fleet Play<small>prototype ${PLAY_VERSION}</small></h1><div class="tools">${builderTool()}</div></div>
+    <div role="main" class="main">${cards}
     <p class="foot" style="padding:0 6px">Record, do not adjudicate: the page keeps what happened to each ship and shows what the rulebook makes of it. It never changes the fleet you built.</p></div>`;
 }
 export function factsCard(){
@@ -677,10 +680,10 @@ export function renderSetup(){
   const clanz = !!appState.L0.clanz, bbs = appState.U.some((x, j) => isBbSwapper(j));
   const pend = ready ? tiddlaHeads().filter(h => !isApplied(h)) : [];
   const ygWhy = pend.length ? `<p class="why q">${started ? "Mob Rule" : "Young Gunz &amp; Mob Rule"} not applied${appState.G.ygApplied && !started ? " to the new values" : ""}: ${pend.map(h => `<button data-act="seek" data-i="${h}">${esc(skwName(h))}</button>`).join(", ")} (Fleets p. 372)</p>` : "";
-  return `<div class="top"><h1>Set up<small>${esc(appState.G.ln)} ${MID} ${fleetPoints(appState.U)} pts</small></h1>
+  return `<div role="banner" class="top"><h1>Set up<small>${esc(appState.G.ln)} ${MID} ${fleetPoints(appState.U)} pts</small></h1>
       <div class="tools">${builderTool()}${toolBtn("undo", "undo", "Undo", { off: !appState.UNDO.length, tip: "Undo the last tap" })}${started ? toolBtn("start", "undo", "Game", { off: !ready, tip: "Back to the game" }) : `<button class="tool" data-act="newgame" title="Back to the fleets: this set-up is not kept">Exit</button>`}</div></div>
     ${sidesStrip()}
-    <div class="main"><div class="card"><h2>Leadership</h2>
+    <div role="main" class="main"><div class="card"><h2>Leadership</h2>
       ${ldGuide()}${rollBar()}
       <p>Tap the value each ship fights on, or let Roll Ld roll the ships still without one. SQN groups capital ships into a squadron: one Ld, one order, combined fire (p. 95, 99). Tap a ship's name to give it another one for this game.${clanz ? " Da Ork Clanz: a Warlord may swap Leadership with any one ship or escort squadron under his command (Fleets p. 374) - choose it on the Warlord's row before Apply. What changes gets a mark, and a changed Ld keeps its old value striped." : ""}${bbs ? " An Ork battleship may swap its Ld with a Kill Kroozer or Terror Ship (Fleets pp. 376-381): Swap Ld on its row." : ""}${anyFixed ? " Planetary defences do not roll: their checks are made on Ld 7 (Rulebook p. 100)." : ""}</p>
       ${frrRow}${rows}
@@ -734,7 +737,7 @@ export function renderRoster(){
      the view, UNDO and the menu - INFO and the way to the builder are in
      the menu, they are not needed in the middle of a game. */
   const pend = endPending();
-  return `<div class="top one">
+  return `<div role="banner" class="top one">
       <h1>Turn ${fl.turn}${OPT.orders && !fl.mine ? " " + MID + " enemy" : ""}${OPT.orders && fl.orderLock ? `<span class="lock">ORDERS LOCKED</span>` : `<small>${esc(appState.G.ln)}</small>`}</h1>
       ${OPT.fleet ? `<button class="pill ${fl.enemyOrders ? "on" : ""}" data-act="enemy" title="Enemy ships on special orders: +1 Ld (p. 48)">ENEMY+1</button>` : ""}
       ${OPT.fleet && (appState.G.cmd != null || fleetRR()) && !appState.U.some((x, j) => coCmd(j)) ? `<button class="pill ${fl.rerollsLost ? "bad" : fl.rerolls ? "on" : ""}" data-act="pop" data-i="-1" data-arg="rr">RR <b>${fl.rerolls | 0}</b></button>` : ""}
@@ -748,7 +751,7 @@ export function renderRoster(){
     ${sidesStrip()}
     ${appState.V.saveErr ? `<p class="note bad" style="margin:8px">This browser would not store the game record; it lives only in this tab.</p>` : ""}
     ${appState.V.pop && appState.V.pop.i === -1 ? renderFleetPop() : ""}
-    <div class="main${appState.V.compact ? " compact" : ""}">${out.join("")}</div>${edgeHandle()}
+    <div role="main" class="main${appState.V.compact ? " compact" : ""}">${out.join("")}</div>${edgeHandle()}
     <div class="bottom">
       ${fireReminder()}
       ${appState.V.compact ? "" : jumpStrip()}

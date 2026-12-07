@@ -31,7 +31,7 @@
   .tb-strip .tally{flex-wrap:wrap;gap:0 8px;align-content:flex-start;min-height:45px}
   /* The line runs under Menu to the strip's far edge, and is cut short
      rather than folded where even that is too little: the figure is first. */
-  .tb-strip .maxp{order:3;flex:0 0 100%;min-width:0;margin:4px 0 0;font-size:11px;line-height:13px;
+  .tb-strip .maxp{order:3;flex:0 0 100%;min-width:0;margin:4px 0 0;font-size:12px;line-height:13px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   /* "Above the number" is off the screen in a strip at its top edge: the
      change stands after the limit, last on its line, so it pushes nothing. */

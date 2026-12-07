@@ -20,7 +20,7 @@
    tag is the colour of the + it explains, and the price says it is each
    one's. */
 .pick .tag.sq{color:var(--accent-ink);border-color:var(--accent);background:var(--accent-wash)}
-.pick .p small{display:block;margin-top:2px;text-align:right;font:400 9px/1 var(--sans);letter-spacing:.04em;color:var(--ink-3)}
+.pick .p small{display:block;margin-top:2px;text-align:right;font:400 12px/1 var(--sans);letter-spacing:.04em;color:var(--ink-3)}
 /* button.sub, not .sub: the rules lists use b.sub for the book's own
    subheadings, and the button's 26 px width squeezed them into a column
    ("WARP / TRANSLATION", J212). */
@@ -35,7 +35,7 @@ button.sub.did::before{content:"\2212";position:absolute;inset:-1px;display:grid
 .add{position:relative}
 .add[data-n]::after{content:attr(data-n);position:absolute;right:-7px;top:-8px;min-width:15px;height:15px;
   padding:0 4px;border-radius:8px;background:var(--accent);color:var(--panel);
-  font:600 10px/15px var(--mono);text-align:center;pointer-events:none}
+  font:600 11px/15px var(--mono);text-align:center;pointer-events:none}
 .add.did::before{content:"\2713";position:absolute;inset:-1px;display:grid;place-items:center;border-radius:2px;
   background:var(--ok);color:var(--panel);opacity:0;animation:fb-tick .9s ease-out;pointer-events:none}
 .add.did::after,.add.pop::after{animation:fb-pop .35s ease-out}
@@ -69,7 +69,7 @@ button.sub.did::before{content:"\2212";position:absolute;inset:-1px;display:grid
 }
 
 .note{
-  padding:10px 14px;font-size:11.5px;line-height:1.55;color:var(--ink-3);
+  padding:10px 14px;font-size:12px;line-height:1.55;color:var(--ink-3);
   background:var(--sunk);border-top:1px solid var(--line-soft)
 }
 .note b{color:var(--ink-2)}

@@ -8,20 +8,20 @@
   /* squadron colours (user 30.9.2026): every squadron its own, strong
      enough for a frame on either card colour and white tag text */
   --sq1:#B97512; --sq2:#2C7FC4; --sq3:#8A4FC4; --sq4:#2E8A5E; --sq5:#C4492F; --sq6:#B8407E;
-  /* text on the accent and the brass of the set-up's marks (T63) */
-  --on-acc:#FFFFFF; --on-brass:#FFFFFF;
+  /* text on the brass of the set-up's marks (T63); --on-acc is the theme's */
+  --on-brass:#FFFFFF;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --card:#1B232C; --card-ink:#E4EAF0; --card-mute:#8F9CA9; --card-rule:#2C3945;
     --acc:#E0955A; --cr:#3A2224; --cr-ink:#E5A2A6; --brace:#6FBF8E; --brace-wash:#162C21;
-    --on-acc:#08110F; --on-brass:#1A1405;
+    --on-brass:#1A1405;
   }
 }
 :root[data-theme="dark"]{
   --card:#1B232C; --card-ink:#E4EAF0; --card-mute:#8F9CA9; --card-rule:#2C3945;
   --acc:#E0955A; --cr:#3A2224; --cr-ink:#E5A2A6; --brace:#6FBF8E; --brace-wash:#162C21;
-  --on-acc:#08110F; --on-brass:#1A1405;
+  --on-brass:#1A1405;
 }
 
 *{box-sizing:border-box}
@@ -80,11 +80,11 @@ small{font-size:12px}
 @media (max-width:420px){ .tool{padding:0 8px;gap:4px} .tool span{font-size:11px} }
 /* J235: four tools in the game's top bar - on a phone the word goes under
    the icon, so the turn keeps its room */
-@media (max-width:480px){ .top.one .tool{flex-direction:column;gap:1px;min-width:46px;padding:3px 5px} .top.one .tool span{font-size:9.5px;line-height:1} .top.one .tools{gap:3px} }
+@media (max-width:480px){ .top.one .tool{flex-direction:column;gap:1px;min-width:46px;padding:3px 5px} .top.one .tool span{font-size:11px;line-height:1} .top.one .tools{gap:3px} }
 .main{flex:1;padding:8px 8px 96px}
 .bottom{position:sticky;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);
   padding:8px 12px max(8px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
-.bottom .turnbtn{flex:1;min-height:var(--big);border-radius:10px;background:var(--accent);color:#fff;
+.bottom .turnbtn{flex:1;min-height:var(--big);border-radius:10px;background:var(--accent);color:var(--on-acc);
   font:700 16px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;text-align:center}
 .bottom .turnbtn.enemy{background:var(--ink-2)}
 .bottom .vp{font:12px/1.3 var(--mono);color:var(--ink-3);text-align:right;white-space:nowrap}
@@ -98,11 +98,11 @@ small{font-size:12px}
 .card p{margin:4px 0;color:var(--ink-2);font-size:14px}
 .card ul{margin:6px 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
 .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--big);padding:8px 14px;border-radius:10px;
-  background:var(--accent);color:#fff;font:700 15px/1.2 var(--disp);letter-spacing:.05em;text-transform:uppercase;width:100%;margin-top:8px}
+  background:var(--accent);color:var(--on-acc);font:700 15px/1.2 var(--disp);letter-spacing:.05em;text-transform:uppercase;width:100%;margin-top:8px}
 .btn.sec{background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
 .btn.warn{background:var(--warn-wash);color:var(--warn);border:1px solid var(--warn)}
 .btn[disabled]{opacity:.45}
-.btn small{font:12px var(--mono);text-transform:none;letter-spacing:0;opacity:.85}
+.btn small{font:12px var(--mono);text-transform:none;letter-spacing:0}
 textarea{width:100%;min-height:120px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);padding:10px;color:var(--ink);font-family:var(--mono)}
 .setrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line-soft)}
 .setrow .who{flex:1 1 140px;min-width:0}
@@ -117,10 +117,10 @@ textarea{width:100%;min-height:120px;border-radius:8px;border:1px solid var(--li
 .seg{display:flex;gap:4px}
 .seg button{min-width:var(--tap);min-height:var(--tap);border-radius:8px;border:1px solid var(--line);background:var(--sunk);
   font:700 18px var(--mono);display:flex;align-items:center;justify-content:center}
-.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--on-acc)}
 .seg button.sq{font-size:14px;min-width:52px}
 /* J235: the squadron switch is no Ld tile - a pill of its own under the name */
-.setrow .sqb{display:inline-flex;align-items:center;min-height:32px;margin-top:5px;padding:0 13px;border-radius:999px;border:1.5px dashed var(--sq2);background:none;color:var(--sq2);font:700 12px/1 var(--mono);letter-spacing:.04em}
+.setrow .sqb{display:inline-flex;align-items:center;min-height:32px;margin-top:5px;padding:0 13px;border-radius:999px;border:1.5px dashed var(--sq2);background:none;color:color-mix(in srgb,var(--sq2) 70%,var(--ink));font:700 12px/1 var(--mono);letter-spacing:.04em}
 .setrow small + .sqb{margin-left:6px}
 .setrow .sqb.on{border-style:solid;background:var(--sqc);border-color:var(--sqc);color:#fff}
 /* a ship still without its Ld, and why Start is grey */
@@ -232,7 +232,7 @@ select{min-height:var(--tap);border-radius:8px;border:1px solid var(--line);back
 .wt td{padding:3px 3px;border-top:1px solid var(--card-rule);vertical-align:middle}
 .row .wt .arcg{width:20px;height:20px}
 .wt td.bd{width:1%;white-space:nowrap;padding-left:0}
-.wt .bg{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 3px;box-sizing:border-box;text-align:center;border-radius:4px;background:var(--bd);color:#fff;font:700 10.5px var(--mono);letter-spacing:.02em}
+.wt .bg{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 2px;box-sizing:border-box;text-align:center;border-radius:4px;background:var(--bd);color:#fff;font:700 11px var(--mono);letter-spacing:.02em}
 .wt td.nm{font-size:13.5px;line-height:1.2}
 .wt td.nm small{display:block;font-size:12px;color:var(--bad)}
 .wt td.rg{white-space:nowrap;font:12px var(--mono);color:var(--card-mute)}
@@ -304,7 +304,7 @@ select{min-height:var(--tap);border-radius:8px;border:1px solid var(--line);back
   background:color-mix(in srgb,var(--rrc) 16%,var(--panel));color:var(--card-ink);
   display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .rrx b{font:700 14px/1 var(--mono)}
-.rrx small{font:600 9.5px/1 var(--sans);letter-spacing:0;color:var(--card-mute)}
+.rrx small{font:600 11px/1 var(--sans);letter-spacing:0;color:var(--card-mute)}
 .rrx.included{--rrc:var(--brace)} .rrx.bought{--rrc:var(--acc)}
 .rrx.optional{--rrc:var(--sq2)} .rrx.added{--rrc:var(--sq3)}
 .rrx.open{--rrc:var(--card-mute);border-style:dashed;background:none}
@@ -338,7 +338,7 @@ select{min-height:var(--tap);border-radius:8px;border:1px solid var(--line);back
    reason, a crippled one is marked (its values are already halved) */
 .grp-hd .name small{white-space:normal;overflow:visible;text-overflow:clip;font-size:11px}
 .grp-hd .name small s{color:var(--ink-3)}
-.grp-hd .name small i{font:600 10px/1 var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--bad)}
+.grp-hd .name small i{font:600 11px/1 var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--bad)}
 .grp-hd .name small i.cr{color:var(--ink-2)}
 .grp-hd .wt .nm small s{color:var(--bad)}
 
@@ -360,7 +360,7 @@ select{min-height:var(--tap);border-radius:8px;border:1px solid var(--line);back
 .tiles button[disabled]{opacity:.4}
 .tiles button{position:relative}
 .tiles button .n{position:absolute;top:3px;right:4px;min-width:18px;padding:1px 4px;border-radius:9px;
-  background:var(--accent);color:#fff;font:700 11px/1.2 var(--mono);font-style:normal}
+  background:var(--accent);color:var(--on-acc);font:700 11px/1.2 var(--mono);font-style:normal}
 /* A critical result is a pair (user 30.9.2026): the minus right beside the
    plus. The minus takes a mis-tapped count off; with nothing to take off it
    is plainly disabled - dashed, faded, not tappable. */
@@ -376,7 +376,7 @@ select{min-height:var(--tap);border-radius:8px;border:1px solid var(--line);back
 .tiles .cp.on{background:var(--accent-wash);border-color:var(--accent)}
 .tiles button.has{border-color:var(--accent)}
 .tiles button.just{animation:just .9s ease-out}
-@keyframes just{0%{background:var(--accent);color:#fff;box-shadow:0 0 0 3px var(--accent-wash)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes just{0%{background:var(--accent);color:var(--on-acc);box-shadow:0 0 0 3px var(--accent-wash)}100%{box-shadow:0 0 0 0 transparent}}
 .pop .last{min-height:2.6em;margin:0 0 8px;padding:6px 8px;border-radius:6px;background:var(--sunk);font:600 13px/1.35 var(--sans);color:var(--ink-3)}
 .pop .last.fresh{color:var(--ink);background:var(--accent-wash)}
 .pop .xrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;padding:8px;border-radius:8px;
@@ -430,7 +430,7 @@ select{min-height:var(--tap);border-radius:8px;border:1px solid var(--line);back
 .arm td.ar{width:30px;text-align:right}
 .arm tr.silent td.nm,.arm tr.silent td.st{text-decoration:line-through;color:var(--card-mute)}
 .arm tr.silent td.nm small{text-decoration:none;color:var(--bad)}
-.arm .bg{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 3px;box-sizing:border-box;text-align:center;border-radius:4px;background:var(--bd);color:#fff;font:700 10.5px var(--mono);letter-spacing:.02em;margin-right:6px;vertical-align:middle}
+.arm .bg{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 2px;box-sizing:border-box;text-align:center;border-radius:4px;background:var(--bd);color:#fff;font:700 11px var(--mono);letter-spacing:.02em;margin-right:6px;vertical-align:middle}
 .arm td.nm small{display:block;font-size:12px;color:var(--card-mute);margin-left:26px}
 .arcg{width:24px;height:24px;vertical-align:middle}
 .arcg path{fill:var(--panel);stroke:var(--card-mute);stroke-width:.5}
@@ -519,9 +519,9 @@ select{min-height:var(--tap);border-radius:8px;border:1px solid var(--line);back
 .r1 .cmini small{font:600 11px/1.1 var(--mono);text-transform:none;letter-spacing:0;color:var(--bad)}
 .r1 .cmini[disabled]{opacity:.4}
 .main.compact .r1{gap:6px}
-.main.compact .r1 .played{min-width:50px;padding:0 3px;font-size:10.5px}
+.main.compact .r1 .played{min-width:50px;padding:0 3px;font-size:11px}
 .main.compact .r1 .ldt{min-width:44px;padding:2px 4px}
-.main.compact .r1 .ldt small{font-size:10px;max-width:58px;overflow:hidden;text-overflow:ellipsis}
+.main.compact .r1 .ldt small{font-size:11px;max-width:58px;overflow:hidden;text-overflow:ellipsis}
 .main.compact .r1 .cmini{min-width:50px}
 .main.compact .cmdl small,.main.compact .rrn{display:none}
 .main.compact .rrb{margin:4px 0 0}
@@ -693,7 +693,7 @@ p.marksub{margin:2px 0 4px;font:12px/1.35 var(--sans);color:var(--ink-3)}
 .sides button.on{color:var(--ink)}
 .sides .ind{position:absolute;left:0;bottom:-1px;width:50%;height:3px;border-radius:2px;background:var(--accent);transition:transform .28s cubic-bezier(.3,.7,.2,1)}
 .sides.at-peer .ind{transform:translateX(100%)}
-.sides .swipe-cue{display:inline-block;font:700 10px/1 var(--mono);color:var(--accent);letter-spacing:.06em;text-transform:uppercase;
+.sides .swipe-cue{display:inline-block;font:700 11px/1 var(--mono);color:var(--accent);letter-spacing:.06em;text-transform:uppercase;
   animation:cue 1.6s ease-in-out infinite;pointer-events:none}
 @keyframes cue{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(-5px);opacity:1}}
 .sides.at-peer .swipe-cue{animation-name:cue-r}
@@ -705,7 +705,7 @@ p.marksub{margin:2px 0 4px;font:12px/1.35 var(--sans);color:var(--ink-3)}
 .sides ~ .main{touch-action:pan-y pinch-zoom}
 /* the edge tab: the other side's name standing up at the edge */
 .edge{position:fixed;top:46%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;
-  border:1px solid var(--accent);background:var(--accent-wash);color:var(--accent-ink);font:700 10px/1 var(--disp);letter-spacing:.08em;
+  border:1px solid var(--accent);background:var(--accent-wash);color:var(--accent-ink);font:700 11px/1 var(--disp);letter-spacing:.08em;
   box-shadow:var(--shadow);max-height:46vh;overflow:hidden;opacity:.92}
 .edge.r{right:0;border-right:0;border-radius:10px 0 0 10px}
 .edge.l{left:0;border-left:0;border-radius:0 10px 10px 0}
@@ -797,9 +797,9 @@ details.paste .roomjoin{margin-top:6px}
 /* A ship's Actions (ship-actions.js) */
 .actb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:50px;min-height:var(--tap);padding:0 2px;border-radius:8px;border:1px solid var(--card-rule);background:var(--panel);color:var(--card-ink)}
 .actb svg{width:18px;height:18px;fill:currentColor}
-.actb small{font:600 10px/1 var(--mono);color:var(--card-mute)}
+.actb small{font:600 11px/1 var(--mono);color:var(--card-mute)}
 .main.compact .actb{min-width:36px}
-.main.compact .r1 .cmini small{font-size:10px}
+.main.compact .r1 .cmini small{font-size:11px}
 .main.compact .actb small{display:none}
 .acts .btn{margin-bottom:8px}
 .acts .aclab{margin:10px 0 4px;font:600 13px/1.25 var(--sans);color:var(--ink-2)}
@@ -860,7 +860,7 @@ details.paste .roomjoin{margin-top:6px}
 .wt.glance .arcg{width:24px;height:24px}
 .wt.glance.crippled td.st{opacity:1}
 .wt.glance tr.silent td.st{text-decoration:line-through;color:var(--card-mute)}
-.wt.glance th{font-size:10px}
+.wt.glance th{font-size:11px;letter-spacing:0;padding-left:2px;padding-right:2px}
 
 /* ===================================================== VICTORY POINTS ===== */
 /* The VP button, the score sheet, the ladder on a card and the disengaged
@@ -879,7 +879,7 @@ details.paste .roomjoin{margin-top:6px}
 .bottom .vpbtn .them,.vpbox .them{color:var(--vp-them)}
 .bottom .vpbtn .tug{display:block;width:100%;height:4px;border-radius:2px;background:var(--vp-them);overflow:hidden}
 .bottom .vpbtn .tug i{display:block;height:100%;background:var(--vp-me)}
-.bottom .vpbtn small{font:10px/1 var(--mono);color:var(--ink-3)}
+.bottom .vpbtn small{font:11px/1 var(--mono);color:var(--ink-3)}
 .vpbox .mhd .vpclr{margin-left:auto;min-height:var(--tap);padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:600 13px var(--sans)}
 .vps{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:end;text-align:center;margin:10px 0 6px}
 .vps.one{grid-template-columns:1fr}
@@ -898,7 +898,7 @@ details.paste .roomjoin{margin-top:6px}
 .vpq.on{border-color:var(--vp-then);box-shadow:inset 3px 0 0 var(--vp-then)}
 /* the ladder on a card: what the enemy gets in each state */
 .vpl{display:flex;gap:4px;align-items:stretch;margin:6px 0 2px}
-.vpl-h{align-self:center;font:600 10px/1 var(--mono);color:var(--card-mute);letter-spacing:.06em;width:20px}
+.vpl-h{align-self:center;font:600 11px/1 var(--mono);color:var(--card-mute);letter-spacing:.06em;width:20px}
 .vpl button{flex:1;min-width:0;min-height:40px;padding:3px 2px;border-radius:7px;border:1px solid var(--card-rule);background:transparent;color:var(--card-mute);font:11px/1.15 var(--mono);cursor:pointer}
 .vpl button b{display:block;font-size:13px;color:var(--card-ink)}
 .vpl button.cur{border-color:var(--accent)}
@@ -917,14 +917,14 @@ details.paste .roomjoin{margin-top:6px}
    lines under the map; the spec line in two groups; the hits left big
    beside the track. The compact view is the same, smaller. */
 .amap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;gap:4px;margin:6px 0 2px}
-.amap .ah{font:700 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--card-mute);text-align:center;padding:1px 0 2px;border-bottom:2px solid var(--card-rule)}
+.amap .ah{font:700 11px/1 var(--mono);letter-spacing:.06em;color:var(--card-mute);text-align:center;padding:1px 0 2px;border-bottom:2px solid var(--card-rule)}
 .amap .ah:first-child{text-align:left}
 .amap .ah:nth-child(3){text-align:right}
 /* a weapon: the badge, the value in force (the printed one struck when
    halved), the range in its band's frame; a cell too narrow for all three
    drops the range under the value; a span's name small, cut if it must */
 .wx{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-width:0;padding:3px 7px 3px 3px;border:1px solid var(--card-rule);border-radius:7px;background:var(--panel);color:var(--card-ink);overflow:hidden}
-.wx .bg{flex:0 0 auto;display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 3px;box-sizing:border-box;text-align:center;border-radius:5px;background:var(--bd);color:#fff;font:700 10.5px var(--mono);letter-spacing:.02em;font-style:normal}
+.wx .bg{flex:0 0 auto;display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 2px;box-sizing:border-box;text-align:center;border-radius:5px;background:var(--bd);color:#fff;font:700 11px var(--mono);letter-spacing:.02em;font-style:normal}
 .wx b{font:700 19px/1 var(--mono);white-space:nowrap}
 /* a dice strength reads as a number; words wrap rather than cut */
 .wx b.d{font-size:17px}
@@ -933,7 +933,7 @@ details.paste .roomjoin{margin-top:6px}
 .wx s{font:600 12px/1 var(--mono);color:var(--card-mute)}
 .wx small{font:600 11px/1 var(--mono);color:var(--card-mute);margin-left:-3px}
 .wx .rp{display:inline-block;flex:0 0 auto;border:1.5px solid var(--rb);border-radius:5px;padding:0 4px;font:700 12px/17px var(--mono);color:var(--card-ink)}
-.wx .rp.l{font-size:10.5px}
+.wx .rp.l{font-size:11px}
 .wx em{flex:1 1 auto;min-width:0;font:600 11px/1.1 var(--sans);font-style:normal;color:var(--card-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wx.half{background:var(--cr);border-color:var(--cr-ink)}
 .wx.half b{color:var(--cr-ink)}
@@ -953,7 +953,7 @@ details.paste .roomjoin{margin-top:6px}
 .spec b{font:700 19px/1.1 var(--mono);color:var(--card-ink)}
 .spec b.w{font-size:14px}
 .spec b.mod{color:var(--cr-ink)}
-.spec small{font:700 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--card-mute)}
+.spec small{font:700 11px/1 var(--mono);letter-spacing:.06em;color:var(--card-mute)}
 .spec .mv b+small+b{margin-left:4px}
 /* the damage: the hits left, big, and the track beside it */
 .hp{display:flex;align-items:center;gap:8px;margin:6px 0 0}
@@ -966,7 +966,7 @@ details.paste .roomjoin{margin-top:6px}
 .hp .hits.mem{flex:1 1 auto}
 /* compact: the same map smaller, the headings glyphs alone, no numbers in the boxes */
 .main.compact .amap{gap:3px;margin-top:4px}
-.main.compact .amap .ah{font-size:10px;padding:0 0 1px;line-height:11px;border-bottom-width:1px}
+.main.compact .amap .ah{font-size:11px;padding:0 0 1px;line-height:11px;border-bottom-width:1px}
 .main.compact .wx{padding:2px 5px 2px 2px;gap:2px 4px}
 .main.compact .wx .bg{width:19px;height:19px;line-height:19px;font-size:11px}
 .main.compact .wx b{font-size:16px}
@@ -1010,7 +1010,7 @@ details.paste .roomjoin{margin-top:6px}
 .wx.bays .bc{flex:1 1 auto;margin-left:auto;font:600 11px/1.2 var(--mono);color:var(--card-mute);text-align:right}
 .wx.bays .bc b{font:700 12px/1.2 var(--mono);color:var(--card-ink)}
 .hookl{display:flex;align-items:center;gap:6px;margin:4px 0 0;font:700 12px/1.2 var(--mono);color:var(--card-ink)}
-.hookl .bg{display:inline-block;min-width:19px;height:19px;line-height:19px;padding:0 3px;box-sizing:border-box;text-align:center;border-radius:5px;background:var(--bd);color:#fff;font:700 10.5px var(--mono);letter-spacing:.02em;font-style:normal}
+.hookl .bg{display:inline-block;min-width:19px;height:19px;line-height:19px;padding:0 2px;box-sizing:border-box;text-align:center;border-radius:5px;background:var(--bd);color:#fff;font:700 11px var(--mono);letter-spacing:.02em;font-style:normal}
 .hookl small{font:600 11px/1.2 var(--sans);color:var(--card-mute)}
 /* what the bays' sum is made of: after it, dimmer */
 .wx.bays .bof{font:600 12px/1.2 var(--mono);color:var(--card-mute);white-space:nowrap}
@@ -1030,3 +1030,20 @@ details.paste .roomjoin{margin-top:6px}
 .vpmark small{display:block;font:600 11px/1.2 var(--mono);color:var(--card-mute)}
 /* what the book adds to a ship's Leadership roll, on its set-up row */
 .setrow .who .ldinc{display:block;margin:2px 0;color:var(--accent-ink);font:700 12px/1.3 var(--sans);text-transform:none;letter-spacing:0;white-space:normal;overflow:visible;text-overflow:clip}
+
+/* --- the UX review 7.12.2026 ------------------------------------------- */
+/* The BFG Tools badge (packages/ui/tools-badge.html) stands over the first
+   screen only: at the table every row of the screen is the game's. */
+.fam{display:none;padding:max(8px,env(safe-area-inset-top)) 12px 0;background:var(--panel)}
+body[data-screen="load"] .fam{display:block}
+body[data-screen="load"] .top{padding-top:8px}
+.fam .bfgt>summary>i{display:inline}
+/* A ship is known at the table by its name, and on a 360 px phone the name
+   had 56 px ("DAUNTL"): To play gives up its width - the two words stand one
+   over the other - and a name too long for one line breaks rather than
+   losing its end. */
+@media (max-width:420px){
+  .r1{gap:6px}
+  .played{min-width:0;width:46px;padding:0 2px}
+  .r1 .name b{font-size:16px;overflow-wrap:anywhere}
+}

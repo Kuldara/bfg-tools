@@ -26,6 +26,7 @@
 @@include styles/link-dialog.css
 @@include styles/info.css
 @@include styles/refit.css
+@@include styles/touch.css
 @@include styles/print.css
 @@include styles/card.css
 @@include styles/mixed-card.css
@@ -33,10 +34,10 @@
 @@include styles/rule-card.css
 </style>
 
-<div class="topbar">
+<header class="topbar">
   <div class="tb-head">
   <div class="brand">
-    <div class="brandrow"><!--BFGTOOLS--><!--/BFGTOOLS--><b>Gothic Fleet Registry</b></div>
+    <div class="brandrow"><!--BFGTOOLS--><!--/BFGTOOLS--><h1>Gothic Fleet Registry</h1></div>
     <span id="srcline"></span>
     <span id="loadnote" hidden></span>
   </div>
@@ -78,11 +79,12 @@
     </div>
   </div>
   </div>
-</div>
+</header>
 
-<div class="work">
+<main class="work">
   <div class="col">
     <div class="wlbar" id="wlbar" hidden></div>
+    <nav class="secnav" id="secnav" aria-label="Sections of the catalogue" hidden></nav>
     <section class="card">
       <h2><span id="cathead">Available to this list</span> <em id="listmeta"></em></h2>
       <div id="catalogue"></div>
@@ -103,7 +105,7 @@
       <div id="fleet"></div>
     </section>
   </div>
-</div>
+</main>
 
 <div class="sheet" id="sheet"></div>
 <div class="linkdlg" id="linkdlg" hidden role="dialog" aria-modal="true" aria-labelledby="linkdlg-h"></div>

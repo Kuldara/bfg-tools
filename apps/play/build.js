@@ -19,6 +19,9 @@ const OUT = "dist/registry/play/";
 /* Outside the SVG namespace, only the published builder, which "To phone"
    names when the page runs from a disk (a link, never a fetch). */
 const ALLOWED = ["http://www.w3.org", "https://bfgtools.kuldare.com"];
+/* the BFG Tools badge on the first screen: the sister tools and the source */
+const BADGE_HOSTS = ["bfgtools.kuldare.com", "bfgtools.boarding.kuldare.com", "terrain-generator.kuldare.com",
+  "scenario-library.kuldare.com", "bfgtools.meta.kuldare.com", "github.com"];
 
 /* Added to the site's copy: installable (full screen, no address bar) and a
    service worker that fetches the page from the network first, so a fix shows
@@ -72,6 +75,7 @@ async function build() {
   let page = kit.expandIncludes(kit.read(HERE + "/index.html"), HERE);
   page = kit.fill(page, "version", APP.version);
   page = kit.fill(page, "fonts", "<style>\n" + kit.read("packages/ui/fonts.css") + "</style>");
+  page = page.replace("<!--BFGTOOLS--><!--/BFGTOOLS-->", "<!--BFGTOOLS-->" + kit.badge("play") + "<!--/BFGTOOLS-->");
   page = kit.fill(page, "data", data);
   page = kit.fill(page, "script", "\n" + script);
 
@@ -80,7 +84,7 @@ async function build() {
   kit.guards.ascii(page, PAGE);
   kit.guards.controlChars(page, PAGE);
   kit.guards.cssVars(page, PAGE);
-  kit.guards.externalUrls(page, PAGE, ALLOWED);
+  kit.guards.externalUrls(page, PAGE, ALLOWED, kit.guards.badge(page, PAGE, BADGE_HOSTS));
 
   if (page.split("</head>").length !== 2 || page.split("</body>").length !== 2) throw new Error(PAGE + ": one head and one body expected");
   const site = preview.addTo(page, "play").replace("</head>", HEAD_PWA + "</head>").replace("</body>", SW_REG + "</body>");

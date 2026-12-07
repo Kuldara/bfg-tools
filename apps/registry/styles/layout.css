@@ -27,13 +27,13 @@
   .swipenav button{min-height:36px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--ink-2);
     font:600 11.5px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
   .swipenav button.on{background:var(--accent-wash);color:var(--ink)}
-  .swipenav button b{font:600 11px/1 var(--mono);color:var(--brass)}
-  .swipenav .swh{font:400 10px/1 var(--mono);color:var(--ink-3);letter-spacing:.04em}
+  .swipenav button b{font:600 12px/1 var(--mono);color:var(--brass)}
+  .swipenav .swh{font:400 12px/1 var(--mono);color:var(--ink-3);letter-spacing:.04em}
   .work{padding-bottom:64px}
 }
 /* J234: the checks that pass behind one line; Your fleet one line per unit */
 .card>h2 .h2r{display:flex;align-items:center;gap:10px}
-.card>h2 .fold{font:600 10.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;
+.card>h2 .fold{font:600 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:5px 9px;
   border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink-2);cursor:pointer}
 .card>h2 .fold.on{border-color:var(--accent);background:var(--accent-wash);color:var(--ink)}
 #checks:empty{display:none}
@@ -53,7 +53,7 @@
 .uhead button.ufold[aria-expanded="true"]{border-color:var(--accent);color:var(--ink)}
 /* Compact's folded ship: its numbers and weapons, as the catalogue's row */
 .ustat{margin-top:3px}
-.ustat small{display:block;color:var(--ink-3);font:400 11px/1.4 var(--mono)}
+.ustat small{display:block;color:var(--ink-3);font:400 12px/1.4 var(--mono)}
 .ustat .arms{margin-top:1px}
 .usum{margin-top:3px;font:400 12px/1.4 var(--sans);color:var(--ink-2)}
 .usum b{color:var(--ink);font-weight:600}

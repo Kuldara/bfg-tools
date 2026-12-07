@@ -7,7 +7,7 @@
   display:flex; gap:10px; align-items:center; flex-wrap:wrap;
   padding:9px 14px; border-bottom:1px solid var(--line-soft);
 }
-.srcbar .srclab{font:600 10px/1.4 var(--disp); letter-spacing:.08em;
+.srcbar .srclab{font:600 11px/1.4 var(--disp); letter-spacing:.08em;
   text-transform:uppercase; color:var(--ink-3); white-space:nowrap}
 /* The heading and its control are one piece: without this "Ships from"
    wrapped onto another line than its menu, and on a narrow panel the menu
@@ -44,15 +44,15 @@
 .srcbar.foreign{background:var(--brass-wash)}
 .srcbar.foreign select{border-color:var(--brass)}
 .srcrole{display:flex; align-items:center; gap:0;
-  font:500 11px/1 var(--mono); color:var(--ink-3)}
+  font:500 12px/1 var(--mono); color:var(--ink-3)}
 /* How many lists each door opens. That number is what the player asks
    before opening either - often one is empty or nearly so. */
-.srcrole i{font-style:normal; opacity:.75; margin-left:4px;
+.srcrole i{font-style:normal; margin-left:4px;
   font-variant-numeric:tabular-nums}
 .srcrole button:first-child{border-radius:2px 0 0 2px}
 .srcrole button+button{border-radius:0 2px 2px 0; border-left:0}
 .srcrole button{
-  font:500 11px/1.6 var(--mono); padding:0 8px; cursor:pointer;
+  font:500 12px/1.6 var(--mono); padding:0 8px; cursor:pointer;
   border:1px solid var(--line); background:var(--ground); color:var(--ink-2);
   border-radius:2px;
 }
@@ -65,14 +65,14 @@
    as, because its price and its upgrades come from that other list. */
 .rolebadge{display:inline-flex; gap:6px; align-items:center; margin-left:6px}
 .rolebadge>b{
-  font:500 10px/1.6 var(--mono); letter-spacing:.02em; text-transform:uppercase;
+  font:500 11px/1.6 var(--mono); letter-spacing:.02em; text-transform:uppercase;
   background:var(--brass-wash); color:var(--brass);
   border:1px solid color-mix(in srgb,var(--brass) 35%,transparent);
   border-radius:2px; padding:0 6px;
 }
-.rolebadge>span{font:500 11px/1 var(--mono); color:var(--ink-3)}
+.rolebadge>span{font:500 12px/1 var(--mono); color:var(--ink-3)}
 .rolebadge button{
-  font:500 10px/1.6 var(--mono); padding:0 6px; cursor:pointer;
+  font:500 12px/1.6 var(--mono); padding:0 6px; cursor:pointer;
   border:1px solid var(--line); background:var(--ground); color:var(--ink-3);
   border-radius:2px;
 }

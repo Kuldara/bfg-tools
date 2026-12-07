@@ -1,0 +1,68 @@
+/* ============================================= SECTIONS, TOUCH, FIRST PAINT ==
+   From the UX review of 7.12.2026 (measured at 360 x 800 with a touch
+   pointer): what a thumb and a phone screen need, without taking the
+   density a mouse and a wide screen have. */
+
+/* --- the catalogue's sections, one row over it (view.js, renderSecNav) ---- */
+/* the row's far end fades: more sections than fit are a swipe away, and the
+   padding lets the last one out from under the fade */
+.secnav{position:sticky;z-index:14;display:flex;gap:4px;padding:5px 30px 5px 5px;overflow-x:auto;scrollbar-width:none;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.secnav::-webkit-scrollbar{display:none}
+.secnav[hidden]{display:none}
+.secnav button{flex:none;min-height:30px;padding:0 11px;border:1px solid var(--line-soft);border-radius:var(--r);
+  background:var(--ground);color:var(--ink-2);cursor:pointer;white-space:nowrap;
+  font:600 12px/1 var(--disp);letter-spacing:.05em;text-transform:uppercase}
+.secnav button:hover{border-color:var(--accent);color:var(--ink)}
+.sec{scroll-margin-top:var(--cat-stuck,0px)}
+
+/* --- a thumb: 44 px to hit (WCAG 2.2 SC 2.5.5, Apple HIG; Material: 48) ---
+   Only where the pointer is coarse. The rows are 60-90 px tall already, so
+   the buttons grow into room that is there; the catalogue does not get
+   longer. */
+@media (pointer:coarse){
+  .add,button.sub{width:44px;height:44px;font-size:20px}
+  .acts{gap:8px}
+  .add[data-n]::after{right:-6px;top:-7px;min-width:18px;height:18px;border-radius:9px;font-size:12px;line-height:18px}
+  .stepper button,.rowcard .stepper button{width:44px;height:40px;font-size:18px}
+  .stepper span{min-width:38px;font-size:14px;padding:12px 0}
+  /* the i keeps a small face beside the name; what a thumb hits is 44 px */
+  .ibtn{width:24px;height:24px;flex-basis:24px;font-size:14px;vertical-align:-3px}
+  .ibtn::after{inset:-10px}
+  .tri button{min-height:40px;padding:0 8px}
+  .uhead .dup{width:44px;height:40px}
+  .uhead button.ufold{width:40px;height:40px}
+  .del{min-height:40px;padding:0 6px}
+  .grip{padding:12px 10px;margin:0 -4px 0 -10px}
+  .sec>summary{min-height:46px}
+  .frg>summary,.chkfold>summary,.ups details>summary,.upinfo>summary{min-height:40px;display:flex;align-items:center}
+  .frg>summary,.chkfold>summary{gap:0}
+  .card>h2 .fold{min-height:36px;padding:0 12px}
+  .btn,.saves summary{min-height:44px}
+  .btn{display:inline-flex;align-items:center;justify-content:center}
+  .split>.saves>summary{min-height:0}
+  .saves .rowf button,.sf-row button,.saves .xf-row button{min-height:40px;padding-left:11px;padding-right:11px}
+  .sf-chip{min-height:36px;padding:0 12px}
+  .srcrole button,.rolebadge button{min-height:36px;padding:0 12px}
+  .segb,.wlact{min-height:40px}
+  .secnav button{min-height:40px;padding:0 13px}
+  .opt .oq button{min-width:36px;min-height:36px}
+  .pick.bahint .lnk{min-height:36px}
+  /* Menu keeps its face (the points line runs under it); the hit area grows */
+  .tb-lab::before{content:"";position:absolute;inset:-6px}
+  /* A field under 16 px makes iOS Safari zoom the page in on focus, and the
+     player has to pinch back out: one more input, and a chance to err. Every
+     field, whatever a narrower rule says of its font. */
+  select,textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]){font-size:16px!important}
+}
+
+/* --- first paint ----------------------------------------------------------
+   The page is one file: the browser paints the empty shell, then the script
+   fills it and everything under the heading jumps (109 px on a phone, a
+   layout shift of 0.87 where 0.1 is the limit). Until the first render the
+   shell waits out of sight - the title and the BFG Tools badge stay - and
+   then comes in already in its place. Should the script fail, it shows after
+   five seconds as it always did. */
+html:not(.gfr-ready) :is(.field,.tb-strip,.tb-acts,.work,.swipenav){visibility:hidden;animation:gfr-shell 0s 5s forwards}
+@keyframes gfr-shell{to{visibility:visible}}
