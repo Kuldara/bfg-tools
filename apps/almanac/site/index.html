@@ -212,6 +212,23 @@ footer.site{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);fo
   .stamp{text-align:left}
   .fam dl{grid-template-columns:repeat(2,1fr)}
 }
+/* UX review 7.12.2026.
+   The views stay out of the page until the script has filled them, so nothing
+   on screen moves when it does (the lede and the stamp are written by the
+   generator). A strip or a table with more to the right fades at that edge.
+   On a phone the ledger keeps its Fleet column in place. */
+main{display:block}
+html:not(.ready) main,html:not(.ready) footer.site{display:none}
+.scroll[data-more]{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 16px),transparent)}
+nav.tabs[data-more]::after{content:">";position:sticky;right:0;flex:none;display:flex;align-items:center;justify-content:flex-end;width:44px;margin-left:-44px;padding-right:4px;box-sizing:border-box;font:600 15px/1 var(--mono);color:var(--ink-2);background:linear-gradient(to right,transparent,var(--ground) 55%);pointer-events:none}
+[data-tip]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (max-width:640px){
+  .ledger{min-width:0;width:max-content}
+  .ledger > div{padding:7px 8px}
+  .ledger > div:nth-child(4n+1){position:sticky;left:0;z-index:1;background:var(--panel);border-right:1px solid var(--line-soft)}
+  .ledger .row-hover:nth-child(4n+1){background:var(--sunk)}
+}
+@media (pointer:coarse){ select,input[type=search]{font-size:16px} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 </style>
 </head>
@@ -221,7 +238,7 @@ footer.site{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);fo
     <div class="brand">
       <div class="eyerow"><!--BFGTOOLS-->
 <details class="bfgt" data-here="almanac">
-<summary title="Other BFG Tools"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="currentColor"><circle cx="2" cy="2" r="1.4"/><circle cx="6" cy="2" r="1.4"/><circle cx="10" cy="2" r="1.4"/><circle cx="2" cy="6" r="1.4"/><circle cx="6" cy="6" r="1.4"/><circle cx="10" cy="6" r="1.4"/><circle cx="2" cy="10" r="1.4"/><circle cx="6" cy="10" r="1.4"/><circle cx="10" cy="10" r="1.4"/></svg><i>BFG Tools</i><svg class="bfgt-chev" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+<summary title="Other BFG Tools" aria-label="Other BFG Tools"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" fill="currentColor"><circle cx="2" cy="2" r="1.4"/><circle cx="6" cy="2" r="1.4"/><circle cx="10" cy="2" r="1.4"/><circle cx="2" cy="6" r="1.4"/><circle cx="6" cy="6" r="1.4"/><circle cx="10" cy="6" r="1.4"/><circle cx="2" cy="10" r="1.4"/><circle cx="6" cy="10" r="1.4"/><circle cx="10" cy="10" r="1.4"/></svg><i>BFG Tools</i><svg class="bfgt-chev" viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M1.5 3.5 5 7l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
 <div class="bfgt-menu">
 <p>Free fan-made tools for Battlefleet Gothic. Each opens in a new tab.</p>
 <a data-id="registry" href="https://bfgtools.kuldare.com/" target="_blank" rel="noopener"><span>Gothic Fleet Registry</span><small>Fleet builder with legality checks and printable ship cards</small></a>
@@ -246,23 +263,24 @@ footer.site{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);fo
 .bfgt[open]>summary>.bfgt-chev{transform:rotate(180deg)}
 .bfgt[open]>summary::before{content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:1;cursor:default}
 .bfgt-menu{position:absolute;left:0;top:calc(100% + 6px);z-index:2;width:300px;max-width:calc(100vw - 24px);padding:6px;border:1px solid rgba(128,128,128,.45);border-radius:10px;background:#fff;background:Canvas;color:#000;color:CanvasText;box-shadow:0 12px 32px rgba(0,0,0,.35);font-family:inherit;font-size:13px;font-weight:400;font-style:normal;line-height:1.3;letter-spacing:0;text-transform:none;white-space:normal}
-.bfgt-menu>p{margin:4px 8px 8px;font-size:11px;line-height:1.4;opacity:.7}
+.bfgt-menu>p{margin:4px 8px 8px;font-size:12px;line-height:1.4;opacity:.7}
 .bfgt-menu>a{display:block;padding:7px 8px;border-radius:7px;color:inherit;text-decoration:none}
 .bfgt-menu>a:hover,.bfgt-menu>a:focus-visible{background:rgba(128,128,128,.18);outline:none}
 .bfgt-menu>a>span{display:block;font-family:inherit;font-size:13px;font-weight:600;line-height:1.25;letter-spacing:0;text-transform:none;color:inherit}
-.bfgt-menu>a>small{display:block;font-family:inherit;font-size:11px;font-weight:400;line-height:1.35;margin-top:2px;opacity:.7;letter-spacing:0;text-transform:none}
+.bfgt-menu>a>small{display:block;font-family:inherit;font-size:12px;font-weight:400;line-height:1.35;margin-top:2px;opacity:.7;letter-spacing:0;text-transform:none}
 .bfgt-menu>a[data-id="source"]{margin-top:4px;border-top:1px solid rgba(128,128,128,.3);border-radius:0 0 7px 7px}
 .bfgt-menu>a[data-id="source"]>span{font-weight:500}
 .bfgt[data-here="registry"] .bfgt-menu>a[data-id="registry"],.bfgt[data-here="boarding"] .bfgt-menu>a[data-id="boarding"],.bfgt[data-here="terrain"] .bfgt-menu>a[data-id="terrain"],.bfgt[data-here="almanac"] .bfgt-menu>a[data-id="almanac"],.bfgt[data-here="scenarios"] .bfgt-menu>a[data-id="scenarios"]{pointer-events:none;background:rgba(128,128,128,.12)}
 .bfgt[data-here="registry"] .bfgt-menu>a[data-id="registry"]>span::after,.bfgt[data-here="boarding"] .bfgt-menu>a[data-id="boarding"]>span::after,.bfgt[data-here="terrain"] .bfgt-menu>a[data-id="terrain"]>span::after,.bfgt[data-here="almanac"] .bfgt-menu>a[data-id="almanac"]>span::after,.bfgt[data-here="scenarios"] .bfgt-menu>a[data-id="scenarios"]>span::after{content:" (this page)";font-weight:400;opacity:.6}
 @media (max-width:480px){.bfgt>summary>i{display:none}.bfgt>summary{padding:0 8px}}
+@media (pointer:coarse){.bfgt>summary{position:relative}.bfgt>summary::after{content:"";position:absolute;left:-6px;right:-6px;top:-10px;bottom:-10px}}
 @media print{.bfgt{display:none}}
 </style>
 <!--/BFGTOOLS--><div class="eyebrow">Battlefleet Gothic · tabletop</div></div>
       <h1>Meta Almanac</h1>
-      <p id="lede"></p>
+      <p id="lede">What gets played, what wins and which ships get picked – from 97 tournaments, 1,136 games with a known result and 2,456 ship-level fleet lists, 2004–2026.</p>
     </div>
-    <div class="stamp" id="stamp"></div>
+    <div class="stamp" id="stamp"><div>Data compiled 25 October 2026</div><div>v3</div></div>
   </header>
   <nav class="tabs" role="tablist" aria-label="Views">
     <button role="tab" data-v="overview" aria-selected="true">Overview</button>
@@ -275,6 +293,7 @@ footer.site{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);fo
     <button role="tab" data-v="method" aria-selected="false">Method</button>
   </nav>
 
+  <main>
   <section class="view" id="v-overview">
     <div class="kpis" id="kpis"></div>
     <div class="panel">
@@ -493,6 +512,7 @@ footer.site{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);fo
     <h2 class="sec-title"><small>Section</small>Method</h2>
     <div class="panel" id="method"></div>
   </section>
+  </main>
   <footer class="site" id="footer"></footer>
 </div>
 <div id="tip" role="status" aria-live="polite"></div>
@@ -501,6 +521,8 @@ footer.site{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);fo
 <script>
 (function(){
 "use strict";
+/* the views show when this script has run to its end - or stopped: a timer fires either way */
+setTimeout(()=>document.documentElement.classList.add("ready"),0);
 const D = JSON.parse(document.getElementById("data").textContent);
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
@@ -515,7 +537,9 @@ const ARCH_LABEL = {heavy:"Heavy (2+ battleships/GCs)",flagship:"Built around on
 const TIER_TXT = {A:"Tournament game with a stated result",B:"Detailed battle report, equal points, stated result",C:"Other: asymmetric, campaign, learning game or brief mention",D:"Compiled, not re-checked"};
 const CTX = {tournament:"tournament",batrep:"battle report",list_help:"draft (rate my list)",showcase:"showcase",campaign:"campaign"};
 const NF = new Intl.NumberFormat("en-GB");
-const fmt = (v, d=0) => v==null || isNaN(v) ? "–" : Number(v).toLocaleString("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d});
+/* one formatter per number of decimals: toLocaleString builds a new one on every call, and the page formats thousands of numbers */
+const FMT = {};
+const fmt = (v, d=0) => v==null || isNaN(v) ? "–" : (FMT[d] || (FMT[d] = new Intl.NumberFormat("en-GB",{minimumFractionDigits:d,maximumFractionDigits:d}))).format(Number(v));
 const el = (tag, attrs={}, ...kids) => { const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==="class") e.className=v; else if(k==="text") e.textContent=v; else if(v!=null) e.setAttribute(k,v);} for(const k of kids){ if(k==null||k==="") continue; e.append(k.nodeType?k:document.createTextNode(k)); } return e; };
 const sv = (tag, attrs={}) => { const e=document.createElementNS(SVGNS, tag); for(const [k,v] of Object.entries(attrs)) e.setAttribute(k,v); return e; };
 const link = (url, text) => url && /^https?:\/\//.test(url) ? el("a",{href:url,target:"_blank",rel:"noopener noreferrer",text:text}) : "";
@@ -525,14 +549,37 @@ const tip = $("#tip");
 function showTip(ev, lines){ tip.textContent=""; lines.forEach((l,i)=>tip.append(i===0?el("b",{text:l}):el("div",{text:l}))); tip.style.opacity="1"; moveTip(ev); }
 function moveTip(ev){ const pad=14; let x=(ev.clientX||0)+pad, y=(ev.clientY||0)+pad; const r=tip.getBoundingClientRect(); if(x+r.width>innerWidth-8) x=(ev.clientX||0)-r.width-pad; if(y+r.height>innerHeight-8) y=(ev.clientY||0)-r.height-pad; tip.style.left=Math.max(4,x)+"px"; tip.style.top=Math.max(4,y)+"px"; }
 function hideTip(){ tip.style.opacity="0"; }
-function bindTip(node, lines){ node.setAttribute("tabindex","0"); node.addEventListener("pointermove", e=>showTip(e, lines())); node.addEventListener("pointerleave", hideTip); node.addEventListener("focus", ()=>{ const r=node.getBoundingClientRect(); showTip({clientX:r.right, clientY:r.top}, lines()); }); node.addEventListener("blur", hideTip); }
+/* Marks with a tooltip. One tab stop per chart or table: Tab lands on one mark and the arrow keys
+   (Home, End) move between the marks of the same chart. Each mark carries its tooltip as its name,
+   so a screen reader says "7 in 2019, Tournaments" instead of nothing. */
+const tipGroup = n => n.closest("svg, table, .ledger");
+let roveQueued = false;
+function rove(){ roveQueued=false; const seen=new Set(); $$("[data-tip]").forEach(n=>{ const g=tipGroup(n); if(!g||seen.has(g)) return; seen.add(g);
+  const all=$$("[data-tip]",g); if(!all.some(x=>x.getAttribute("tabindex")==="0")) all[0].setAttribute("tabindex","0"); }); }
+function bindTip(node, lines){ node.setAttribute("data-tip",""); node.setAttribute("tabindex","-1"); node.setAttribute("aria-label", lines().join(". "));
+  if(node.namespaceURI===SVGNS) node.setAttribute("role","img"); else if(node.tagName!=="TD"&&node.tagName!=="TH") node.setAttribute("role","group");
+  node.addEventListener("pointermove", e=>showTip(e, lines())); node.addEventListener("pointerleave", hideTip);
+  /* a finger: let go of the implicit capture, so a drag along a chart reads mark after mark */
+  node.addEventListener("pointerdown", e=>{ try{ if(e.target.hasPointerCapture(e.pointerId)) e.target.releasePointerCapture(e.pointerId); }catch(x){} if(e.pointerType==="touch") showTip(e, lines()); });
+  node.addEventListener("focus", ()=>{ const g=tipGroup(node); if(g) $$("[data-tip]",g).forEach(x=>x.setAttribute("tabindex", x===node?"0":"-1"));
+    const r=node.getBoundingClientRect(); showTip({clientX:r.right, clientY:r.top}, lines()); });
+  node.addEventListener("blur", hideTip);
+  if(!roveQueued){ roveQueued=true; setTimeout(rove,0); } }
+document.addEventListener("keydown", e=>{ const n=e.target.closest && e.target.closest("[data-tip]"); if(!n) return;
+  const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1,Home:-1e9,End:1e9}[e.key]; if(!d) return;
+  const all=$$("[data-tip]",tipGroup(n)||document), t=all[Math.max(0,Math.min(all.length-1,all.indexOf(n)+d))];
+  if(t&&t!==n){ e.preventDefault(); t.focus(); } });
+/* a faded right edge wherever a strip or a table has more to the right */
+function more(){ $$(".scroll, nav.tabs").forEach(x=>x.toggleAttribute("data-more", x.scrollWidth-x.clientWidth-x.scrollLeft>4)); }
+document.addEventListener("scroll", e=>{ if(e.target.matches && e.target.matches(".scroll, nav.tabs")) more(); }, true);
+addEventListener("resize", more);
 
 // Overview shows every section in one long scroll; the other tabs show their own section only.
 function show(v, push){ if(!$("#v-"+v)) v="overview"; const all = v==="overview";
   $$("nav.tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.v===v?"true":"false"));
   document.body.classList.toggle("all-mode", all);
   $$("section.view").forEach(s=>s.hidden = !all && s.id!=="v-"+v);
-  store.set("tab", v); hideTip();
+  store.set("tab", v); hideTip(); setTimeout(more,0);
   if(push){ try{ history.replaceState(null,"","#"+v); }catch(e){}
     const top = $("nav.tabs").getBoundingClientRect().top + scrollY; if(scrollY > top) scrollTo({top: top, behavior: "auto"}); } }
 $$("nav.tabs button").forEach(b=>b.addEventListener("click", ()=>show(b.dataset.v, true)));
@@ -541,7 +588,7 @@ function seg(id, cb){ const box=$("#"+id); box.addEventListener("click", e=>{ co
 const C = D.coverage;
 const lastYear = Math.max(C.game_years[1]||0, C.tournament_years[1]||0);
 $("#lede").textContent = `What gets played, what wins and which ships get picked – from ${NF.format(C.tournaments)} tournaments, ${NF.format(C.games_with_result)} games with a known result and ${NF.format(C.rosters_ship_level)} ship-level fleet lists, ${C.tournament_years[0]}–${lastYear}.`;
-$("#stamp").append(el("div",{text:"Data compiled "+D.meta.generated}), el("div",{text:D.meta.version}));
+$("#stamp").replaceChildren(el("div",{text:"Data compiled "+D.meta.generated}), el("div",{text:D.meta.version}));
 
 [[C.tournaments,"tournaments",`${NF.format(C.entries)} placements`],
  [C.games_with_result,"games with a result",`${NF.format(C.games_primary)} of them tournament rounds or detailed reports at equal points`],
@@ -557,7 +604,7 @@ function columns(host, rows, key, label){
   const y0=Math.min(...rows.map(r=>r.year)), y1=Math.max(...rows.map(r=>r.year));
   const max=Math.max(1,...rows.map(r=>r[key]||0)); const step=niceStep(max); const top=Math.ceil(max/step)*step;
   const n=y1-y0+1, bw=(W-L-R)/n;
-  const svg=sv("svg",{viewBox:`0 0 ${W} ${H}`,role:"img","aria-label":label,width:"100%"});
+  const svg=sv("svg",{viewBox:`0 0 ${W} ${H}`,role:"group","aria-label":label,width:"100%",style:"touch-action:pan-y"});
   const X=y=>L+(y-y0)*bw, Y=v=>T+(H-T-B)*(1-v/top);
   for(let v=0; v<=top; v+=step){ svg.append(sv("line",{x1:L,x2:W-R,y1:Y(v),y2:Y(v),class:v===0?"base":"gridl"})); const t=sv("text",{x:L-6,y:Y(v)+3.5,"text-anchor":"end",class:"ax"}); t.textContent=NF.format(v); svg.append(t); }
   for(let y=Math.ceil(y0/5)*5; y<=y1; y+=5){ const t=sv("text",{x:X(y)+bw/2,y:H-6,"text-anchor":"middle",class:"ax"}); t.textContent=y; svg.append(t); }
@@ -575,6 +622,7 @@ columns($("#activity"), act, "rosters", "Fleet lists");
 columns($("#activity"), act, "reddit_posts", "r/battlefleetgothic posts");
 
 const FLEETS=D.groups;
+const NARROW = matchMedia("(max-width:640px)");
 function ledgerData(mode){
   const bt=mode==="primary"?D.bt_primary: mode==="modern"?D.bt_modern: mode==="public"?D.bt_public: D.bt_all;
   const pop=D.popularity.filter(r=>r.dataset==="tournament entries");
@@ -594,7 +642,12 @@ function ledger(){
   const key={place:r=>-(r.place??-1), bt:r=>-(r.bt??-1), pop:r=>-r.share, name:r=>r.fleet}[sort];
   rows.sort((a,b)=>{ const x=key(a), y=key(b); return typeof x==="string"? x.localeCompare(y): x-y; });
   const host=$("#ledger"); host.textContent="";
-  ["Fleet","Popularity at tournaments","Placement (skill-adjusted, 0–100)","In games: win % vs average"].forEach(h=>host.append(el("div",{class:"hd",text:h})));
+  /* On a phone the Fleet column stays in place and the column the ledger is sorted by comes next
+     to it, so the reason for the order is on screen without scrolling sideways. */
+  const narrow=NARROW.matches, lead=narrow?({place:2,bt:3}[sort]||1):1, order=[0,lead,...[1,2,3].filter(i=>i!==lead)];
+  host.style.gridTemplateColumns=narrow?"112px max(150px,calc(100vw - 174px)) 180px 180px":"";
+  const heads=["Fleet","Popularity at tournaments","Placement (skill-adjusted, 0–100)","In games: win % vs average"];
+  order.forEach(i=>host.append(el("div",{class:"hd",text:heads[i]})));
   const maxShare=Math.max(...rows.map(r=>r.share||0),1);
   rows.forEach(r=>{ const cells=[];
     cells.push(el("div",{class:"name"}, el("span",{}, r.fleet, el("small",{text:`${r.entries} placements · ${r.games} games`}))));
@@ -603,12 +656,13 @@ function ledger(){
     const sw=el("div"); sw.append(s); cells.push(el("div",{}, el("div",{class:"cellrow"}, sw, el("span",{class:"mono",text:r.share?fmt(r.share,1)+" %":"–"}))));
     const a=el("div"); a.append(ciSvg(r.place,r.lo,r.hi,"placement")); cells.push(el("div",{}, el("div",{class:"cellrow"}, a, el("span",{class:"mono",text:r.place==null?"–":`${fmt(r.place)} (${fmt(r.lo)}–${fmt(r.hi)})`}))));
     const b=el("div"); b.append(ciSvg(r.bt,r.blo,r.bhi,"win %")); cells.push(el("div",{}, el("div",{class:"cellrow"}, b, el("span",{class:"mono",text:r.bt==null?"–":`${fmt(r.bt)} (${fmt(r.blo)}–${fmt(r.bhi)})`}))));
-    cells.forEach(c=>{ host.append(c); c.addEventListener("pointerenter",()=>cells.forEach(x=>x.classList.add("row-hover"))); c.addEventListener("pointerleave",()=>cells.forEach(x=>x.classList.remove("row-hover"))); });
+    order.forEach(i=>host.append(cells[i]));
+    cells.forEach(c=>{ c.addEventListener("pointerenter",()=>cells.forEach(x=>x.classList.add("row-hover"))); c.addEventListener("pointerleave",()=>cells.forEach(x=>x.classList.remove("row-hover"))); });
     bindTip(cells[2], ()=>[r.place==null?"No placement data":`${fmt(r.place,1)} / 100 (skill-adjusted)`, `raw average ${fmt(r.raw,1)} · ${r.entries} placements · ${r.wins} event wins`, `95 % interval ${fmt(r.lo,1)}–${fmt(r.hi,1)}`]);
     bindTip(cells[3], ()=>[r.bt==null?"No games":`${fmt(r.bt,1)} %`, `${r.games} games (mirrors excluded)`, `95 % interval ${fmt(r.blo,1)}–${fmt(r.bhi,1)}`]);
   });
 }
-seg("bt-mode", ledger); $("#ledger-sort").addEventListener("change", ledger); ledger();
+seg("bt-mode", ledger); $("#ledger-sort").addEventListener("change", ledger); NARROW.addEventListener("change", ledger); ledger();
 
 function heatColor(p,max){ const t=Math.min(1,(p||0)/max); return `color-mix(in oklab, var(--pos) ${Math.round(t*85)}%, var(--panel))`; }
 function popHeat(){
@@ -687,7 +741,7 @@ function ships(){
   if(!rows.length){ const msg=!groups.size ? "Select at least one ship class under Show." : all.length ? "No ships match the selected classes and backbone setting." : "No lists for this fleet in this period."; host.append(el("p",{class:"empty",text:msg})); $("#ship-note").textContent=""; }
   else {
     const rowH=30, L=200, R=150, W=780, T=22, H=T+rows.length*rowH+6;
-    const svg=sv("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"Ship inclusion %"}); svg.style.minWidth="560px";
+    const svg=sv("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"group","aria-label":"Ship inclusion %"}); svg.style.minWidth="560px";
     const X=p=>L+(W-L-R)*p/100;
     [0,25,50,75,100].forEach(g=>{ svg.append(sv("line",{x1:X(g),x2:X(g),y1:T-4,y2:H-4,class:g===0?"base":"gridl"})); const t=sv("text",{x:X(g),y:12,"text-anchor":"middle",class:"ax"}); t.textContent=g+" %"; svg.append(t); });
     rows.forEach((r,i)=>{ const y=T+i*rowH; const typ=HULL_OF[D.ship_types[r.ship]]||"cru"; const color=`var(${HULL.find(h=>h[0]===typ)[2]})`; const g=sv("g",{class:"m"});
@@ -708,7 +762,7 @@ function hullMix(){
   const host=$("#hull-mix"); host.textContent=""; const rows=D.composition.filter(r=>r.lists>=3);
   if(!rows.length){ host.append(el("p",{class:"empty",text:"Not enough lists yet."})); return; }
   const W=520, rowH=26, L=160, R=10, H=rows.length*rowH+8;
-  const svg=sv("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"Hull mix by fleet"});
+  const svg=sv("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"group","aria-label":"Hull mix by fleet"});
   const keys=[["big",["Battleship","Grand Cruiser"]],["heavy",["Battlecruiser","Heavy Cruiser"]],["cru",["Cruiser"]],["light",["Light Cruiser"]],["esc",["Escort"]]];
   rows.forEach((r,i)=>{ const y=i*rowH+4, sel=r.fleet===shipFleet; const g=sv("g",{class:"m",opacity:sel?1:0.55});
     const t=sv("text",{x:L-8,y:y+rowH/2+2,"text-anchor":"end"}); t.textContent=`${r.fleet} (${r.lists})`; if(sel) t.setAttribute("style","font-weight:600;fill:var(--ink)"); g.append(t);
@@ -731,7 +785,7 @@ shipChips(); seg("ship-era", ships); $("#ship-bb").addEventListener("change", sh
   const L=$("#arch-legend"); ARCH.forEach((a,i)=>{ const s=el("i"); s.style.background=`var(--a${i+1})`; L.append(el("span",{},s,ARCH_LABEL[a])); });
   const fleets=FLEETS.filter(f=>(D.composition.find(r=>r.fleet===f)||{}).lists>=3);
   const W=780, rowH=30, Lw=180, R=10, H=fleets.length*rowH+8;
-  const svg=sv("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"Archetype split by fleet"}); svg.style.minWidth="560px";
+  const svg=sv("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"group","aria-label":"Archetype split by fleet"}); svg.style.minWidth="560px";
   fleets.forEach((f,i)=>{ const y=i*rowH+4; const rows=D.archetypes.filter(r=>r.fleet===f); const tot=rows.reduce((s,r)=>s+r.lists,0)||1;
     const t=sv("text",{x:Lw-8,y:y+rowH/2+2,"text-anchor":"end"}); t.textContent=`${f} (${tot})`; svg.append(t);
     let x=Lw; ARCH.forEach((a,k)=>{ const r=rows.find(q=>q.archetype===a); if(!r) return; const w=(W-Lw-R)*r.lists/tot; const g=sv("g",{class:"m"});
@@ -819,6 +873,7 @@ browser(true);
 
 const hash=(location.hash||"").slice(1); const saved=store.get("tab");
 if(hash && $("#v-"+hash)) show(hash); else if(saved && $("#v-"+saved)) show(saved);
+setTimeout(more,0);
 })();
 </script>
 </body>
