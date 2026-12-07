@@ -477,6 +477,6 @@ footer b { color: var(--ink-2); font-weight: 500; }
    16 px does not make iOS zoom the page in on focus. */
 @media (pointer: coarse) {
   button.qm { width: 28px; height: 28px; font-size: 14px; position: relative; }
-  button.qm::after { content: ""; position: absolute; inset: -8px; }
+  button.qm::after { content: ""; position: absolute; inset: -9px; }   /* from the padding box: 26 + 18 = 44 */
   select, input[type="number"], input[type="text"] { font-size: 16px; }
 }

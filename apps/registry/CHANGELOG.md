@@ -17,7 +17,7 @@ the Finnish backlog, `docs/history/registry/BACKLOG.md`.
 ### Changed
 - **UX review (7.12.2026): the builder on a phone, measured at 360 x 800 against WCAG 2.2 and the Core Web Vitals.**
   - Every text reads 4.5:1 in the light and the dark theme (the third grey read 3.0:1 on a tenth of the page; upgrade rows dimmed with opacity took their text to 3:1), and no text is under 11 px (9-11.5 px are 11 px for capitals, 12 px for the rest).
-  - + - i and the other controls are 44 px for a finger, and fields are 16 px there, so iOS does not zoom the page at a tap.
+  - For a finger: + and - are 44 px, i has a 44 px hit area, the other controls and fold rows are at least 40 px, and fields are 16 px, so iOS does not zoom the page at a tap. A mouse gets the page as dense as it was.
   - A row of the catalogue's sections sticks over the catalogue: one tap to Cruisers or Escorts in place of a long scroll. It fades where there is more to the right.
   - Nothing jumps at load: the shell waits for the first render (layout shift 0.87 -> 0).
   - A press on + answers faster on a slow phone (0.36 s -> 0.27 s at a 4x slowed CPU): the section row costs a render nothing, and sections off the screen are not laid out.

@@ -18,7 +18,6 @@
   background:var(--ground);color:var(--ink-2);cursor:pointer;white-space:nowrap;
   font:600 12px/1 var(--disp);letter-spacing:.05em;text-transform:uppercase}
 .secnav button:hover{border-color:var(--accent);color:var(--ink)}
-.sec{scroll-margin-top:var(--cat-stuck,0px)}
 /* A press on + redraws the catalogue, and most of it is off the screen: the
    browser skips the layout and paint of the sections it does not show (their
    size is remembered once seen). Measured on a phone-class CPU: the answer to
@@ -37,7 +36,7 @@
   .stepper span{min-width:38px;font-size:14px;padding:12px 0}
   /* the i keeps a small face beside the name; what a thumb hits is 44 px */
   .ibtn{width:24px;height:24px;flex-basis:24px;font-size:14px;vertical-align:-3px}
-  .ibtn::after{inset:-10px}
+  .ibtn::after{inset:-11px}   /* from the padding box: 22 + 22 = 44 */
   .tri button{min-height:40px;padding:0 8px}
   .uhead .dup{width:44px;height:40px}
   .uhead button.ufold{width:40px;height:40px}
@@ -46,6 +45,8 @@
   .sec>summary{min-height:46px}
   .frg>summary,.chkfold>summary,.ups details>summary,.upinfo>summary{min-height:40px;display:flex;align-items:center}
   .frg>summary,.chkfold>summary{gap:0}
+  /* "Checked by the builder" was a 23 px row to fold with a thumb */
+  details.rules.auto>summary{padding-block:9px}
   .card>h2 .fold{min-height:36px;padding:0 12px}
   .btn,.saves summary{min-height:44px}
   .btn{display:inline-flex;align-items:center;justify-content:center}

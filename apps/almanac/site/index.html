@@ -228,7 +228,7 @@ nav.tabs[data-more]::after{content:">";position:sticky;right:0;flex:none;display
   .ledger > div:nth-child(4n+1){position:sticky;left:0;z-index:1;background:var(--panel);border-right:1px solid var(--line-soft)}
   .ledger .row-hover:nth-child(4n+1){background:var(--sunk)}
 }
-@media (pointer:coarse){ select,input[type=search]{font-size:16px} }
+@media (pointer:coarse){ select,input[type=search]{font-size:16px} footer.site a{display:inline-block;padding:7px 0} }
 @media (prefers-reduced-motion:reduce){ *{transition:none!important} }
 </style>
 </head>
@@ -273,7 +273,7 @@ nav.tabs[data-more]::after{content:">";position:sticky;right:0;flex:none;display
 .bfgt[data-here="registry"] .bfgt-menu>a[data-id="registry"],.bfgt[data-here="boarding"] .bfgt-menu>a[data-id="boarding"],.bfgt[data-here="terrain"] .bfgt-menu>a[data-id="terrain"],.bfgt[data-here="almanac"] .bfgt-menu>a[data-id="almanac"],.bfgt[data-here="scenarios"] .bfgt-menu>a[data-id="scenarios"]{pointer-events:none;background:rgba(128,128,128,.12)}
 .bfgt[data-here="registry"] .bfgt-menu>a[data-id="registry"]>span::after,.bfgt[data-here="boarding"] .bfgt-menu>a[data-id="boarding"]>span::after,.bfgt[data-here="terrain"] .bfgt-menu>a[data-id="terrain"]>span::after,.bfgt[data-here="almanac"] .bfgt-menu>a[data-id="almanac"]>span::after,.bfgt[data-here="scenarios"] .bfgt-menu>a[data-id="scenarios"]>span::after{content:" (this page)";font-weight:400;opacity:.6}
 @media (max-width:480px){.bfgt>summary>i{display:none}.bfgt>summary{padding:0 8px}}
-@media (pointer:coarse){.bfgt>summary{position:relative}.bfgt>summary::after{content:"";position:absolute;left:-6px;right:-6px;top:-10px;bottom:-10px}}
+@media (pointer:coarse){.bfgt>summary{position:relative}.bfgt>summary::after{content:"";position:absolute;left:-6px;right:-6px;top:-11px;bottom:-11px}}
 @media print{.bfgt{display:none}}
 </style>
 <!--/BFGTOOLS--><div class="eyebrow">Battlefleet Gothic · tabletop</div></div>

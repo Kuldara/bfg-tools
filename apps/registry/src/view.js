@@ -644,9 +644,7 @@ export function renderCatalogue(){
   });
   wrap.querySelectorAll("[data-bajump]").forEach(b => b.onclick = () => {
     const d = wrap.querySelector(`details.sec[data-sec="${baSec()}"]`);
-    if(!d) return;
-    d.open = true;
-    d.scrollIntoView({ block: "start" });
+    if(d) secInto(d);
   });
   wrap.querySelectorAll(".sub").forEach(b => b.onclick = () => {
     if(appState.MIX && b.dataset.hs == null && !foreign && mixActive(+b.dataset.s)){
@@ -714,7 +712,8 @@ export function renderCatalogue(){
    heading under the row. It is the player's own move: nothing here scrolls
    by itself. The row sticks under whatever already sticks - the top bar or
    the points strip, and the Warlord bar of a Clanz fleet - and the sections
-   stop under it too (--cat-stuck, the scroll margin of .sec). */
+   stop under it too (secInto: the scroll margin is put on the section at
+   the jump). */
 /* A render calls this every time, so it must cost next to nothing: the
    buttons are rebuilt only when the list of sections changes, and the row's
    place is measured only when one of the bars above it changes size (a
@@ -729,11 +728,18 @@ function placeSecNav(){
   const narrow = window.matchMedia && window.matchMedia("(max-width:1020px)").matches;
   const top = (narrow ? (strip ? strip.offsetHeight : 0) : (tb ? tb.offsetHeight : 0))
     + (wl && !wl.hidden ? wl.offsetHeight + 6 : 0);
-  const at = top + "px", stuck = (top + nav.offsetHeight + 8) + "px";
-  /* no root element in the Node checks' document */
-  const root = document.documentElement && document.documentElement.style;
+  const at = top + "px";
   if(nav.style.top !== at) nav.style.top = at;
-  if(root && root.getPropertyValue("--cat-stuck") !== stuck) root.setProperty("--cat-stuck", stuck);
+}
+/* Open a section and bring its heading under the sticky rows. The margin is
+   set on the section here, at the jump: as a custom property on the root it
+   restyled the whole page whenever a bar changed height, a quarter of a
+   second of a slow phone's load. */
+function secInto(d){
+  const nav = $("#secnav");
+  d.style.scrollMarginTop = (nav && !nav.hidden ? (parseFloat(nav.style.top) || 0) + nav.offsetHeight + 8 : 0) + "px";
+  d.open = true;
+  d.scrollIntoView({ block: "start" });
 }
 export function renderSecNav(){
   const nav = $("#secnav"), wrap = $("#catalogue");
@@ -747,9 +753,7 @@ export function renderSecNav(){
     nav.innerHTML = nav.hidden ? "" : secs.map(([id, name]) => `<button type="button" data-secjump="${esc(id)}">${esc(name)}</button>`).join("");
     nav.querySelectorAll("[data-secjump]").forEach(b => b.onclick = () => {
       const d = $("#catalogue").querySelector(`details.sec[data-sec="${b.dataset.secjump}"]`);
-      if(!d) return;
-      d.open = true;
-      d.scrollIntoView({ block: "start" });
+      if(d) secInto(d);
     });
   }
   if(!window.ResizeObserver || !SECNAV_SEEN){ placeSecNav(); return; }
