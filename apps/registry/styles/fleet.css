@@ -14,7 +14,10 @@
 .wchip .arcg{width:12px;height:12px;display:block}
 .wchip .arcg path{fill:transparent;stroke:var(--ink-3);stroke-width:.5}
 .wchip .arcg path.on{fill:var(--ink)}
-.wchip .arcg path.pick{fill:var(--ink-2)}
+/* an arc the firer picks one of (L/F/R) was a lighter fill than a fixed one,
+   and with no key it read as a mistake beside a black port and starboard
+   pair (a player's report 7.12.2026): every covered sector is the same ink */
+.wchip .arcg path.pick{fill:var(--ink)}
 .wchip .arcg circle{fill:none;stroke:var(--ink-2);stroke-width:.9}
 .wchip .noarc{color:var(--ink-3)}
 /* Reordering: a grip on every row - drag it with the mouse, or move it one

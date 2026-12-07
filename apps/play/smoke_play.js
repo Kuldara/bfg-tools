@@ -381,11 +381,21 @@ function run(check){
     check("smoke: an Emperor set to Ld 7 checks on Ld 7: the page adds nothing", P(`LDNOW(EMP)`) === 7 && P(`G.st[EMP].ld`) === 7, P(`JSON.stringify([LDNOW(EMP), G.st[EMP].ld])`));
     const s1 = P(`renderSetup()`);
     clean("the set-up screen with an Emperor", s1);
-    check("smoke: ... and its set-up row names no bonus", !!rowOf(s1, "Emperor") && !/of its own/.test(rowOf(s1, "Emperor")), rowOf(s1, "Emperor"));
+    /* a player's report 7.12.2026: with own dice the Emperor's +1 was easy to
+       forget. The value stays the chosen one (T40); the row says what the
+       tapped value must already hold, and the range that gives */
+    check("smoke: ... and its set-up row says the +1 is in the value to tap, with its page and the range (Fleets p. 53)",
+          /\+1 Ld the ship's own \(Fleets p\. 53\)/.test(rowOf(s1, "Emperor")) && /tap the total, 7-10/.test(rowOf(s1, "Emperor")), rowOf(s1, "Emperor"));
+    check("smoke: ... a Lunar's row, with nothing added to its roll, says no such thing", !!rowOf(s1, "Lunar") && !/tap the total/.test(rowOf(s1, "Lunar")), rowOf(s1, "Lunar"));
     P(`act("ld", EMP, 10)`);
     check("smoke: Ld 10 can be chosen", P(`LDNOW(EMP)`) === 10);
     P(`act("ld", EMP, 7); act("start", null)`);
     clean("the roster with an Emperor", P(`renderRoster()`));
+    /* the builder's own short words on the badges (a player's report
+       7.12.2026: WB in the builder was G here, Bays was O) */
+    const badges = (P(`renderRoster()`).match(/class="bg"[^>]*>[^<]*</g) || []).map(x => x.replace(/.*>([^<]*)<$/, "$1"));
+    check("smoke: the weapon badges are the builder's short words (WB, LAN, BAYS), not single letters",
+          badges.indexOf("WB") >= 0 && badges.indexOf("LAN") >= 0 && badges.indexOf("BAYS") >= 0 && badges.every(b => b.length > 1), JSON.stringify(badges));
     P(`act("pop", EMP, "ld")`);
     const pop = P(`renderPop(EMP)`);
     clean("the Emperor's Leadership panel", pop);
@@ -482,7 +492,12 @@ function run(check){
     check("smoke: a fleet file goes into the builder's Saved fleets, not its working key", lib().length === 1 && lib()[0].from === "file" && lib()[0].ln === pg.ctx.__doc.ln && lib()[0].id && lib()[0].pts > 0 && P(`lsGet(KEY_BUILDER)`) === builderKey, JSON.stringify(lib().map(s => [s.from, s.ln, s.pts])));
     const load = P(`renderLoad()`);
     clean("the load screen with a fleet from a file", load);
-    check("smoke: ... the load screen lists it under Saved fleets, marked new, and says it is the builder's list", /Saved fleets/.test(strip(load)) && /same list as Saved fleets in the builder/.test(strip(load)) && /data-act="linked" data-arg="0"/.test(load) && /new/.test(strip(load)) && !/data-act="unlink"/.test(load));
+    /* a player's report 7.12.2026: the way on from the load screen was a
+       fleet's own name under a heading. One card: the fleet in a select,
+       one Start */
+    check("smoke: ... the load screen has it chosen in Fleet to play, marked new, under Saved fleets, and one Start game",
+          /Fleet to play/.test(strip(load)) && /<select id="fleetpick"/.test(load) && /<optgroup label="Saved fleets">/.test(load) && /<option value="s:0" selected>[^<]*new</.test(load) &&
+          (load.match(/data-act="startpick"/g) || []).length === 1 && /Start game/.test(strip(load)) && !/data-act="unlink"/.test(load) && !/Being edited/.test(strip(load)), strip(load).slice(0, 300));
     P(`takeFleetText(JSON.stringify(__doc), "link")`);
     check("smoke: ... the same fleet again is not saved twice", lib().length === 1);
     /* J208: a link or a file carries the builder's names; every fleet in it
@@ -493,13 +508,25 @@ function run(check){
     /* phone to phone (user 19.10.2026): the saved fleets go on by QR code or a
        shared link, one by one or all in one */
     const lp = P(`renderLoad()`);
-    check("smoke: every saved fleet has its own Send, and two or more have Send all", /data-act="send" data-arg="s:0"/.test(lp) && /data-act="send" data-arg="s:1"/.test(lp) && /data-act="send" data-arg="all"/.test(lp));
+    check("smoke: the chosen fleet has its Send, and two or more saved fleets have Send all", /data-act="send" data-arg="s:0"/.test(lp) && /data-act="send" data-arg="all"/.test(lp));
+    P(`V.pick = "s:1"`);
+    check("smoke: ... another fleet picked in the select is the one Start and Send take", /<option value="s:1" selected>/.test(P(`renderLoad()`)) && /data-act="send" data-arg="s:1"/.test(P(`renderLoad()`)) && P(`pickedFleet().f.name`) === "Swords", P(`pickKey()`));
+    P(`V.pick = null`);
     const all2 = JSON.parse(P(`JSON.stringify(phoneDoc("all"))`));
     check("smoke: ... Send all carries every saved fleet with its name", all2.name === "Lunar pair" && (all2.fleets || []).length === 2 && all2.fleets[0].name === "Swords" && P(`phoneDoc("s:1").name`) === "Swords", JSON.stringify([all2.name, (all2.fleets || []).map(f => f.name)]));
     /* a fleet saved in the builder is on the same list, by name */
     pg.store[LIBK] = JSON.stringify({ v: 1, saves: [{ id: "x1", name: "Club night", ln: L.nm, limit: 1500, units: pg.ctx.__doc.units, pts: 0, saved: "2026-10-19" }], open: {} });
     const lb = P(`renderLoad()`);
-    check("smoke: the builder's saved fleets are the load screen's Saved fleets, ready to play or send", /Club night/.test(strip(lb)) && /data-act="linked" data-arg="0"/.test(lb) && /data-act="send" data-arg="s:0"/.test(lb) && !/Fleets from the builder/.test(strip(lb)));
+    check("smoke: the builder's saved fleets are in the select under Saved fleets, ready to play or send", /<optgroup label="Saved fleets"><option value="s:0"[^>]*>Club night/.test(lb) && /data-act="startpick"/.test(lb) && !/Fleets from the builder/.test(strip(lb)));
+    /* the fleet open in the builder is the one chosen when the page opens,
+       saved or not, before any saved fleet (the same report) */
+    P(`V.linkNew = null`);
+    const keyWas = pg.store["gothic-fleet-registry-v1"];
+    pg.store["gothic-fleet-registry-v1"] = JSON.stringify(pg.ctx.__doc);
+    const lo = P(`renderLoad()`);
+    check("smoke: the fleet open in the builder is the chosen one, first in the select, and Start plays it",
+          P(`pickKey()`) === "b:0" && /<optgroup label="In the builder"><option value="b:0" selected>[^<]*open in the builder</.test(lo) && lo.indexOf('label="In the builder"') < lo.indexOf('label="Saved fleets"'), P(`pickKey()`) + " " + strip(lo).slice(0, 200));
+    if(keyWas == null) delete pg.store["gothic-fleet-registry-v1"]; else pg.store["gothic-fleet-registry-v1"] = keyWas;
     /* Play's own list from before goes into the library once */
     pg.store[LIBK] = JSON.stringify({ v: 1, saves: [], open: {} });
     delete pg.store["gothic-fleet-play-linked-moved"];
@@ -970,14 +997,14 @@ function run(check){
     /* the cell, inside the map: from its start to the end of the map */
     const cell = () => { const h = P(`renderRow(1, false)`), k = h.indexOf('class="wx span bays"'), m = h.lastIndexOf('<div class="amap', k); return k < 0 || m < 0 ? "" : strip(h.slice(k - 6, h.indexOf("</div>", k))); };
     clean("Gorbag's Revenge's row with its bays cell", P(`renderRow(1, false)`));
-    check("smoke: Gorbag's Revenge's bays are one cell of the map, the whole width: badge, the sum first, what it is made of, the craft once: O 4 + D3+1 2 + 2 + D3+1 (Fleets p. 379)",
-      /^O 4 \+ D3\+1 2 \+ 2 \+ D3\+1 Fighta-Bommas 25 . Assault Boats 30 cm$/.test(cell()) && /<b class="bt">[^]*?<\/b><span class="bof">2 \+ 2 \+ D3\+1<\/span>/.test(P(`renderRow(1, false)`)) && /class="wx span bays" style="grid-column:1 \/ 4"/.test(P(`renderRow(1, false)`)) && !/✈/.test(strip(P(`renderRow(1, false)`))), cell());
+    check("smoke: Gorbag's Revenge's bays are one cell of the map, the whole width: badge, the sum first, what it is made of, the craft once: BAYS 4 + D3+1 2 + 2 + D3+1 (Fleets p. 379)",
+      /^BAYS 4 \+ D3\+1 2 \+ 2 \+ D3\+1 Fighta-Bommas 25 . Assault Boats 30 cm$/.test(cell()) && /<b class="bt">[^]*?<\/b><span class="bof">2 \+ 2 \+ D3\+1<\/span>/.test(P(`renderRow(1, false)`)) && /class="wx span bays" style="grid-column:1 \/ 4"/.test(P(`renderRow(1, false)`)) && !/✈/.test(strip(P(`renderRow(1, false)`))), cell());
     P(`PLAY.addCrit(G.st[1], "4", U[1].R)`);
-    check("smoke: ... Port Armament Damaged takes the port bays: 2 + D3+1, -2 port struck (p. 67)", /^O 2 \+ D3\+1 −2 port /.test(cell()), cell());
+    check("smoke: ... Port Armament Damaged takes the port bays: 2 + D3+1, -2 port struck (p. 67)", /^BAYS 2 \+ D3\+1 −2 port /.test(cell()), cell());
     P(`G.st[1].crits = {}; G.st[1].hits = PLAY.view(U[1].R, G.st[1], G.fleet).crippledAt`);
-    check("smoke: ... crippled halves them: 2 + 1/2(D3+1) (p. 65)", /^O 2 \+ ½\(D3\+1\) /.test(cell()), cell());
+    check("smoke: ... crippled halves them: 2 + 1/2(D3+1) (p. 65)", /^BAYS 2 \+ ½\(D3\+1\) /.test(cell()), cell());
     P(`V.compact = true`);
-    check("smoke: ... compact: the sum, what it is made of and the speeds alone", /^O 2 \+ ½\(D3\+1\) 1 \+ 1 \+ ½\(D3\+1\) 25\/30$/.test(cell()), cell());
+    check("smoke: ... compact: the sum, what it is made of and the speeds alone", /^BAYS 2 \+ ½\(D3\+1\) 1 \+ 1 \+ ½\(D3\+1\) 25\/30$/.test(cell()), cell());
     P(`V.compact = false`);
     /* a Hive Ship's "1 / 1 squadron" is a port and a starboard bay: two
        numbers in the sum (user 8.11.2026: the sum strong, then its parts) */
@@ -985,14 +1012,14 @@ function run(check){
       pg.ctx.__doc = { ln: TY.nm, limit: 5000, units: [saved(TY, /^HIVE SHIPS$/, /^Hive ship/)] };
       P(`newGame(resolveFleet(__doc)); U.forEach((x, i) => { if(x.R.kind === "ship") setLd(i, 8); }); act("start"); (U[0].R.weapons || []).forEach(w => { if(/bay/i.test(w.a[0])) w.state = "take"; });`);
       const h = P(`renderRow(0, false)`), k = h.indexOf('class="wx span bays"'), hc = k < 0 ? "" : strip(h.slice(k - 6, h.indexOf("</div>", k)));
-      check("smoke: a Hive Ship's 2 + 1 / 1 bays: O 4, made of 2 + 1 + 1", /^O 4 2 \+ 1 \+ 1 Fighters 20 . Assault Boats 15 cm$/.test(hc), hc); }
+      check("smoke: a Hive Ship's 2 + 1 / 1 bays: BAYS 4, made of 2 + 1 + 1", /^BAYS 4 2 \+ 1 \+ 1 Fighters 20 . Assault Boats 15 cm$/.test(hc), hc); }
     /* a Gal'leath's three hooks: one sum, no sides; none in the compact view */
     const T = pg.DATA.lists.find(x => /^Tau . Merchant Fleet$/.test(x.nm));
     const s = T.secs.findIndex(x => x.ents.some(e => /Gal.leath|Explorer/i.test(e.l))), e = T.secs[s].ents.findIndex(x => /Gal.leath|Explorer/i.test(x.l));
     pg.ctx.__doc = { ln: T.nm, limit: 5000, units: [{ s, e, sn: T.secs[s].t, el: T.secs[s].ents[e].l, ref: T.secs[s].ents[e].r, n: 1, name: "" }] };
     P(`newGame(resolveFleet(__doc)); U.forEach((x, i) => { if(x.R.kind === "ship") setLd(i, 7); }); act("start");`);
     const hk = strip((P(`renderRow(0, false)`).match(/<p class="hookl"[^]*?<\/p>/) || [""])[0]);
-    check("smoke: a Gal'leath's three hooks are one sum with their badge: H 3 Orcas/Wardens (user 8.11.2026)", hk === "H 3 Orcas/Wardens gravitic hooks", hk);
+    check("smoke: a Gal'leath's three hooks are one sum with their badge: HOOK 3 Orcas/Wardens (user 8.11.2026)", hk === "HOOK 3 Orcas/Wardens gravitic hooks", hk);
     P(`V.compact = true`);
     check("smoke: ... and the compact view leaves them out", !/hookl|gravitic|Warden/i.test(P(`renderRow(0, false)`)));
     P(`V.compact = false`);
@@ -1302,6 +1329,14 @@ function run(check){
     P(`V.vp = false; V.vpQ = {}`);
     const lad = P(`renderRow(0)`);
     check("smoke: VP: the ship's card has the ladder, destroyed = its points", /data-act="vpk"/.test(lad) && new RegExp('data-arg="dd"[^>]*>destroyed<b>' + pts + "<").test(lad), strip(lad).slice(-200));
+    /* a player's report 7.12.2026: the ladder's disengage looked like the
+       way to mark it, and a preview is all it was. The preview now offers
+       the mark itself (p. 57) */
+    check("smoke: VP: the ladder has no Mark disengaged until disengage is previewed", !/data-act="vpmark"/.test(lad));
+    P(`V.vpPeek = { i: 0, k: "dg" }`);
+    check("smoke: VP: previewing disengage offers Mark disengaged, and the game is still untouched", /data-act="vpmark" data-i="0"/.test(P(`renderRow(0)`)) && !P(`G.st[0].disengaged`));
+    P(`vpAct("vpmark", { getAttribute: k => k === "data-i" ? "0" : null })`);
+    check("smoke: VP: Mark disengaged marks the ship and ends the preview", P(`G.st[0].disengaged`) === true && P(`V.vpPeek`) == null, P(`JSON.stringify([G.st[0].disengaged, V.vpPeek])`));
     P(`G.st[0].disengaged = true`);
     const dis = P(`renderRow(0)`);
     check("smoke: VP: a disengaged card is grey with its band and no ladder (10 %, p. 123)", /class="row [^"]*\bdis\b/.test(dis) && new RegExp("DISENGAGED[^<]*gets " + Math.ceil(pts * 0.1) + " VP").test(dis) && !/data-act="vpk"/.test(dis));

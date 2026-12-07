@@ -1,7 +1,7 @@
 import { appState } from "./state.js";
 import { MID } from "./helpers.js";
 import { cmdsAboard, grpHTML, isEscGrp } from "./game-state.js";
-import { groupUnits } from "./actions.js";
+import { act, groupUnits } from "./actions.js";
 import { unitName } from "./derived.js";
 import { CLOSE_X, render, vpOf, vpTotal } from "./render.js";
 import { peerHas, peerLabel, withPeer } from "./peer.js";
@@ -153,7 +153,19 @@ export function vpLadder(i){
     const v = k === "ok" ? vpSet(ms, null) : vpSet(ms, k);
     const on = p && p.i === ms[0] && p.k === k;
     return `<button class="${k === "ok" ? "cur" : ""}${on ? " on" : ""}" data-act="vpk" data-i="${ms[0]}" data-arg="${k}" aria-pressed="${!!on}">${word[k]}<b>${v}</b></button>`;
-  }).join("")}</div>`;
+  }).join("")}</div>${markDis(ms)}`;
+}
+/* The ladder is a preview, and "disengage" on it read as the way to mark
+   the ship (a player's report 7.12.2026: "one press shows the VP value, but
+   New turn and it vanished again"). Crippled and destroyed come from the
+   hits; disengaging has no other mark on the card, so its preview offers
+   the mark itself: the ship or the whole escort squadron is off the table
+   (p. 57), without the test - whoever rolls their own dice has rolled it.
+   Actions > Disengage still makes the test; Status takes a mark back. */
+function markDis(ms){
+  const p = appState.V.vpPeek;
+  if(!p || p.i !== ms[0] || p.k !== "dg") return "";
+  return `<button class="vpmark" data-act="vpmark" data-i="${ms[0]}">Mark disengaged<small>off the table, the enemy gets ${vpSet(ms, "dg")} VP (p. 57)</small></button>`;
 }
 
 /* Card B: a disengaged card says so in a band, with what it gave away */
@@ -196,6 +208,12 @@ export function renderVpSheet(){
 
 /* The taps */
 export function vpAct(name, el){
+  if(name === "vpmark"){
+    const i = parseInt(el.getAttribute("data-i"), 10);
+    appState.V.vpPeek = null;
+    if(appState.U[i]) act("disengage", i, { ms: cardsOf(i), ok: true });
+    return true;
+  }
   if(name !== "vpk") appState.V.vpPeek = null;
   if(name === "vp"){ appState.V.vp = !appState.V.vp; if(!appState.V.vp) appState.V.vpQ = {}; render(); return true; }
   if(name === "vpclr"){ appState.V.vpQ = {}; render(); return true; }

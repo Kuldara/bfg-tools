@@ -80,7 +80,7 @@ export function takeFleetText(text, how){
   if(bad && fs.length === 1){ appState.V.loadErr = bad.error; render(); return false; }
   const fresh = [];
   fs.slice().reverse().forEach(f => { fresh.push(addSaved(f, how)); });
-  appState.V.loadErr = ""; appState.V.linkNew = fresh; appState.V.screen = "load";
+  appState.V.loadErr = ""; appState.V.linkNew = fresh; appState.V.pick = null; appState.V.screen = "load";
   render();
   return true;
 }

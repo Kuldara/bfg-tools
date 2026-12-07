@@ -85,7 +85,7 @@ const HEADERS = `/*
 
 /* The Play button: the site has Play next to the builder; the one-file
    package does not, and the button would lead to a missing file. */
-const PLAY_LINK = /[ \t]*<a class="btn" id="play"[^>]*>Play<\/a>\n/;
+const PLAY_LINK = /[ \t]*<a class="btn primary" id="play"[^>]*>Play this fleet<\/a>\n/;
 
 async function build() {
   const data = kit.read("data/bfg_data.json");

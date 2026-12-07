@@ -202,6 +202,29 @@ export function pageLabel(){
 window.addEventListener("scroll", () => { if((appState.V.screen === "roster" || peerSide()) && appState.V.sheet == null) pageLabel(); }, { passive: true });
 window.addEventListener("resize", () => { if((appState.V.screen === "roster" || peerSide()) && appState.V.sheet == null) paginate(); });
 
+/* The fleets the page can play: what each of the builder's lists is editing
+   (gothic-fleet-registry-v1, never written here), the open one first, then
+   the builder's Saved fleets (share.js savedFleets). key is what Send
+   reads too (share.js phoneDoc): "b:<k>" or "s:<k>". */
+export function playable(){
+  const out = [];
+  builderFleets().forEach((f, k) => out.push({ key: "b:" + k, group: "b", f: f, res: resolveFleet(f) }));
+  savedFleets().forEach((f, k) => out.push({ key: "s:" + k, group: "s", f: f, res: resolveFleet(f) }));
+  return out;
+}
+/* The fleet Start game takes: the one picked in the select; else a fleet
+   that just came by a link or a file; else the one open in the builder,
+   saved or not; else the first that can be played. */
+export function pickKey(list){
+  const L = list || playable(), V = appState.V;
+  if(V.pick && L.some(x => x.key === V.pick)) return V.pick;
+  const fresh = Array.isArray(V.linkNew) ? L.find(x => x.group === "s" && V.linkNew.indexOf(x.f.id) >= 0) : null;
+  if(fresh) return fresh.key;
+  const ok = L.filter(x => !x.res.error);
+  const first = ok.find(x => x.group === "b" && x.f.open) || ok[0] || L[0];
+  return first ? first.key : "";
+}
+export function pickedFleet(){ const L = playable(), k = pickKey(L); return L.find(x => x.key === k) || null; }
 export function renderLoad(){
   const raw = builderRaw();
   const g = loadPlay();
@@ -216,36 +239,38 @@ export function renderLoad(){
       ${res.error ? `<p class="note bad">${esc(res.error)}</p>` : res.units.length !== g.st.length ? `<p class="note bad">The roster no longer resolves to the saved units (${res.units.length} of ${g.st.length}${res.lost.length ? ", " + res.lost.length + " could not be matched" : ""}). Start a new game.</p>` : `<button class="btn" data-act="resume">Resume game<small>turn ${g.fleet.turn}</small></button>`}
     </div>`;
   }
-  /* the saved fleets: the builder's Saved fleets, one list (share.js
-     savedFleets) - a fleet that came by a link or a file is marked new */
-  const lk = savedFleets();
-  const isNew = id => Array.isArray(appState.V.linkNew) && appState.V.linkNew.indexOf(id) >= 0;
-  const FROM = { link: "from a link", file: "from a file", paste: "pasted", kept: "kept" };
-  if(lk.length){
-    cards += `<div class="card"><h2>Saved fleets</h2><p class="foot">The same list as Saved fleets in the builder.</p>` + lk.map((f, k) => {
-      const res = resolveFleet(f);
-      return `<div class="fl${isNew(f.id) ? " fresh" : ""}">${res.error ? `<p class="note bad">${esc(f.name || f.ln || "")}: ${esc(res.error)}</p>` :
-        `<button class="btn ${isNew(f.id) || (!appState.V.linkNew && k === 0) ? "" : "sec"}" data-act="linked" data-arg="${k}">${esc(f.name || f.ln)}<small>${esc(f.ln)} ${MID} ${res.units.length} units ${MID} ${fleetPoints(res.units)} pts${f.from && FROM[f.from] ? " " + MID + " " + FROM[f.from] : ""} ${esc(f.saved || "")}${isNew(f.id) ? " " + MID + " new" : ""}</small></button>`}
-        <button class="mini" data-act="send" data-arg="s:${k}" aria-label="Send this fleet to another device">send</button></div>`;
-    }).join("") + (lk.length > 1 ? `<button class="btn sec" data-act="send" data-arg="all">Send all<small>every saved fleet to another device</small></button>` : "") + `</div>`;
-  }
-  /* the fleet each of the builder's lists is editing: not saved, so on its
-     own; play one here, or send it to another device */
+  /* One card to start from (a player's report 7.12.2026: "you are stuck
+     there, the way forward is to click on the fleet again titled being
+     edited in the builder"): the fleet in a select, the one open in the
+     builder chosen when the page opens, and one Start game. */
   const bad = raw ? parseDoc(raw).error : "";
   if(bad) cards += `<div class="card"><h2>Fleet in this browser</h2><p class="note bad">${esc(bad)}</p></div>`;
-  const bf = builderFleets();
-  if(bf.length){
-    cards += `<div class="card"><h2>Being edited in the builder</h2>` + bf.map((f, k) => {
-      const res = resolveFleet(f);
-      return res.error ? `<p class="note bad">${esc(f.name || f.ln)}: ${esc(res.error)}</p>` :
-        `<div class="fl"><button class="btn ${k ? "sec" : ""}" data-act="newfrom" data-arg="${k}">${esc(f.name || f.ln)}<small>${f.name ? esc(f.ln) + " " + MID + " " : ""}${res.units.length} units ${MID} ${fleetPoints(res.units)} pts${res.lost.length ? " " + MID + " " + res.lost.length + " could not be matched" : ""} ${MID} ${f.open ? "open in the builder" : "kept on its list"}</small></button>
-          <button class="mini" data-act="send" data-arg="b:${k}" aria-label="Send this fleet to another device">send</button></div>`;
-    }).join("") + `</div>`;
-  }else if(!lk.length && !g && !bad){
+  const all = playable(), key = pickKey(all), cur = all.find(x => x.key === key) || null;
+  const isNew = id => Array.isArray(appState.V.linkNew) && appState.V.linkNew.indexOf(id) >= 0;
+  const FROM = { link: "from a link", file: "from a file", paste: "pasted", kept: "kept" };
+  if(cur){
+    const opt = x => {
+      const f = x.f, tail = x.res.error ? "cannot be played" : x.group === "b" ? (f.open ? "open in the builder" : "kept on its list") : isNew(f.id) ? "new" : "";
+      return `<option value="${x.key}"${x.key === key ? " selected" : ""}>${esc(f.name || f.ln || "")}${x.res.error ? "" : " " + MID + " " + fleetPoints(x.res.units) + " pts"}${tail ? " " + MID + " " + tail : ""}</option>`;
+    };
+    const grp = (g, label) => { const xs = all.filter(x => x.group === g); return xs.length ? `<optgroup label="${label}">${xs.map(opt).join("")}</optgroup>` : ""; };
+    const f = cur.f, res = cur.res;
+    const what = res.error ? "" : `${esc(f.ln)} ${MID} ${res.units.length} units ${MID} ${fleetPoints(res.units)} pts${res.lost.length ? " " + MID + " " + res.lost.length + " could not be matched" : ""}${
+      cur.group === "b" ? " " + MID + " as it is in the builder now, saved or not" : (f.from && FROM[f.from] ? " " + MID + " " + FROM[f.from] : "") + (f.saved ? " " + esc(f.saved) : "")}`;
+    cards += `<div class="card pickc"><h2>Fleet to play</h2>
+      <select id="fleetpick" aria-label="Fleet to play">${grp("b", "In the builder")}${grp("s", "Saved fleets")}</select>
+      ${res.error ? `<p class="note bad">${esc(res.error)}</p>` : `<p class="foot">${what}</p>`}
+      <button class="btn" data-act="startpick"${res.error ? " disabled" : ""}>Start game<small>first the set-up: Leadership and squadrons, then the cards</small></button>
+    </div>`;
+  }else if(!g && !bad){
     cards += `<div class="card"><h2>No fleet on this device</h2><p>Three ways to bring one: open this page from the builder (its Play button) and its fleets are here by themselves; on the other device tap <b>Send</b> and scan its code; or use Receive or a fleet file below.</p></div>`;
   }
   cards += peerLoadCard();
-  cards += `<div class="card"><h2>Bring fleets here</h2>
+  /* fleets to and from another device, apart from starting a game */
+  const nSaved = all.filter(x => x.group === "s").length;
+  cards += `<div class="card"><h2>Move fleets between devices</h2>
+    ${cur && !cur.res.error ? `<button class="btn sec" data-act="send" data-arg="${cur.key}">Send this fleet<small>${esc(cur.f.name || cur.f.ln || "")} to another device</small></button>` : ""}
+    ${nSaved > 1 ? `<button class="btn sec" data-act="send" data-arg="all">Send all<small>every saved fleet to another device</small></button>` : ""}
     <button class="btn sec" data-act="receive">Receive<small>type the code another device shows</small></button>
     <label class="btn sec">Open a fleet file<input type="file" id="fleetfile" accept=".json,application/json,text/plain" style="display:none"></label>
     ${appState.V.loadErr ? `<p class="note bad">${esc(appState.V.loadErr)}</p>` : ""}</div>`;
@@ -610,10 +635,17 @@ export function renderSetup(){
        player's to add before tapping. */
     const bk = (st.ldFrom === "book" || st.ldFrom === "vanguard") ? ldPlanOf(i) : null;
     /* a commander's change is the marked line under the row (whyLine) */
+    /* what the book adds to this ship's roll (the Emperor's +1, Fleets
+       p. 53; Orks -1, p. 360): Roll Ld adds it, and a player with their own
+       dice forgot it (report 7.12.2026). The tapped value stays the value
+       (T40), so the row says what it must already hold and the range that
+       gives. A tiddla's line is Apply's to say (T63). */
+    const own = !fixed && !bk && !isEscGrp(appState.G.grp[i]) ? ldPlanOf(i) : null;
+    const inc = own && own.roll && own.mods.length ? ` <b class="ldinc">${own.mods.map(m => (m.v > 0 ? "+" : "") + m.v + " Ld " + esc(m.t) + " (Fleets p. " + m.page + ")").join(", ")}: tap the total, ${ldRange(own)}</b>` : "";
     const why = st.ldFrom === "commander" ? ""
       : fx ? " " + MID + " " + esc(fx.note || "fixed") + (fx.page ? " (Fleets p. " + fx.page + ")" : "")
       /* a value the book sets without a roll, put in at the start (user 8.11.2026) */
-      : bk ? " " + MID + " " + esc(bk.note) + " (" + bookPg(bk.book, bk.page) + ")" : "";
+      : bk ? " " + MID + " " + esc(bk.note) + " (" + bookPg(bk.book, bk.page) + ")" : inc;
     const sqn = sqnShip(R);
     /* J235 (user 25.10.2026: "the squadron choice in a different colour and
        shape from the Ld choice ... it is hard to find which Ld is missing"):
