@@ -55,7 +55,7 @@ function renderSide(k){
   var s = S[k], p = prep ? prep[k] : null;
   var h = [];
   var sideBlank = s.f<0 && !s.ships.length && !s.blast && !s.orders && !s.other && !s.otherValue;
-  h.push('<div class="sideHead"><span class="role">'+(k==="att"?"Boarder":"Defender")+'</span>');
+  h.push('<div class="sideHead"><h2 class="role">'+(k==="att"?"Boarder":"Defender")+'</h2>');
   h.push('<button class="sideReset" data-a="resetSide" data-k="'+k+'" title="Reset this side"'+
     (sideBlank?' disabled':'')+'>&#8634; Reset</button>');
   h.push('<button class="fleetBtn'+(s.f>=0?" set":"")+'" data-a="fleet" data-k="'+k+'">'+

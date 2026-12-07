@@ -7,7 +7,7 @@
   --line-soft:   #d9e2ec;
   --ink:         #16202e;
   --ink-2:       #4a5a6e;
-  --ink-3:       #7b8b9f;
+  --ink-3:       #566579;
 
   --chart-bg:    #e3eaf2;   /* chart paper                                  */
   --chart-grid:  #c8d5e3;
@@ -17,6 +17,7 @@
   --chart-star:  transparent;
 
   --sun:         #b47410;
+  --sun-ink:     #8a5a0c;
   --ast:         #9d5f22;
   --gas:         #3d6ea8;
   --pln:         #8a7434;
@@ -38,7 +39,7 @@
     --line-soft:   #1a2436;
     --ink:         #dfe7f2;
     --ink-2:       #9aabc2;
-    --ink-3:       #6b7c93;
+    --ink-3:       #7e8fa6;
 
     --chart-bg:    #05070d;
     --chart-grid:  #16203a;
@@ -48,6 +49,7 @@
     --chart-star:  #dfe9ff;
 
     --sun:         #e8a33d;
+    --sun-ink:     #e8a33d;
     --ast:         #c3874a;
     --gas:         #6f9bd1;
     --pln:         #cbb98a;
@@ -67,7 +69,7 @@
   --line-soft:   #1a2436;
   --ink:         #dfe7f2;
   --ink-2:       #9aabc2;
-  --ink-3:       #6b7c93;
+  --ink-3:       #7e8fa6;
 
   --chart-bg:    #05070d;
   --chart-grid:  #16203a;
@@ -77,6 +79,7 @@
   --chart-star:  #dfe9ff;
 
   --sun:         #e8a33d;
+  --sun-ink:     #e8a33d;
   --ast:         #c3874a;
   --gas:         #6f9bd1;
   --pln:         #cbb98a;
@@ -271,7 +274,7 @@ button.primary:hover { filter: brightness(1.08); }
 .vrow { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: baseline; }
 .vdie {
   font: 700 15px "IBM Plex Mono", monospace;
-  color: var(--sun);
+  color: var(--sun-ink);
   background: color-mix(in srgb, var(--sun) 14%, transparent);
   border: 1px solid color-mix(in srgb, var(--sun) 40%, transparent);
   border-radius: 2px;
@@ -349,7 +352,7 @@ button.primary:hover { filter: brightness(1.08); }
 .log .l-piece { padding-left: 14px; }
 .log .l-sub   { padding-left: 28px; color: var(--ink-3); }
 .log .l-skip  { padding-left: 14px; color: var(--ink-3); font-style: italic; }
-.log .l-event { padding-left: 14px; color: var(--sun); }
+.log .l-event { padding-left: 14px; color: var(--sun-ink); }
 .log .l-note  { color: var(--ink-3); }
 .log .l-total { color: var(--ink); font-weight: 600; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
 .log b { color: var(--ink); font-weight: 600; }
@@ -443,7 +446,7 @@ button.qm[aria-pressed="true"] {
 .evout .big {
   font-family: "Saira Condensed", sans-serif;
   font-weight: 700; font-size: 18px; letter-spacing: .03em; text-transform: uppercase;
-  color: var(--sun);
+  color: var(--sun-ink);
 }
 
 .evfoot {
@@ -465,3 +468,15 @@ footer p { margin: 0 0 7px; }
 footer ul { margin: 0 0 7px; padding-left: 18px; }
 footer li { margin-bottom: 4px; }
 footer b { color: var(--ink-2); font-weight: 500; }
+
+/* --- the UX review 7.12.2026 -------------------------------------------- */
+/* --ink-3 was 2.9:1 on the light theme's ground and 4.4:1 on the dark
+   theme's panel; the sun's orange as text was 3.6:1 on the light panel
+   (WCAG 2.2 SC 1.4.3). The chart keeps --sun; text takes --sun-ink. */
+/* A thumb: the ? is 28 px with 44 px to hit (it was 17 px), and a field of
+   16 px does not make iOS zoom the page in on focus. */
+@media (pointer: coarse) {
+  button.qm { width: 28px; height: 28px; font-size: 14px; position: relative; }
+  button.qm::after { content: ""; position: absolute; inset: -8px; }
+  select, input[type="number"], input[type="text"] { font-size: 16px; }
+}

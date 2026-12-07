@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------ base -- */
 :root{
   --bg:#0b0c0f; --panel:#15171c; --panel2:#1c1f26; --line:#2b2f39;
-  --ink:#eceae4; --dim:#9aa0ad; --dimmer:#7b8290;
+  --ink:#eceae4; --dim:#9aa0ad; --dimmer:#8b92a0;
   --att:#e0a93f; --attdim:#6a5326; --def:#5aa9dd; --defdim:#25495f;
   --bad:#e0584a; --good:#63c083; --warn:#e0a93f;
   --r:12px; --tap:56px;
@@ -32,7 +32,7 @@ b,strong{font-weight:700}
    is the browser's Canvas colour, which follows color-scheme; this app is
    always dark and sets it nowhere else. */
 #top .bfgt{color-scheme:dark}
-#top .tt{font:700 13px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.16em;
+#top .tt{margin:0;font:700 13px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.16em;
   color:var(--dimmer);text-transform:uppercase;flex:1;min-width:0;padding-left:4px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ghost{height:34px;min-width:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);
@@ -61,7 +61,7 @@ b,strong{font-weight:700}
 .side.dead{opacity:.55}
 
 .sideHead{display:flex;align-items:center;gap:6px;flex:0 0 auto}
-.role{font:700 11px/1 system-ui;letter-spacing:.16em;text-transform:uppercase}
+.role{margin:0;font:700 11px/1 system-ui;letter-spacing:.16em;text-transform:uppercase}
 .att .role{color:var(--att)} .def .role{color:var(--def)}
 .sideReset{height:28px;padding:0 8px;border-radius:8px;border:1px solid #49302f;
   color:#d88a82;background:transparent;font-size:11px;font-weight:700;flex:0 0 auto}
@@ -197,7 +197,7 @@ b,strong{font-weight:700}
 .valBtn:active{background:#15171c;box-shadow:inset 0 2px 4px rgba(0,0,0,.55);transform:translateY(1px)}
 .valBtn:focus-visible{outline:2px solid #6c7383;outline-offset:1px}
 .valBtn b{font-size:22px;line-height:1;flex:0 0 auto}
-.valBtn .cap > span{font-size:10px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;
+.valBtn .cap > span{font-size:11px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;
   text-align:left;line-height:1.15;min-width:0;white-space:nowrap}
 .valBtn .info{width:18px;height:18px;flex:0 0 auto;color:#8b92a0;margin-left:auto;pointer-events:none}
 .valBtn .cap{display:flex;align-items:center;gap:7px;min-width:0;margin-left:auto}
@@ -315,8 +315,12 @@ b,strong{font-weight:700}
   min-height:40px;overflow:hidden;text-align:center}
 .chip .nm{font-weight:700;font-size:14px;line-height:1.1;overflow:hidden;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
-.chip .sub{font-size:10px;color:var(--dim);line-height:1.1;white-space:nowrap;overflow:hidden;
+.chip .sub{font-size:11px;color:var(--dim);line-height:1.15;white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;max-width:100%}
+/* A tile with room shows the whole line: the hull's hits and turrets were
+   cut off in a three-column list at 360 px (the UX review 7.12.2026); the
+   dense grids keep one line. */
+.grid:not(.dense) .chip .sub{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .chip.on{border-color:var(--att);background:#2a2314}
 .chip.num b{font-size:22px}
 .chip:active{background:var(--panel2)}
@@ -424,3 +428,20 @@ b,strong{font-weight:700}
 .actRow button.primary{background:linear-gradient(#3a3018,#241d0f);border-color:#4a4029;color:var(--att)}
 .spacer{flex:1 1 auto;min-height:0}
 .hint{font-size:11.5px;color:var(--dimmer);text-align:center;line-height:1.35}
+
+/* --- the UX review 7.12.2026 ------------------------------------------- */
+/* --dimmer was 4.27:1 on --panel2 (the unset toggles, "+ Choose a ship"):
+   it is now 5.3:1 there (WCAG 2.2 SC 1.4.3). */
+/* A phone: the top bar has no room for the name - it read "BO..." - so the
+   heading stays for a screen reader and gives its place to the buttons;
+   Reset all stands apart from the buttons beside it. */
+@media (max-width:480px){
+  #top .tt{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
+  #top #resetAllBtn{margin-left:auto;margin-right:8px}
+}
+/* a thumb: the top bar's buttons 40 px, the side's own 34 px */
+@media (pointer:coarse){
+  #top{height:42px}
+  .ghost{height:40px;min-width:40px}
+  .sideReset,.fleetBtn{height:34px}
+}

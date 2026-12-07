@@ -11,7 +11,11 @@
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
 
-function stub() {
+/* With a sink, document.getElementById(id) is an element of its own and
+   sink[id] holds the last innerHTML written to it (the build draws the
+   front page with this). */
+function stub(sink, name) {
+  const byId = {};
   const f = function () { return P; };
   const P = new Proxy(f, {
     get(t, k) {
@@ -21,10 +25,11 @@ function stub() {
       if (k === "offsetHeight" || k === "clientWidth" || k === "scrollY") return 0;
       if (k === "querySelectorAll") return () => [];
       if (k === "querySelector") return () => null;
+      if (sink && k === "getElementById") return id => byId[id] || (byId[id] = stub(sink, id));
       if (k === "then") return undefined;
       return P;
     },
-    set() { return true; },
+    set(t, k, v) { if (sink && name && k === "innerHTML") sink[name] = v; return true; },
     apply() { return P; },
     construct() { return P; }
   });
@@ -52,13 +57,13 @@ function loadLibrary(dir, opts) {
     crypto: { getRandomValues: a => { for (let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 4294967296); return a; } },
     localStorage: { getItem: k => store[k] === undefined ? null : store[k], setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
     location: { hash: "", href: "" }, history: { replaceState() {} },
-    document: stub(), navigator: stub(),
+    document: stub(opts.capture), navigator: stub(),
   };
   ctx.window = ctx;
   ctx.globalThis = ctx;
   ctx.window.innerWidth = opts.width || 1440;
   ctx.window.innerHeight = 900;
-  ctx.window.matchMedia = () => ({ matches: false, addEventListener() {} });
+  ctx.window.matchMedia = q => ({ matches: opts.media ? !!opts.media(q) : false, addEventListener() {} });
   ctx.window.addEventListener = () => {};
   ctx.window.scrollTo = () => {};
   ctx.self = ctx;

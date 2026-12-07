@@ -136,7 +136,7 @@ export function setupView(sc, st, v, steps, nd) {
   const forces = hsec("forces", "Forces", forcesB), others = fleetBlock(sc, st);
   const stools = (sc.stools || []).filter(x => vis(x, v)), stH = stools.length ? "<h2>Set-up tools</h2>" + stools.map(t => widget(sc, st, v, t)).join("") : "";
   const table = "<h2>Table</h2>" + tableCtl() + "<div id='mapzone'>" + mapBlock(sc, v) + "</div>";
-  let stepsH = "<h2>Set-up, step by step</h2><div class='donebar'>" + nd + " of " + steps.length + " done · tap a step when it is done</div><ol class='steps'>";
+  let stepsH = "<h2 id='steps'>Set-up, step by step</h2><div class='donebar'>" + nd + " of " + steps.length + " done · tap a step when it is done</div><ol class='steps'>";
   steps.forEach((x, i) => {
     const k = stepKey(sc, x), d = !!st.done[k];
     stepsH += "<li><button class='stepbtn' data-a='step' data-k='" + k + "' aria-pressed='" + d + "'><span class='num'>" + (d ? "✓" : i + 1) + "</span><span class='txt'>" + whoTag(sc, x.s) + fmt(tpl(x.t, sc, st)) + "</span></button></li>";
@@ -148,7 +148,9 @@ export function setupView(sc, st, v, steps, nd) {
   const foot = "<p class='small muted' style='margin-top:18px'>Optional sub-plots: the <a href='#/s/" + sc.id + "/subplots'>Sub-plots</a> tab. The pre-battle order: the <a href='#/prep'>Before the battle</a> page.</p>";
   const pre = (sc.stoolsFirst ? stH : "") + agreeBlock(sc, st), post = sc.stoolsFirst ? "" : stH, L = layout();
   const lo = lowOrbitBlock(sc, st), loH = lo ? hsec("lowo", "Low orbit table <span class='bzcite'>RB p. 116</span>", lo) : "";
-  if (L === "narrow") return pitch + glance + bring + forces + others + pre + table + loH + stepsH + post + notesH + refsH + foot;
+  /* the steps are two to three screens down on a phone: one button past the reading (UX review 7.12.) */
+  const jump = "<button class='btn jumpbtn' data-a='tosteps'>Set-up steps " + nd + "/" + steps.length + " \u2193</button>";
+  if (L === "narrow") return pitch + glance + jump + bring + forces + others + pre + table + loH + stepsH + post + notesH + refsH + foot;
   /* turned phone: details | map + steps. Wide: text, steps and tools on the left, the map sticks on the right
      (visible while using the steps and the tools that change the map). xwide: the steps in a column of their own. */
   if (SHORT_Q.matches) return cols([[pitch, glance, bring, forces, others, notesH, refsH, foot], [pre, table, loH, stepsH, post]], "c-setup");

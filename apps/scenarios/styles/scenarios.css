@@ -63,7 +63,8 @@ button { font: inherit; color: inherit; }
   color: var(--ink-2); text-decoration: none; font-weight: 600; font-size: 14px; }
 .back:hover { background: var(--n-soft); }
 
-main { max-width: 760px; margin: 0 auto; padding: 12px 16px 40px; }
+/* min-height: the footer stays under the fold while the page is still empty */
+main { max-width: 760px; margin: 0 auto; padding: 12px 16px 40px; min-height: 100vh; }
 h1 { font: 700 26px/1.1 var(--cond); letter-spacing: .02em; margin: 6px 0 4px; }
 h2 { font: 700 13px/1.2 var(--font); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin: 26px 0 10px; }
 h3 { font: 700 15px/1.25 var(--font); margin: 0 0 6px; }
@@ -575,8 +576,28 @@ h2.hsec.off { color: var(--ink-3); }
 .bzlines .l-head, .bzlines .l-total { color: var(--ink); font-weight: 650; }
 .bzlines .l-sub, .bzlines .l-event, .bzlines .l-skip, .bzlines .l-piece { padding-left: 12px; }
 .bzlines .l-empty, .bzlines .l-note { color: var(--ink-3); }
-.bzlines .l-event { color: var(--sun); }
+.bzlines .l-event { color: var(--warn); }
 .legend .bzsw { background: none; border: 1.5px dashed var(--ink-2); }
 .bzev + .bzev { margin-top: 8px; }
 .bzev .rollrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 html.wide:not(.short) .mapstick > .col:last-child { max-height: calc(100vh - var(--topH, 49px) - 8px); overflow-y: auto; overscroll-behavior: contain; }
+
+/* UX review 7.12.2026 */
+/* The top bar on a phone: the spacer took half of it, so the back link broke
+   onto two lines and Clear progress hung in the middle. */
+html:not(.wide) .top-sp { display: none; }
+.back { white-space: nowrap; }
+.jumpbtn { margin: 10px 0 6px; font-size: 13px; padding: 6px 10px; }
+#steps { scroll-margin-top: calc(var(--topH, 49px) + var(--tabsH, 0px) + 8px); }
+/* A thumb: the record dot and the star are two different actions side by side,
+   so each gets a 44 px hit area and they do not touch; fields at 16 px so iOS
+   does not zoom the page on focus. */
+@media (pointer: coarse) {
+  .recc button { position: relative; }
+  .recc button::after { content: ""; position: absolute; inset: -6px -8px -6px 0; }
+  .recc .dot::after { inset: -6px 0 -6px -12px; }
+  .recc.inl { gap: 12px; margin: 6px 0; }
+  .recc.inl button::after, .recc.inl .dot::after { inset: -6px; }
+  input, select, textarea { font-size: 16px !important; }
+  .jumpbtn { min-height: 44px; }
+}

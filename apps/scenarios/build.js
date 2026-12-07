@@ -44,6 +44,31 @@ const PAGE_GLOBALS = {
   "scenarios/wr-rating.js": ["WR_RATE"],
 };
 
+/* The first paint. The scenario files are 1.4 MB and the page used to stay
+   empty until the last of them had run (3.8 s on a slow phone connection).
+   The build draws the front page a first visitor on a phone gets (no saved
+   state, the narrow layout) and puts it in the page, so it is on the screen
+   with the styles; boot() draws the same thing over it when the scripts are
+   in. The guard empties it for everybody else: a saved state, a link to a
+   scenario or a wide screen would be drawn differently. NARROW_ONLY is
+   layout.js's WIDE_Q and SHORT_Q. */
+const NARROW_ONLY = ["(min-width: 960px), (orientation: landscape) and (min-width: 700px)", "(orientation: landscape) and (max-height: 520px)"];
+function firstPaint() {
+  const layoutSrc = kit.read(HERE + "/src/layout.js"), stateSrc = kit.read(HERE + "/src/state.js");
+  if (!layoutSrc.includes('"(max-width: 560px)"')) throw new Error("firstPaint: layout.js no longer has NARROW as (max-width: 560px)");
+  for (const q of NARROW_ONLY) if (!layoutSrc.includes('"' + q + '"')) throw new Error("firstPaint: layout.js no longer has the media query " + q);
+  const key = /export const KEY = "([^"]+)"/.exec(stateSrc);
+  if (!key) throw new Error("firstPaint: state.js no longer declares KEY");
+  const sink = {};
+  const L = require("./tests/_load.js").loadLibrary(kit.abs(HERE), { capture: sink, width: 360, media: q => q === "(max-width: 560px)" });
+  L.render(false);
+  if (!sink.app || !sink.nav || !/id='listzone'/.test(sink.app)) throw new Error("firstPaint: the front page did not draw");
+  const guard = "<script>(function(){var s=null;try{s=localStorage.getItem(" + JSON.stringify(key[1]) + ")}catch(e){}" +
+    "if(s!==null||!/^#?\\/?$/.test(location.hash)||" + NARROW_ONLY.map(q => "matchMedia(" + JSON.stringify(q) + ").matches").join("||") +
+    ")document.getElementById(\"app\").innerHTML=\"\"})()</script>";
+  return { app: sink.app, nav: sink.nav, guard, count: L.SC.length };
+}
+
 async function build() {
   const files = { "battlezone-core.js": battlezone.asNamespace() };
   for (const f of fs.readdirSync(kit.abs(HERE + "/scenarios")).filter(f => f.endsWith(".js")).sort())
@@ -57,6 +82,15 @@ async function build() {
   let page = kit.expandIncludes(kit.read(HERE + "/index.html"), HERE);
   page = kit.fill(page, "version", APP.version);
   page = page.replace("<!--BFGTOOLS--><!--/BFGTOOLS-->", "<!--BFGTOOLS-->" + kit.badge("scenarios") + "<!--/BFGTOOLS-->");
+  const first = firstPaint();
+  for (const [from, to] of [
+    ['<main id="app"></main>', '<main id="app">' + first.app + "</main>\n" + first.guard],
+    ['<span id="nav"></span>', '<span id="nav">' + first.nav + "</span>"],
+    ['<span id="scn">204</span>', '<span id="scn">' + first.count + "</span>"],
+  ]) {
+    if (!page.includes(from)) throw new Error("index.html no longer has " + from);
+    page = page.replace(from, () => to);
+  }
   const linked = new Set();
   page = page.replace(/<script src="([^"?:]+\.js)">/g, (m, src) => {
     if (!(src in files)) throw new Error("index.html loads " + src + ", which the build does not make");

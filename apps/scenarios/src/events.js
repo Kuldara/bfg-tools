@@ -48,6 +48,7 @@ export function wireEvents() {
       if (el.dataset.all && (f.rec || f.bm)) { const cur = CATS.some(c => c[0] === DB.cat) ? DB.cat : "core"; if (listMatches(cur).length < listMatches("all").length) DB.cat = "all"; }
       save(); render(true); return;
     }
+    if (a === "tosteps") { const t = document.getElementById("steps"); if (t) t.scrollIntoView({ block: "start" }); return; }
     if (a === "info" && route.view === "sc") { if (!DB.info) DB.info = {}; DB.info[route.id] = !DB.info[route.id]; save(); render(true); return; }
     if (route.view === "prep") {
       const p = prep();
