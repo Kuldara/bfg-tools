@@ -6,6 +6,11 @@ a tag `play-v<version>` deploys the Registry's site.
 ## Unreleased
 
 ### Changed
+- **UX review (7.12.2026): the cards on a phone, measured at 360 x 800 in both themes.**
+  - Letters on a faction, squadron or weapon colour stand on a shade white reads 4.5:1 on; white on the dark theme's accent was 2.5:1. A marked state (a critical hit, Brace) uses the card's colour for its letters, so it reads in the dark theme too.
+  - An impossible Leadership tile is greyed by its colour and a dashed edge, not by a third of its opacity (its figure read 1.9:1). It is still plainly not a choice.
+  - No text is under 11 px; the ship's name gets the room *To play* gave up at 360 px.
+  - The page has banner and main landmarks, and the BFG Tools badge is on the first screen.
 - **From a player's game report (7.12.2026), five things:**
   - **One way to start.** The load screen is one card, *Fleet to play*: the fleet in a select - the one open in the builder chosen when the page opens, saved or not, then the builder's other lists and the Saved fleets - and one *Start game*. The heading *Being edited in the builder*, under the saved fleets, was where the player got stuck. Send, Receive and a fleet file are one card below, *Move fleets between devices*; Send takes the chosen fleet.
   - **Mark disengaged from the card.** The VP ladder is a preview, and its *disengage* read as the way to mark the ship: the next tap took the figure away and nothing was counted. Previewing disengage now offers *Mark disengaged* under the ladder: the ship or the whole escort squadron is off the table (p. 57) - the grey card, the band and the VP as before. No test is made there (Actions > Disengage still makes it); Status takes a mark back.

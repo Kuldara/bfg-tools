@@ -8,6 +8,7 @@ Releases are tags `terrain-v<yyyy.mm.dd>`.
 - Link preview (29.10.2026): a link to the app in Discord and elsewhere shows its own image (the app itself, the numbers from the data) and text. `npm test` fails when the image is out of date (`npm run og`).
 
 ### Changed
+- **UX review (7.12.2026)**: every text reads 4.5:1 in both themes (half of the light theme's text did not): the third ink is darker, the sun colour has an ink of its own for text, and a piece's id is in ink with its kind's colour as a bar beside it. The ? buttons have a 44 px hit area and the fields are 16 px for a finger. The page has a main landmark.
 - Rulebook v1.11 (29.10.2026): the same pages as v1.10; the Fleets citations are v0.40 pages.
 
 ### Changed (for developers)

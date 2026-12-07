@@ -190,8 +190,8 @@ ${page}
    pages a browser gets (a request without a browser's Accept and user agent,
    curl's, gets the page without it), and the visitor counts come from it.
    The CSPs of Boarding, Scenario Library, the Battlezone Generator, and since
-   5.11.2026 the Registry and Play allow it; the Meta Almanac's (made in its
-   private project) still blocks it. The beacon reports to the site's own
+   5.11.2026 the Registry and Play allow it, and since 7.12.2026 the Meta
+   Almanac's (made in its private project). The beacon reports to the site's own
    /cdn-cgi/rum, hence 'self'. */
 const BEACON = { script: "https://static.cloudflareinsights.com", connect: "'self' https://cloudflareinsights.com" };
 

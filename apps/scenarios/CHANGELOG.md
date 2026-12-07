@@ -10,6 +10,8 @@ Releases are tags `scenarios-v<version>`; the version is in `app.json`.
 - Link preview (29.10.2026): a link to the app in Discord and elsewhere shows its own image (the app itself, the numbers from the data) and text. `npm test` fails when the image is out of date (`npm run og`).
 
 ### Changed
+- **UX review (7.12.2026): the front page is on the screen at first paint.** The build draws the front page a first visitor on a phone gets and puts it in the page, so it shows with the styles and not after 1.4 MB of scenario files (largest paint on a slow phone profile 3.6 s -> 0.7 s, layout shift 0.18 -> 0). The page draws the same over it when its script has loaded; a saved state, a deep link or a wide screen starts empty as before.
+- The same review: *Set-up steps* button from a scenario's glance down to its steps on a phone; the record dot and the star have 44 px hit areas; fields are 16 px for a finger; the phone's top bar no longer breaks the back link onto two lines; the light theme's blue, green and amber read 4.5:1.
 - Fleets WiP v0.40 and Rulebook v1.11 (29.10.2026): "FL p." citations are v0.40 pages. The link to the Fleets PDF on specialist-arms.com still opens v0.36, the version hosted there, at the page with the same text.
 
 ### Removed (for developers)

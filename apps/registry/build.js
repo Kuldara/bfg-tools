@@ -53,7 +53,43 @@ const ALLOWED = ["http://www.w3.org", "https://bfgtools.kuldare.com"];
    (the build's external-address guard), only the beacon reports page loads to
    /cdn-cgi/rum. Revert this commit to go back to connect-src 'none'. */
 const CSP_APP = "default-src 'none'; script-src 'unsafe-inline' " + kit.BEACON.script + "; style-src 'unsafe-inline'; img-src 'self' data:; " +
-  "font-src data:; connect-src " + kit.BEACON.connect + "; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+  "font-src data:; connect-src " + kit.BEACON.connect + "; frame-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+
+/* The builder without a network (UX review 7.12.2026): a games room or a
+   club's cellar often has none, and the page is one file. The site's copy
+   registers a service worker that keeps the last page it fetched. It works
+   as Play's does: the network first, so a fix shows at once, and the saved
+   copy only when the network fails. It answers for the page alone - Play
+   (its own worker), the send page and the relay under /send/ and the data
+   file are not its business and pass it by untouched. The one-file package
+   has no worker: a file on a disk needs none.
+   To retire it later, publish a sw.js that unregisters itself; deleting the
+   file is not enough for a browser that already has it. */
+const SW_REG = '<script>if("serviceWorker" in navigator && location.protocol === "https:")' +
+  'navigator.serviceWorker.register("sw.js").catch(function(){});</script>\n';
+const serviceWorker = cache => `/* Gothic Fleet Registry: the builder without a network (apps/registry/build.js).
+   The page is fetched from the network first - a fix shows at once - and the
+   saved copy is used only when there is no network. Nothing but the page
+   itself goes through here. */
+const CACHE = "${cache}";
+const ROOT = new URL("./", self.location).pathname;
+const mine = url => url.origin === self.location.origin && (url.pathname === ROOT || url.pathname === ROOT + "index.html");
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.add("./")).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf("gfr-") === 0 && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", e => {
+  const req = e.request;
+  if(req.method !== "GET" || !mine(new URL(req.url))) return;
+  e.respondWith(fetch(req).then(r => {
+    if(r.ok){ const copy = r.clone(); caches.open(CACHE).then(c => c.put("./", copy)); }
+    return r;
+  }).catch(() => caches.match("./")));
+});
+`;
 const CSP_SEND = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; " +
   "connect-src wss://play-relay.kuldare.com; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 const CSP_PLAY = "default-src 'none'; script-src 'self' 'unsafe-inline' " + kit.BEACON.script + "; style-src 'unsafe-inline'; img-src 'self' data:; " +
@@ -75,6 +111,9 @@ const HEADERS = `/*
 
 /bfg_data.json
   Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sw.js
   Cache-Control: public, max-age=0, must-revalidate
 
 /og.png
@@ -138,9 +177,18 @@ async function build() {
   kit.guards.controlChars(sendPage, "send/index.html");
   kit.guards.externalUrls(sendPage, "send/index.html", ["http://www.w3.org", "https://bfgtools.kuldare.com", "wss://play-relay.kuldare.com"]);
 
+  /* the worker's registration goes on the site's copy only, after the guards:
+     the one-file package and the page they checked stay as they are */
+  /* the page's own closing tag is the last one: the scripts carry another in
+     a string, for the sheet they print */
+  const bodyEnd = site.lastIndexOf("</body>");
+  if (bodyEnd < 0 || site.slice(bodyEnd).replace(/\s/g, "") !== "</body></html>") throw new Error("index.html: the page should end with </body></html>");
+  const siteWithWorker = site.slice(0, bodyEnd) + SW_REG + site.slice(bodyEnd);
+
   const out = [];
   out.push(kit.write("dist/registry/send/index.html", sendPage));
-  out.push(kit.write("dist/registry/index.html", site));
+  out.push(kit.write("dist/registry/index.html", siteWithWorker));
+  out.push(kit.write("dist/registry/sw.js", serviceWorker("gfr-" + kit.sha(siteWithWorker).slice(0, 12))));
   out.push(kit.write("dist/registry/bfg_data.json", data));
   out.push(preview.copyImage("registry", "dist/registry"));
   out.push(kit.write("dist/registry/_headers", HEADERS));
