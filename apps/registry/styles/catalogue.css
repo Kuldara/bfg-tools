@@ -122,3 +122,7 @@
 .wchip.rr{color:var(--ink-2)}
 .wchip.rr.inc{color:var(--brass); border-color:color-mix(in srgb,var(--brass) 45%,transparent); background:var(--brass-wash)}
 
+
+/* the Ordo of the Inquisitor Lord, chosen on his own row */
+.pick .ordo{display:flex;align-items:center;gap:6px;margin-top:5px;font:600 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.pick .ordo select{min-height:30px;max-width:100%;padding:3px 6px;font:500 12px/1.2 var(--sans);text-transform:none;letter-spacing:0}

@@ -146,6 +146,36 @@ const SWEEP = `(async () => {
     })()`));
     check("Compact: a folded ship shows hits, speed, shields, armour, turrets and its weapons", !!cp.before && /8 hits/.test(cp.before) && /2 sh/.test(cp.before) && /TORP/.test(cp.before) && /WB/.test(cp.before), cp);
     check("Compact: the line follows the options taken (nova cannon in place of the torpedoes)", cp.oi >= 0 && /NOVA/.test(cp.after) && !/TORP/.test(cp.after), cp);
+    /* The Ordo is chosen where the Inquisitor Lord is bought (user 7.12.2026:
+       "a dropdown beside the purchase"). Fleets p. 150: "The listed cost is
+       added to that of the Inquisitor Lord" - Lord 75 (p. 148), Ordo Xenos
+       +30 (p. 151), Ordo Malleus +25 (p. 152); one Ordo. */
+    const od = JSON.parse(await cd.evaluate(`(async () => {
+      const G = GFR, S = G.appState.S, w = () => new Promise(r => setTimeout(r, 80));
+      const L = G.LISTS.findIndex(x => /^Imperial Navy . Gothic Sector$/.test(x.nm)); S.li = L; S.units = []; G.render(); await w();
+      const list = G.LISTS[L];
+      const sel = () => document.querySelector("#catalogue .ordosel");
+      const names = () => S.units.map(u => list.secs[u.s].ents[u.e].l);
+      const pts = () => S.units.reduce((a, u) => a + (G.resolveUnit(u).points | 0), 0);
+      const pick = async rx => { const s = sel(), o = [...s.options].find(o => rx.test(o.textContent)); s.value = o.value; s.dispatchEvent(new Event("change", { bubbles: true })); await w(); };
+      const out = { has: !!sel(), opts: sel() ? [...sel().options].map(o => o.textContent.trim()) : [] };
+      if(!sel()) return JSON.stringify(out);
+      const row = sel().closest(".pick"); out.onLord = /^\s*Inquisitor Lord .Ld 9./i.test(row.querySelector(".nm").textContent);
+      await pick(/Xenos/); out.xenos = names(); out.xpts = pts(); out.shown = sel().options[sel().selectedIndex].textContent.trim();
+      await pick(/Malleus/); out.malleus = names(); out.mpts = pts();
+      await pick(/^no ordo/i); out.none = names();
+      await pick(/Hereticus/); out.again = names();
+      S.units = []; G.render();
+      return JSON.stringify(out);
+    })()`));
+    check("the Inquisitor Lord's row has the Ordo select: no Ordo and the three with their prices (pp. 150-152)",
+          od.has && od.onLord && JSON.stringify(od.opts) === JSON.stringify(["no Ordo", "Ordo Hereticus +25", "Ordo Xenos +30", "Ordo Malleus +25"]), od);
+    check("picking an Ordo buys the Lord with it, the Ordo right after him: 75 + 30 (pp. 148, 151), and the select shows it",
+          JSON.stringify(od.xenos) === JSON.stringify(["Inquisitor Lord (Ld 9)", "Ordo Xenos Inquisitor Lord"]) && od.xpts === 105 && od.shown === "Ordo Xenos +30", od);
+    check("another Ordo takes the first one's place: one Ordo, 75 + 25 (p. 152)",
+          JSON.stringify(od.malleus) === JSON.stringify(["Inquisitor Lord (Ld 9)", "Ordo Malleus Inquisitor Lord (Ld 10)"]) && od.mpts === 100, od);
+    check("no Ordo leaves the Lord alone, and an Ordo picked again finds the same Lord",
+          JSON.stringify(od.none) === JSON.stringify(["Inquisitor Lord (Ld 9)"]) && JSON.stringify(od.again) === JSON.stringify(["Inquisitor Lord (Ld 9)", "Ordo Hereticus Inquisitor Lord"]), od);
   } catch (e) {
     console.log("  FAIL  " + (e && e.stack || e)); fail++;
   } finally {

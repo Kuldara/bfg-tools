@@ -541,7 +541,8 @@ export function renderCatalogue(){
           esc(routeTag(via.title))}</span>` : ""}
         <small>${esc(noChar
           ? "Fleets pg. 14: you may not take special characters from a reserve fleet list"
-          : sub)}</small>${noChar ? "" : armLineHTML(sh, hostEn || en, rowList)}${rowCard}</div>
+          : sub)}</small>${noChar ? "" : armLineHTML(sh, hostEn || en, rowList)}${rowCard}${
+          !foreign && !hostEn && isOrdoLord(en) ? ordoSelHTML(si, ei) : ""}</div>
         <div class="p">${cost}${many ? "<small>each</small>" : ""}</div>
         ${up || noChar ? "" : `<span class="acts">${
           /* The count on the + has its way back beside it: one of this row
@@ -693,6 +694,7 @@ export function renderCatalogue(){
     if(want == null) delete FOLDS[k]; else FOLDS[k] = want;
     try{ localStorage.setItem(FOLD_KEY, JSON.stringify(FOLDS)); }catch(e){}
   }));
+  wrap.querySelectorAll(".ordosel").forEach(sel => sel.onchange = () => setOrdo(+sel.dataset.s, +sel.dataset.e, sel.value));
   const ss = $("#srcsel");
   if(ss) ss.onchange = () => {
     const i = +ss.value;
@@ -1625,6 +1627,58 @@ export function newUnit(li2, si, ei, role){
   return u;
 }
 export function addUnit(si, ei){ addUnitFrom(appState.S.li, si, ei, null); }
+
+/* The Ordo is chosen where the Inquisitor Lord is bought (user 7.12.2026:
+   "the Ordo chosen right at the purchase, a dropdown beside it"). Fleets
+   p. 150: "The listed cost is added to that of the Inquisitor Lord, and its
+   benefits apply to the ship they are embarked upon" - the Ordo is the
+   Lord's, yet its row stands sections away from his, under a heading of its
+   own. The select on the Lord's row is those same rows: picking an Ordo
+   adds its row right after the Lord (and the Lord, when he is not in the
+   fleet yet), another Ordo takes its place ("one Ordo", the list's own
+   rule), and "no Ordo" takes it away. Nothing new is saved: the fleet holds
+   the Lord's row and the Ordo's row as before, and the Ordo sections stay
+   in the catalogue with their rules and the Xenos refit. */
+const isOrdoLord = en => !!en && en.k === "cmd" && /^inquisitor lord\b/i.test(en.l);
+export function ordoRows(Lx){
+  const out = [];
+  (Lx.secs || []).forEach((sec, si) => {
+    if(!/^ORDO \w+ INQUISITORS$/i.test(sec.t)) return;
+    sec.ents.forEach((en, ei) => {
+      if(en.k === "cmd" && /^ordo \w+ inquisitor lord/i.test(en.l))
+        out.push({ si: si, ei: ei, p: en.p, name: en.l.replace(/\s+inquisitor lord.*$/i, "") });
+    });
+  });
+  return out;
+}
+function ordoSelHTML(si, ei){
+  const rows = ordoRows(L());
+  if(!rows.length) return "";
+  const cur = rows.find(r => rowUnits(null, r.si, r.ei).length);
+  return `<label class="ordo">Ordo <select class="ordosel" data-s="${si}" data-e="${ei}" title="The Inquisitor Lord's Ordo: its cost is added to his, and its benefits apply to the ship he is on (Fleets p. 150). One Ordo">
+    <option value=""${cur ? "" : " selected"}>no Ordo</option>${rows.map(r =>
+      `<option value="${r.si}.${r.ei}"${r === cur ? " selected" : ""}>${esc(title(r.name))} +${r.p}</option>`).join("")}</select></label>`;
+}
+export function setOrdo(si, ei, val){
+  const U = appState.S.units, rows = ordoRows(L());
+  for(let i = U.length - 1; i >= 0; i--)
+    if(!U[i].lst && rows.some(r => r.si === U[i].s && r.ei === U[i].e)) U.splice(i, 1);
+  const m = /^(\d+)\.(\d+)$/.exec(val || "");
+  if(m && rows.some(r => r.si === +m[1] && r.ei === +m[2])){
+    ensureUids(U);
+    const put = (s, e, at) => {
+      const u = newUnit(appState.S.li, s, e, null);
+      if(!u) return null;
+      u.uid = "u" + (++appState.UID_N);
+      U.splice(at, 0, u);
+      return u;
+    };
+    let lord = U.find(u => !u.lst && u.s === si && u.e === ei) || put(si, ei, U.length);
+    const o = lord ? put(+m[1], +m[2], U.indexOf(lord) + 1) : null;
+    if(o) appState.JUST = Object.assign(appState.JUST || {}, { unit: o });
+  }
+  render();
+}
 
 /* A copy of unit i right after it (user 8.11.2026). It carries what was
    bought: the ship count, options, upgrades, clan, an open price, the card
