@@ -1,0 +1,95 @@
+/* ================================================================ HELP ===
+   packages/ui/help.js: the panel, the strip and the ring. Only the tokens of
+   theme.css, so every app that has the theme has the help. Text is 12 px or
+   more and reads at 4.5:1 in both themes (tools/check_ux.js looks). */
+.bfgh{position:static;font:400 15px/1.45 var(--sans);color:var(--ink);text-align:left;letter-spacing:0;text-transform:none}
+.bfgh [hidden]{display:none!important}
+.bfgh button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bfgh-veil{position:fixed;inset:0;z-index:74;background:rgba(8,12,16,.5)}
+
+/* the panel: a sheet from the lower edge on a phone, a column at the right
+   on a wide screen. The page behind it stays where it was. */
+.bfgh-panel{position:fixed;z-index:75;left:0;right:0;bottom:0;max-height:86vh;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--panel);border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.35);outline:none}
+@media (min-width:700px){
+  .bfgh-panel{left:auto;top:0;width:430px;max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.3)}
+}
+.bfgh-hd{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
+.bfgh-hd h2{flex:1;min-width:0;margin:0;font:600 18px/1.15 var(--disp);letter-spacing:.05em;text-transform:uppercase;overflow-wrap:anywhere}
+.bfgh-b{min-height:40px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);font-size:13px!important;white-space:nowrap}
+.bfgh-x{display:inline-grid;place-items:center;flex:0 0 auto;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.bfgh-bd{overflow:auto;overscroll-behavior:contain;padding:12px 14px max(16px,env(safe-area-inset-bottom))}
+.bfgh-lead{margin:0 0 8px;font-size:14px;line-height:1.4;color:var(--ink-2)}
+.bfgh-foot{margin:10px 0 0;font-size:13px;color:var(--ink-3)}
+
+.bfgh-topic{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;margin:0 0 8px;padding:10px 12px;text-align:left;
+  border:1px solid var(--line);border-radius:10px;background:var(--ground)}
+.bfgh-topic span{flex:1;min-width:0}
+.bfgh-topic b{display:block;font:600 16px/1.2 var(--disp);letter-spacing:.04em;text-transform:uppercase}
+.bfgh-topic small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--ink-2)}
+.bfgh-topic em{font:400 22px/1 var(--sans);font-style:normal;color:var(--ink-3)}
+.bfgh-topic.off{border-style:dashed;background:transparent}
+.bfgh-topic.off b{color:var(--ink-2)}
+@media (hover:hover){ .bfgh-topic:not(.off):hover,.bfgh-b:hover,.bfgh-x:hover,.bfgh-sb button:hover{border-color:var(--accent)} }
+
+.bfgh-steps{list-style:none;margin:0;padding:0}
+.bfgh-steps li{border-left:3px solid transparent;border-radius:0 8px 8px 0}
+.bfgh-row{display:flex;gap:10px;width:100%;padding:6px 10px 7px 8px;border:0;border-radius:0 8px 8px 0;background:none;color:inherit;font:inherit;text-align:left}
+button.bfgh-row{cursor:pointer}
+.bfgh-steps li.bfgh-div{margin:7px 0 2px;padding:0 0 0 11px;font:600 12px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.bfgh-steps li.here{border-left-color:var(--accent);background:var(--accent-wash)}
+.bfgh-steps .n{flex:0 0 24px;height:24px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--panel);
+  font:600 13px/1 var(--mono);font-style:normal;color:var(--ink-2)}
+.bfgh-steps li.here .n{border-color:var(--accent);color:var(--accent-ink)}
+.bfgh-t{flex:1;min-width:0;margin-top:1px}
+.bfgh-steps li.away .bfgh-t{color:var(--ink-2)}
+.bfgh-place{display:block;margin-top:3px;font:500 12px/1.3 var(--mono);color:var(--ink-3)}
+/* a control's own label, as it is written on the control */
+.bfgh-ctl{display:inline-block;padding:0 6px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--panel);
+  font:600 13px/1.5 var(--sans);letter-spacing:.02em;color:var(--ink);white-space:nowrap}
+.bfgh-ctl.up{text-transform:uppercase;letter-spacing:.05em}
+/* "Show me": the mark on a step that can be shown, at the end of its words */
+.bfgh-show{display:inline-block;margin-left:2px;padding:0 9px;border-radius:999px;background:var(--accent);color:var(--on-acc);font:600 12px/1.7 var(--sans);white-space:nowrap}
+@media (hover:hover){ button.bfgh-row:hover .bfgh-show{outline:2px solid var(--ink)} }
+
+/* the strip: help at its smallest, the page in full view above it */
+.bfgh-strip{position:fixed;z-index:72;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));max-width:520px;margin:0 auto;padding:8px 10px 10px 12px;
+  background:var(--panel);border:1px solid var(--ink-3);border-left:4px solid var(--accent);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.bfgh-strip.bfgh-up{bottom:auto;top:max(8px,env(safe-area-inset-top))}
+.bfgh-sh{display:flex;align-items:center;gap:8px}
+.bfgh-crumb{flex:1;min-width:0;font:600 12px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3)}
+.bfgh-strip .bfgh-x{width:32px;height:32px;border-radius:6px}
+.bfgh-st{margin:2px 0 8px;font-size:15px;line-height:1.4}
+.bfgh-pt{font:600 15px/1.3 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--accent-ink)}
+.bfgh-pt::after{content:":";margin-right:2px}
+.bfgh-detail{display:block;margin-top:4px;font:500 13px/1.35 var(--mono);color:var(--ink-2)}
+.bfgh-sb{display:flex;gap:6px}
+.bfgh-sb button{flex:0 1 auto;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);font-size:14px!important;white-space:nowrap}
+.bfgh-sb button[disabled]{color:var(--ink-3);cursor:default}
+.bfgh-sb .pri{margin-left:auto;border-color:var(--accent);background:var(--accent);color:var(--on-acc)!important;font-weight:600!important}
+.bfgh-sb [data-h=find]{border-color:var(--ink-3);font-weight:600!important}
+@media (pointer:coarse){
+  .bfgh-b,.bfgh-x,button.bfgh-row,.bfgh-sb button{min-height:44px}
+  .bfgh-x{width:44px;height:44px}
+  .bfgh-strip .bfgh-x{width:44px;height:36px;min-height:36px}
+}
+
+/* the ring: around the real control, and no tap ever lands on it */
+.bfgh-ring{position:fixed;z-index:71;pointer-events:none;border:3px solid var(--ink);border-radius:10px;
+  box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--accent);animation:bfgh-pulse 1.6s ease-in-out infinite}
+@keyframes bfgh-pulse{50%{box-shadow:0 0 0 3px var(--panel),0 0 0 11px transparent}}
+@media (prefers-reduced-motion:reduce){ .bfgh-ring{animation:none} }
+
+/* explaining: every part of the page reads as something to tap for its
+   meaning, and nothing reacts as a button would */
+body.bfgh-explaining :where(button,a,[role=button],[data-act],input,select,summary,label){cursor:help}
+/* a greyed control gives no click: the tap goes to what is behind it, and help.js looks up the control */
+body.bfgh-explaining :disabled{pointer-events:none}
+
+/* the "?" itself, where a page has no button style of its own for it */
+.bfgh-q{display:inline-grid;place-items:center;position:relative;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:50%;
+  background:var(--ground);color:var(--ink-2);font:700 17px/1 var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.bfgh-q:hover,.bfgh-q:focus-visible{border-color:var(--accent);color:var(--accent)}
+.bfgh-q[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-acc)}
+@media (pointer:coarse){ .bfgh-q::after{content:"";position:absolute;inset:-6px} }
+@media print{ .bfgh,.bfgh-q{display:none!important} }

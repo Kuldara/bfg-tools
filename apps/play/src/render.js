@@ -18,6 +18,7 @@ import { rosterOrder } from "./reorder.js";
 import { BURST, repairBtn, repairLines, repairPanel } from "./repair.js";
 import { freeRR, orderLd, renderActions } from "./ship-actions.js";
 import { disBand, renderVpSheet, vpButton, vpLadder } from "./vp.js";
+import { helpMenuRow, helpTool } from "./help.js";
 import { edgeHandle, peerAfterRender, peerLoadCard, peerMenuWord, peerSetupCard, peerSide, renderPeerPanel, renderPeerSide, sidesStrip } from "./peer.js";
 
 /* ============================================================= RENDER ===== */
@@ -268,7 +269,7 @@ export function renderLoad(){
   cards += `<div class="card"><h2>Bring a fleet from another device</h2>
     <button class="btn sec" data-act="receive">Receive<small>type the code another device shows</small></button>
     <label class="btn sec">Open a fleet file<input type="file" id="fleetfile" accept=".json,application/json,text/plain" style="display:none"></label></div>`;
-  return `<div role="banner" class="top"><h1 style="flex:1 1 auto">${PLAY_MARK}Gothic Fleet Play</h1><div class="tools">${builderTool()}</div></div>
+  return `<div role="banner" class="top"><h1 style="flex:1 1 auto">${PLAY_MARK}Gothic Fleet Play</h1><div class="tools">${builderTool()}${helpTool()}</div></div>
     <div role="main" class="main">${cards}
     <p class="foot" style="padding:0 6px">Record, do not adjudicate: the page keeps what happened to each ship and shows what the rulebook makes of it. It never changes the fleet you built. ${MID} ${PLAY_VERSION}</p></div>`;
 }
@@ -676,7 +677,7 @@ export function renderSetup(){
   const inProgress = started ? null : loadPlay();
   const endsNote = inProgress && !inProgress.ended ? `<p class="note">Start ends the game in progress: <b>${esc(gameName(inProgress))}, turn ${inProgress.fleet.turn}</b>. Until then it is kept.</p>` : "";
   return `<div role="banner" class="top"><h1>Set up<small>${esc(gameName())} ${MID} ${fleetPoints(appState.U)} pts</small></h1>
-      <div class="tools">${builderTool()}${toolBtn("undo", "undo", "Undo", { off: !appState.UNDO.length, tip: "Undo the last tap" })}${started ? toolBtn("start", "undo", "Game", { off: !ready, tip: "Back to the game" }) : toolBtn("fleets", "list", "Fleets", { tip: "The other fleets: this set-up is kept" })}</div></div>
+      <div class="tools">${builderTool()}${toolBtn("undo", "undo", "Undo", { off: !appState.UNDO.length, tip: "Undo the last tap" })}${started ? toolBtn("start", "undo", "Game", { off: !ready, tip: "Back to the game" }) : toolBtn("fleets", "list", "Fleets", { tip: "The other fleets: this set-up is kept" })}${helpTool()}</div></div>
     ${sidesStrip()}
     <div role="main" class="main"><div class="card"><h2>Leadership</h2>
       ${ldGuide()}${rollBar()}
@@ -740,7 +741,7 @@ export function renderRoster(){
       <div class="tools">
         ${builderTool()}${toolBtn("view", "view", "Compact", { on: appState.V.compact, tip: "Compact rows: hits and criticals of the whole fleet on one screen; the weapons are on the cards" })}
         ${toolBtn("undo", "undo", "Undo", { off: !appState.UNDO.length, tip: "Undo the last tap" })}
-        ${toolBtn("menu", "menu", "Menu", { tip: "Victory points, rules text, tracking, fleets, new game" })}
+        ${toolBtn("menu", "menu", "Menu", { tip: "Victory points, rules text, tracking, fleets, new game, help" })}${helpTool()}
       </div>
     </div>
     ${sidesStrip()}
@@ -1345,6 +1346,7 @@ export function renderMenu(){
   return `<div class="menu" data-act="menu"><div class="box">
     <div class="mhd"><h2>Menu</h2><button class="x" data-act="menu" aria-label="Close the menu">${CLOSE_X}</button></div>
     <p class="foot">${esc(gameName())} ${MID} ${appState.G.limit} pts ${MID} turn ${appState.G.fleet.turn}${appState.G.t0 ? " " + MID + " started " + whenText(appState.G.t0) : ""}</p>
+    ${helpMenuRow()}
     <details data-keep="vp"${mo.vp ? " open" : ""}><summary>Victory points conceded<b>${vp}</b></summary><table>${rows}</table><p class="foot" style="margin:0 12px 8px">Each ship with any commander aboard (p. 123${nec}).</p></details>
     ${OPT.fleet ? `<div class="steprow" style="margin:8px 0"><button data-act="rad" data-i="-1" data-arg="-1">&minus;</button><div class="val">${appState.G.fleet.radiation | 0}<small>radiation burst: -Ld this turn (p. 115)</small></div><button data-act="rad" data-i="-1" data-arg="1">+</button></div>` : ""}
     <div class="togs">

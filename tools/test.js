@@ -80,6 +80,7 @@ const STEPS = [
   ["scenarios", "in-page tests (Chrome)",  ["node", "apps/scenarios/tests/in_page.js"], { slow: true }],
   ["build",     "sites under their headers (Chrome)", ["node", "tools/check_headers.js"], { slow: true }],
   ["build",     "text contrast, size, layout shift (Chrome)", ["node", "tools/check_ux.js"], { slow: true }],
+  ["build",     "in-page help vs the pages (Chrome)", ["node", "tools/check_help.js"], { slow: true }],
   ["books",     "profiles vs Fleets PDF",  [PY, "extractor/check_profiles.py"], { books: true }],
   ["books",     "data vs Fleets PDF",      [PY, "extractor/audit.py"], { books: true }],
   ["books",     "quoted sentences",        [PY, "extractor/check_quotes.py"], { books: true }],

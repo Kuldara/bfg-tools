@@ -33,5 +33,6 @@ export * from "./mixed.js";
 export * from "./merge.js";
 export * from "./aboard-ship.js";
 export * from "./main.js";
+export * from "./help.js";
 export { PART_CHARS, isPacked, parseCode, splitParts } from "../../../packages/ui/send.js";
 export { gameLine, gameLive, gameSummary } from "../../../packages/ui/play-game.js";

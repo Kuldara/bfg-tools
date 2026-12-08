@@ -5,6 +5,9 @@ a tag `play-v<version>` deploys the Registry's site.
 
 ## Unreleased
 
+### Added
+- **Help on the page, a prototype** (8.12.2026). Before a game, `?` in the top bar opens *Play a game* at the step the page is at, and *Show me* rings the control to tap (the strip comes along from the builder when the walk started there). In a game, *Menu > What is on a card*: every tap is read instead of carried out - the tapped part of a card is ringed, and a strip says what it is and what a tap on it does (66 parts: the hits track and its crippled boxes, the weapons by side, Leadership, orders, the two bars). Nothing tapped then changes the game, a greyed button is explained too, and *Done* gives the taps back. On a wide screen the game's bar has the `?` as well; a phone's bar has no room for a fifth tool (the title has 119 px at 360 px). `tools/check_help.js` fails when a part of a card that can be tapped or read has no entry.
+
 ### Changed
 - **The way in, thought again (8.12.2026, the owner: "the way between Play and the Registry is the largest inconsistency left from Play's prototype days - it is confusing that you click and a game is in progress, and it goes to the one in progress; and the fleet is chosen in the fleet manager and again at Play's start").**
   - **The builder's button says which fleet, and Play opens that fleet's set-up.** The page reads the request from its address: `#new` (the fleet open in the builder, in this tab), `#new=s:<id>` (a saved fleet), `#pick` (the fleets), `#resume` (the game in progress). Opened with none of them - the home-screen icon, a reload - it is where it was.

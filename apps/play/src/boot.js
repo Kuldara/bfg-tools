@@ -6,6 +6,7 @@ import { render } from "./render.js";
 import { builderFleets, saveOfWorking, savedById, takeFleetText } from "./share.js";
 import { peerBoot, takePeerFromAddress } from "./peer.js";
 import { unpackFleet } from "../../../packages/ui/share-link.js";
+import { HELP } from "./help.js";
 
 /* Opened from a link with a fleet in it (the "to phone" QR code of an older
    build; links now open the builder, J236): the fleet goes on the page's own
@@ -90,5 +91,9 @@ export function takePlayFromAddress(){
   peerBoot();
   if(typeof window !== "undefined" && window.addEventListener)
     window.addEventListener("hashchange", () => { if(takePlayFromAddress() || takeLinkFromAddress() || takePeerFromAddress()) render(); });
+  /* help over the page: the menu steps aside for it */
+  HELP.page = () => { if(appState.V.menu){ appState.V.menu = false; render(); } };
   render();
+  /* "Show me" left on in this tab (the builder's Play this fleet came here) */
+  HELP.resume();
 })();

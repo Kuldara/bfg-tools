@@ -1067,3 +1067,12 @@ body[data-screen="load"] .top{padding-top:8px}
   .played{min-width:0;width:46px;padding:0 2px}
   .r1 .name b{font-size:16px;overflow-wrap:anywhere}
 }
+
+/* ================================================================ HELP ===
+   src/help.js. The "?" is a tool of the top bars. The game's bar has no
+   room for a fifth tool on a phone (at 360 px its title has 119 px and
+   "Turn 3 - enemy" takes 116): there the way in is the menu's first row. */
+.tool.helpt[aria-pressed=true]{background:var(--accent-wash);border-color:var(--accent);color:var(--accent-ink)}
+.top.one .helpt{display:none}
+@media (min-width:600px){ .top.one .helpt{display:inline-flex} }
+.menu .helprow{margin:4px 0 10px;border-color:var(--accent)}

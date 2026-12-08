@@ -1,0 +1,10 @@
+/* ------------------------------------------------------------- Help --
+   The "?" (src/help.js, packages/ui/help.js). On a wide screen it is the
+   bar's last item, at its right end. On a narrow one it stands in the
+   pinned points strip, so it is on the screen wherever the page is
+   scrolled to, and Menu stands beside it. */
+#helpbtn{order:99;align-self:center;flex:0 0 auto}
+@media screen and (max-width:1020px){
+  .tb-strip #helpbtn{position:absolute;right:20px;top:5px}
+  .tb-strip .tb-lab{right:62px}
+}

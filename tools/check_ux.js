@@ -47,14 +47,22 @@ const PAGES = [
   { id: "registry", path: "/registry/", states: [
     ["empty", ""],
     ["a fleet", walk(`for (const i of [0, 12, 13, 14, 30]) { const b = [...document.querySelectorAll("button.add")][i]; if (b) { b.click(); await sleep(120); } }`)],
+    /* the in-page help (packages/ui/help.js): its strip with the ring, then
+       its panel. The panel last: it ends the strip, which would otherwise
+       follow to the play page below. (The wait: the points delta of the fleet
+       just built fades out for 1.9 s, and is not measured half gone.) */
+    ["help, Show me", walk(`await sleep(2200); await click("#helpbtn"); await click("#bfghelp [data-h=show]")`)],
+    ["help, the steps", walk(`await click("#bfghelp [data-h=panel]")`)],
   ] },
   /* Play reads the fleet the Registry state above left in this browser */
   { id: "play", path: "/registry/play/Gothic%20Fleet%20Play.html", after: "registry", states: [
     ["start", ""],
     ["set-up", walk(`await click("button.frow")`)],
-    ["game", walk(`await click("button", /^\\s*Roll Ld/); await click("button", /^\\s*Start the game/)`)],
+    ["help, the steps", walk(`await click(".top [data-help-open]")`)],
+    ["game", walk(`await click("#bfghelp .bfgh-x"); await click("button", /^\\s*Roll Ld/); await click("button", /^\\s*Start the game/)`)],
     ["hits and brace", walk(`await click("button.hit"); await click("button.hit"); await click("button.brace")`)],
-    ["a ship's sheet", walk(`await click("button", /^\\s*Crit/)`)],
+    ["help, a part of a card", walk(`GFP.HELP.open("explain"); await sleep(200); await click(".row .name")`)],
+    ["a ship's sheet", walk(`await click("#bfghelp .bfgh-x"); await click("button", /^\\s*Crit/)`)],
     /* the first screen with a game in progress: Play's own colour on its card */
     ["the fleets, a game in progress", walk(`await click("button", /^\\s*Back to the fleet/); await click("button.tool", /Menu/); await click("button", /^\\s*New game/)`)],
   ] },

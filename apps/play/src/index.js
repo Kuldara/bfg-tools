@@ -25,4 +25,5 @@ export * from "./reorder.js";
 export * from "./repair.js";
 export * from "./ship-actions.js";
 export * from "./events.js";
+export * from "./help.js";
 export * from "./boot.js";
