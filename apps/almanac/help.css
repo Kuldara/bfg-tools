@@ -1,0 +1,7 @@
+/* The help's styles for the Meta Almanac (build.js adds them to the page in
+   dist/). The page has the tokens of packages/ui/theme.css but one. */
+.bfgh, .bfgh-q { --on-acc: #FFFFFF; }
+:root[data-theme="dark"] .bfgh, :root[data-theme="dark"] .bfgh-q { --on-acc: #08110F; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bfgh, :root:not([data-theme="light"]) .bfgh-q { --on-acc: #08110F; } }
+/* the "?" stands at the right end of the row over the title */
+.eyerow #helpbtn { margin-left: auto; order: 9; flex: none; }

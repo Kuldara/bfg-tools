@@ -27,6 +27,8 @@
 
 <style>
 @@include styles/terrain.css
+@@include ../../packages/ui/help.css
+@@include styles/help.css
 </style>
 
 </head>
@@ -34,7 +36,7 @@
 <div class="wrap">
 
 <header>
-  <div class="titlerow"><!--BFGTOOLS--><!--/BFGTOOLS--><h1>Battlezone <span class="glyph">Generator</span></h1></div>
+  <div class="titlerow"><!--BFGTOOLS--><!--/BFGTOOLS--><button type="button" class="bfgh-q" id="helpbtn" data-help-open="" aria-label="Help" aria-pressed="false" title="Help: how to use this page">?</button><h1>Battlezone <span class="glyph">Generator</span></h1></div>
   <p class="standfirst">
     Celestial phenomena for <b>Battlefleet Gothic</b>, rolled by the book. Method&nbsp;2 divides the
     table into 60&nbsp;cm areas, rolls a D6 for each, and rolls the survivors on one battlezone

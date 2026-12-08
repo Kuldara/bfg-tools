@@ -36,11 +36,11 @@ const WALK = (seed, steps) => `(() => {
   let w = (${seed} * 7919) >>> 0;
   const rnd = () => { w = (w + 0x6D2B79F5) | 0; let t = Math.imul(w ^ (w >>> 15), 1 | w);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const SEL = '[data-a],[data-die],[data-tab],[data-pick],[data-r],[data-dice],#refBtn,#resetAllBtn,#modeBtn,#swapBtn,#sheetClose,#sheetGear';
+  const SEL = '[data-a],[data-die],[data-tab],[data-pick],[data-r],[data-dice],#helpbtn,#bfghelp [data-h],#resetAllBtn,#modeBtn,#swapBtn,#sheetClose,#sheetGear';
   const open = id => { const e = document.getElementById(id); return e && !e.hidden; };
   const wt = e => { const d = e.dataset;
     if (e.id === "sheetClose") return 0.25;
-    if (["resetAllBtn", "swapBtn", "modeBtn", "refBtn", "sheetGear"].includes(e.id)) return 0.15;
+    if (["resetAllBtn", "swapBtn", "modeBtn", "helpbtn", "sheetGear"].includes(e.id)) return 0.15;
     if (d.a === "roll") return 12;
     if (d.a === "resetSide" || d.a === "rm" || d.a === "clone") return 0.2;
     if (d.pick === "confirm") return 0.3;

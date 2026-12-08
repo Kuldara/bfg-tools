@@ -48,6 +48,7 @@ src/data.js             the Rulebook's scenarios and campaigns, the tables they 
 src/views.js, front-page.js, scenario-page.js, prep.js, subplots.js   the views
 src/maps.js, map-svg.js, dimensions.js, battlezone.js, terrain-legend.js   the maps
 src/state.js, bookkeeping.js, widgets.js, events.js ...   the rest, one concern each
+src/help.js             the in-page help: its topics as data (packages/ui/help.js shows them)
 scenarios/*.js          one file per publication; each calls addScenarios([...])
 scenarios/_wr.js        shared helpers for Warp Rift (dates, credits)
 scenarios/terrain-map.js   TERRAIN: every scenario's terrain (battlezone and reason,

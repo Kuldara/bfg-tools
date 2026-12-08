@@ -8,6 +8,9 @@ export * from "./events.js";
 export * from "./controls.js";
 import { renderLegend } from "./rules.js";
 import { run, wireControls } from "./controls.js";
+import { HELP } from "./help.js";
+
+export { HELP };
 
 /* the legend, the controls, the first table (the seed in the box) */
 export function boot() {

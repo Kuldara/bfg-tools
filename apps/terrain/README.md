@@ -10,7 +10,8 @@ piece. Live at [terrain-generator.kuldare.com](https://terrain-generator.kuldare
 index.html        the page: markup, the stylesheet include, the script slot
 styles/terrain.css   the styles
 src/              the app as ES modules: chart.js (the canvas), rules.js (legend,
-                  rules panels), events.js (start-of-turn rolls), controls.js;
+                  rules panels), events.js (start-of-turn rolls), controls.js,
+                  help.js (the in-page help's topic; packages/ui/help.js shows it);
                   index.js bundles them with the core into the page (window.BZG)
 favicon.png, apple-touch-icon.png
 build.js          npm run build -> dist/terrain/

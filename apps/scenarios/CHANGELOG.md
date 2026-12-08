@@ -5,6 +5,7 @@ Releases are tags `scenarios-v<version>`; the version is in `app.json`.
 ## Unreleased
 
 ### Added
+- **Help on the page** (8.12.2026): a `?` in the top bar opens help over the page. Two topics, *Find a scenario* (the sets, search, Filters, Your table, the cards) and *Play a scenario* (Set-up, Play, Result, Clear progress, back to the list), six and five steps that name their control by the control's own words. *Show me* steps aside to a strip and rings the real control; the tap is the player's. `tools/check_help.js` walks both in Chrome and fails when a control a step names is gone or says something else.
 - Four scenarios from BBGM, a fan house-rules compilation by Bear, BinExis, DarthGoogle and Mazilka (May 2026): Points of Interest, Chance Encounter, Star Fort Assault, Patrol War, Raiders, Defensive Ring and Planetary Assault. 223 scenarios.
 - A "BBGM (fan)" version switch on Escalating Engagement, Blockade Run, The Bait, Retrieval and Exterminatus. The card's header shows the fan source while that version is on.
 - Link preview (29.10.2026): a link to the app in Discord and elsewhere shows its own image (the app itself, the numbers from the data) and text. `npm test` fails when the image is out of date (`npm run og`).

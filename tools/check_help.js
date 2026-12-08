@@ -7,6 +7,9 @@
 
      - follows "Play a game" from the builder to the first card in Play by
        tapping the control the ring is on, at every step, and nothing else
+     - walks every other topic of every page the same way (WALKS below): the
+       Registry, Play, Boarding Actions, Battlezone Generator, Scenario Library,
+       Meta Almanac
      - fails when a step's control is not on the page, when the control says
        something else than the help quotes, when the ring is not on it, or
        when a tap at the ring would land on something else
@@ -31,6 +34,7 @@ const VERBOSE = process.argv.includes("--verbose");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const W = 390, H = 800;
 const REGISTRY = "/registry/", PLAY = "/registry/play/Gothic%20Fleet%20Play.html";
+const BOARDING = "/boarding/", TERRAIN = "/terrain/", SCENARIOS = "/scenarios/", ALMANAC = "/almanac/";
 
 let pass = 0, fail = 0;
 const check = (name, ok, got) => {
@@ -43,6 +47,65 @@ const check = (name, ok, got) => {
    ringed control finishes it and the strip moves on, "next" when the control
    stays (a card's Hit button) and the player taps Next. */
 const LEAVE = { "play-game": ["tap", "tap", "tap", "next", "tap", "tap"] };
+
+/* Every topic but "Play a game" (which has its own walk below), walked on
+   its page as a phone shows it. q: what the player taps to get to help.
+   leave: how each step is left -
+     "tap"    the player's tap on the ringed control finishes the step and the
+              strip moves on by itself
+     "press"  the control is tapped and stays, so the player taps Next
+     "look"   the control is found and ringed but not tapped here (a native
+              picker, the print dialog, the network), then Next
+   pre / post: the part of a step that is the player's own and is not the
+   ringed tap (picking a fleet in the sheet the tap opened), done by script.
+   reset: storage cleared before the page is loaded for the walk.
+   own: steps whose tap makes the page itself move its content. */
+const IN_PLAY = [".top .tool[data-act=menu]", ".menu [data-help-open=list]"];
+const PLAY_RESET = `localStorage.removeItem("gothic-fleet-play-track"); 1`;
+const PLAY_BEFORE = `(async () => { if (GFP.appState.V.compact) { __t.click(".top [data-act=view]"); await new Promise(r => setTimeout(r, 200)); } return GFP.appState.V.screen; })()`;
+/* a critical hit on a card, its table closed again: End phase has something to repair */
+const A_CRIT = `(async () => { const s = ms => new Promise(r => setTimeout(r, ms));
+  let p = document.querySelector("section.row .pop");
+  if (!p) { __t.click(".row .r4 .crit"); await s(250); p = document.querySelector("section.row .pop"); }
+  const plus = p && p.querySelector(".plus"); if (plus) { plus.click(); await s(250); }
+  p = document.querySelector("section.row .pop");
+  if (p) { p.closest("section.row").querySelector(".r4 .crit").click(); await s(250); }
+  return !document.querySelector(".bottom .endbtn").disabled; })()`;
+const WALKS = [
+  { app: "registry", url: REGISTRY, q: ["#helpbtn"], topic: "build-fleet", leave: ["look", "look", "press", "look", "look", "look"] },
+  { app: "registry", url: REGISTRY, q: ["#helpbtn"], topic: "legality", leave: ["look", "look", "press", "look"] },
+  { app: "registry", url: REGISTRY, q: ["#helpbtn"], topic: "save", leave: ["tap", "press", "tap", "look"] },
+  { app: "registry", url: REGISTRY, q: ["#helpbtn"], topic: "print", leave: ["tap", "look", "press", "look", "look"] },
+  { app: "registry", url: REGISTRY, q: ["#helpbtn"], topic: "send", leave: ["tap", "tap", "look", "look", "look"] },
+  { app: "play", url: PLAY + "#resume", q: IN_PLAY, topic: "end-turn", reset: PLAY_RESET, before: PLAY_BEFORE, pre: { 1: A_CRIT }, leave: ["press", "tap", "look", "tap", "look", "look"],
+    /* closing the End Phase is Play's own redraw, and it moves the cards a little (18 px, with or without help) */
+    own: [3] },
+  { app: "play", url: PLAY + "#resume", q: IN_PLAY, topic: "track", leave: ["tap", "look", "press", "look"] },
+  { app: "play", url: PLAY + "#resume", q: IN_PLAY, topic: "opponent", leave: ["tap", "tap", "look", "look"] },
+  { app: "play", url: PLAY + "#resume", q: IN_PLAY, topic: "score", pre: { 2: `__t.click(".vpbox .x")` }, leave: ["tap", "look", "tap", "look"] },
+  { app: "boarding", url: BOARDING, q: ["#helpbtn"], topic: "resolve", reset: `localStorage.removeItem("bfg-boarding-v1"); 1`, before: `__t.click("#diceSheet [data-dice=digital]")`,
+    post: { 0: `(async () => { const s = ms => new Promise(r => setTimeout(r, ms)); __t.click('#sheetBody [data-pick="0"]'); await s(350); if (!document.querySelector("#sheet:not([hidden])")) { __t.click("#sideAtt .shipName.empty"); await s(350); } return __t.click("#sheetBody .chip"); })()`,
+      1: `(async () => { const s = ms => new Promise(r => setTimeout(r, ms)); __t.click('#sheetBody [data-pick="5"]'); await s(350); if (!document.querySelector("#sheet:not([hidden])")) { __t.click("#sideDef .shipName.empty"); await s(350); } return __t.click("#sheetBody .chip"); })()` },
+    leave: ["tap", "tap", "press", "tap", "look"] },
+  { app: "boarding", url: BOARDING, q: ["#helpbtn"], topic: "change", leave: ["look", "look", "look", "look", "look", "look"] },
+  /* Roll the table takes a seed at random, and a table may have no piece with
+     a "?" of its own: after the press the walk types in the seed the page
+     starts with, whose table has them */
+  { app: "terrain", url: TERRAIN, q: ["#helpbtn"], topic: "roll", leave: ["look", "look", "press", "look", "look", "look"],
+    post: { 2: `(() => { const s = document.getElementById("seed"); s.value = "27104"; s.dispatchEvent(new Event("change", { bubbles: true })); return document.querySelectorAll("#manifest .qm").length; })()` } },
+  { app: "scenarios", url: SCENARIOS, q: ["#helpbtn"], topic: "find", leave: ["press", "look", "press", "press", "look", "tap"] },
+  { app: "scenarios", url: SCENARIOS + "#/s/cruiser-clash/setup", q: ["#helpbtn"], topic: "play", leave: ["press", "press", "press", "look", "look"] },
+  { app: "almanac", url: ALMANAC, q: ["#helpbtn"], topic: "read", leave: ["press", "press", "press", "press", "press", "press"] },
+];
+/* what the "?" of each page lists, in order */
+const LISTS = [
+  { app: "registry", url: REGISTRY, q: ["#helpbtn"], topics: ["build-fleet", "legality", "save", "print", "send", "play-game"], rows: 6 },
+  { app: "play", url: PLAY + "#resume", q: IN_PLAY, topics: ["play-game", "end-turn", "track", "opponent", "score"], rows: 6 },
+  { app: "boarding", url: BOARDING, q: ["#helpbtn"], topics: ["resolve", "change"], rows: 3 },
+  { app: "terrain", url: TERRAIN, q: ["#helpbtn"], topics: ["roll"], rows: 0 },
+  { app: "scenarios", url: SCENARIOS, q: ["#helpbtn"], topics: ["find", "play"], rows: 2 },
+  { app: "almanac", url: ALMANAC, q: ["#helpbtn"], topics: ["read"], rows: 0 },
+];
 
 /* Parts of a card the test fleet cannot show, each with why. A part that is
    listed here and does turn up fails the check: the list is stale. */
@@ -60,11 +123,20 @@ function pageKit() {
   const first = sel => [...document.querySelectorAll(sel)].find(vis) || null;
   const rect = el => { const r = el.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
   const say = el => { if (!el) return ""; let s = el.tagName.toLowerCase(); if (el.id) s += "#" + el.id; const c = (el.getAttribute("class") || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).join("."); return c ? s + "." + c : s; };
+  const page = () => window.GFP || window.GFR || window.BoardingApp || window.BZG || window.SL || window.ALMHELP;
   window.__t = {
-    help: () => (window.GFP || window.GFR).HELP,
-    ready: () => document.readyState === "complete" && !!(window.GFP || window.GFR) && !!(window.GFP || window.GFR).HELP,
-    app: () => (window.GFP ? "play" : "registry"),
+    help: () => page().HELP,
+    ready: () => document.readyState === "complete" && !!page() && !!page().HELP,
+    app: () => page().HELP.config.app,
     first, vis,
+    /* the page's own control, pressed by script (a part of a step that is not the ringed tap) */
+    click(sel) { const el = [...document.querySelectorAll(sel)].find(e => vis(e) && !e.disabled); if (el) el.click(); return !!el; },
+    /* every text the help of this page can show */
+    texts() {
+      const c = page().HELP.config, ex = c.explain;
+      return { app: c.app, parts: ex ? ex.parts.map(p => p.title + ". " + p.text) : [], fixed: ex ? [ex.intro, ex.other, ex.lead, ex.later] : [],
+        steps: c.topics.flatMap(t => [t.title, t.lead].concat(t.steps.flatMap(s => [s.text].concat([].concat(s.or || []).map(o => o.text))))).concat((c.more || []).flatMap(m => [m.title, m.lead])) };
+    },
     /* where a tap on the selector's first drawn match goes, and what is there */
     point(sel, center) {
       const el = first(sel);
@@ -81,6 +153,7 @@ function pageKit() {
       if (!p || p.hidden) return null;
       const b = p.querySelector(".bfgh-bd");
       return Object.assign(rect(p), { title: p.querySelector("h2").textContent.trim(), over: b.scrollHeight - b.clientHeight, show: [...p.querySelectorAll("[data-h=show]")].map(x => +x.getAttribute("data-step")),
+        topics: [...p.querySelectorAll("[data-h=topic]")].map(x => x.getAttribute("data-id")), rows: p.querySelectorAll(".bfgh-topic").length, steps: p.querySelectorAll(".bfgh-steps li:not(.bfgh-div)").length,
         here: [...p.querySelectorAll(".bfgh-steps li.here")].length, text: b.textContent.replace(/\s+/g, " ").trim() });
     },
     up: () => !!document.querySelector("#bfghelp .bfgh-panel:not([hidden]), #bfghelp .bfgh-strip:not([hidden]), #bfghelp .bfgh-ring:not([hidden])"),
@@ -130,7 +203,7 @@ function pageKit() {
 
   /* every step's every control, over all the page states the walk passes */
   const ctls = new Map();
-  const texts = { registry: [], play: [] };
+  const texts = {};
   const audit = async at => {
     const a = await J("__t.help().audit()");
     for (const s of a.steps) {
@@ -140,7 +213,7 @@ function pageKit() {
       s.ctl.forEach((x, ci) => {
         const key = [s.topic, s.k, s.v, ci].join("/");
         const e = ctls.get(key) || { title, sel: x.sel, label: x.label, at: s.at, found: [], wrong: [], selOk: x.selOk };
-        if (x.found) { e.found.push(at); if (x.label != null && x.got !== x.label && !e.wrong.some(w => w.got === x.got)) e.wrong.push({ at, got: x.got }); }
+        if (x.found) { e.found.push(at); if (!x.says && !e.wrong.some(w => w.got === x.got)) e.wrong.push({ at, got: x.got }); }
         ctls.set(key, e);
       });
     }
@@ -162,9 +235,15 @@ function pageKit() {
     await ready(); await sleep(600);
     check("help does not open by itself", !(await E("__t.up()")) && (await look()).mode === null, await look());
     await audit("the builder, no fleet");
-    await tap("#helpbtn", "the ? of the builder");
-    let p = await J("__t.panel()");
-    check("? opens the panel at the only topic", !!p && p.title === "Play a game", p);
+    /* the "?" (or the way to it), and the topic's row when it opens the list */
+    const openTopic = async (q, id, name) => {
+      for (const sel of q) await tap(sel, "the way to help " + name);
+      let pn = await J("__t.panel()");
+      if (pn && pn.title === "Help") { await tap(`#bfghelp [data-h=topic][data-id="${id}"]`, `the row of "${id}" ${name}`); pn = await J("__t.panel()"); }
+      return pn;
+    };
+    let p = await openTopic(["#helpbtn"], "play-game", "in the builder");
+    check("? opens the list, and the row of Play a game opens the topic", !!p && p.title === "Play a game", p);
     check("with no fleet the first step is not offered as Show me, and says when", !!p && p.show.length === 0 && /Once the fleet has a ship/.test(p.text), p && { show: p.show, text: p.text.slice(0, 160) });
     check("the panel fits the phone screen (nothing to scroll)", !!p && p.over <= 1 && p.t >= 0 && p.b <= H + 1, p && { over: p.over, top: p.t, bottom: p.b });
     await tap("#bfghelp .bfgh-panel .bfgh-x", "the panel's close");
@@ -176,8 +255,7 @@ function pageKit() {
       G.render(); return 1; })()`);
     await sleep(500);
     await audit("the builder, a fleet");
-    await tap("#helpbtn", "the ? of the builder");
-    p = await J("__t.panel()");
+    p = await openTopic(["#helpbtn"], "play-game", "in the builder");
     check("with a fleet the first step is here, with Show me", !!p && p.show[0] === 0 && p.here >= 1, p && { show: p.show, here: p.here });
     check("the panel fits the phone screen with a fleet open", !!p && p.over <= 1 && p.b <= H + 1, p && { over: p.over, bottom: p.b });
     await tap('#bfghelp [data-h=show][data-step="0"]', "Show me");
@@ -188,11 +266,11 @@ function pageKit() {
     const stand = async (st, name) => {
       const c0 = st.ctl[0];
       check(`${name}: its control ${c0.sel} is on the page`, c0.found, c0);
-      if (c0.label != null) check(`${name}: the control says what the help quotes ("${c0.label}")`, c0.got === c0.label, { help: c0.label, page: c0.got });
+      for (const x of st.ctl) if (x.label != null && x.found) check(`${name}: ${x.sel} says what the help quotes (${JSON.stringify(x.label)})`, x.says, { help: x.label, page: x.got });
       let pt = await J(`__t.point(${JSON.stringify(c0.sel)})`), strip = await J("__t.strip()");
       if (!pt) return null;
-      if (!pt.hit) {
-        /* off the screen or under the strip: the strip offers Find it */
+      if (!pt.hit || (!!strip && !apart(strip, pt.rect))) {
+        /* off the screen, under a bar or under the strip: the strip offers Find it */
         check(`${name}: the control is out of reach, so the strip offers Find it`, !!strip && strip.find, { strip, pt });
         await tap("#bfghelp [data-h=find]", "Find it");
         pt = await J(`__t.point(${JSON.stringify(c0.sel)})`); strip = await J("__t.strip()");
@@ -382,14 +460,90 @@ function pageKit() {
       await sleep(700); await ready(); await sleep(500);
       const L0 = await look();
       if (!check(`${name}: the page is ${app}/${where}`, (await E("__t.app()")) === app && L0.where === where && L0.mode === null, L0)) return;
-      await tap(app === "play" ? ".top [data-help-open]" : "#helpbtn", "the ? " + name);
+      await openTopic([app === "play" ? ".top [data-help-open]" : "#helpbtn"], "play-game", name);
       await tap('#bfghelp [data-h=show][data-step="0"]', "Show me, " + name);
-      const a = await audit(name), st = a.steps.find(x => x.k === 0 && x.here);
+      const a = await audit(name), st = a.steps.find(x => x.topic === "play-game" && x.k === 0 && x.here);
       if (check(`${name}: the first step has words for this place`, !!st && (await look()).mode === "follow", await look())) await stand(st, "step 1 (" + name + ")");
       await E("__t.help().close(); 1");
     };
     await elsewhere(REGISTRY, "registry", "fleet-game", "in the builder with a game in progress");
     await elsewhere(PLAY + "#pick", "play", "load", "on Play's list of fleets");
+
+    /* --------------------------------------------- every page's list --- */
+    const load = async (url, reset) => {
+      /* by way of an empty page: the same address with another # would not load anew */
+      await c.send("Page.navigate", { url: "about:blank" });
+      await sleep(150);
+      await c.send("Page.navigate", { url: base + url });
+      await sleep(700); await ready(); await sleep(300);
+      if (reset) { await E(reset); await c.send("Page.reload"); await sleep(700); await ready(); await sleep(300); }
+    };
+    const fits = pn => !!pn && pn.over <= 1 && pn.t >= 0 && pn.b <= H + 1;
+    console.log("what the ? lists on each page");
+    for (const P of LISTS) {
+      await load(P.url, WALKS.find(w => w.app === P.app).reset);
+      const first = WALKS.find(w => w.app === P.app);
+      if (first.before) { await J(first.before); await sleep(300); }
+      check(`${P.app}: help does not open by itself`, !(await E("__t.up()")) && (await look()).mode === null, await look());
+      texts[P.app] = await J("__t.texts()");
+      for (const sel of P.q) await tap(sel, "the way to help on the " + P.app + " page");
+      let pn = await J("__t.panel()");
+      if (P.rows) {
+        check(`${P.app}: the ? opens the list of topics`, !!pn && pn.title === "Help" && JSON.stringify(pn.topics) === JSON.stringify(P.topics) && pn.rows === P.rows, pn && { title: pn.title, topics: pn.topics, rows: pn.rows });
+        check(`${P.app}: the list fits the phone screen`, fits(pn), pn && { over: pn.over, top: pn.t, bottom: pn.b });
+      } else check(`${P.app}: the ? opens the page's one topic`, !!pn && pn.title !== "Help" && pn.steps > 0, pn && { title: pn.title, steps: pn.steps });
+      await tap("#bfghelp .bfgh-panel .bfgh-x", "the panel's close");
+      check(`${P.app}: the close button closes help`, !(await E("__t.up()")));
+      /* a topic the page lists is one this check walks (Play a game: above) */
+      for (const id of P.topics) if (id !== "play-game") check(`${P.app}: the topic ${id} has a walk in WALKS`, WALKS.some(w => w.app === P.app && w.topic === id));
+    }
+    /* Boarding Actions: the rules reference is a row of its list */
+    await load(BOARDING);
+    await tap("#helpbtn", "the ? of Boarding Actions");
+    await tap("#bfghelp [data-h=more]", "the Rules reference row");
+    check("boarding: the Rules reference row closes help and opens the reference", !(await E("__t.up()")) && (await E(`(() => { const s = document.getElementById("sheet"); return !!s && !s.hidden && document.getElementById("sheetTitle").textContent; })()`)) === "Reference");
+    await E(`__t.click("#sheetClose")`);
+
+    /* ------------------------------------------------ every other topic --- */
+    for (const W of WALKS) {
+      console.log(`${W.app}: ${W.topic}`);
+      await load(W.url, W.reset);
+      if (W.before) { await J(W.before); await sleep(300); }
+      const pn = await openTopic(W.q, W.topic, "on the " + W.app + " page");
+      const a0 = await audit(`${W.app}, ${W.topic}, the panel`);
+      const mine = a0.steps.filter(s => s.topic === W.topic && s.v === 0), n = mine.length, from = W.from || 0;
+      if (!check(`${W.topic}: the panel shows the topic's ${n} steps`, !!pn && n > 0 && pn.title === mine[0].title && pn.steps === n && W.leave.length === n, pn && { title: pn.title, steps: pn.steps, leave: W.leave.length })) continue;
+      check(`${W.topic}: the panel fits the phone screen (nothing to scroll)`, fits(pn), { over: pn.over, top: pn.t, bottom: pn.b });
+      if (!check(`${W.topic}: step ${from + 1} is offered as Show me`, pn.show.includes(from), pn.show)) { await E("__t.help().close(); 1"); continue; }
+      await tap(`#bfghelp [data-h=show][data-step="${from}"]`, "Show me");
+      const stood = [];
+      for (let k = from; k < n; k++) {
+        const name = `${W.topic} step ${k + 1}`;
+        if (W.pre && W.pre[k]) { await J(W.pre[k]); await sleep(400); }
+        const L = await look();
+        if (!check(`${name}: the strip stands at it`, L.mode === "follow" && L.topic === W.topic && L.step === k, L)) break;
+        const a = await audit(`${W.app}/${L.where}, ${name}`), st = a.steps.find(s => s.topic === W.topic && s.k === k && s.here);
+        if (!check(`${name}: it has words for this state of the page (${L.where})`, !!st, L)) break;
+        const pt = await stand(st, name);
+        if (!pt) break;
+        stood.push(k);
+        const how = W.leave[k], y0 = await E("scrollY");
+        if (how !== "look") await tapAt(pt);
+        if (W.post && W.post[k]) { await J(W.post[k]); await sleep(500); }
+        if (k === n - 1) break;
+        const L2 = await look();
+        if (how === "tap") {
+          check(`${name}: the player's own tap moves the strip on`, L2.mode === "follow" && L2.step === k + 1, L2);
+          if (L2.where === L.where && !(W.post && W.post[k]) && !(W.own || []).includes(k)) check(`${name}: the strip moved on and the screen did not`, (await E("scrollY")) === y0, { before: y0, after: await E("scrollY") });
+        } else {
+          check(`${name}: the strip stays while its control does`, L2.mode === "follow" && L2.step === k, L2);
+          await tap("#bfghelp [data-h=next]", "Next");
+        }
+      }
+      check(`${W.topic}: every step was stood at, in order`, stood.length === n - from, stood);
+      await E("__t.help().close(); 1");
+      check(`${W.topic}: help closes and leaves nothing on the page`, !(await E("__t.up()")));
+    }
 
     /* a tab of its own has no strip from another tab (last: a second tab in
        front stops the first one's frames) */
@@ -402,22 +556,28 @@ function pageKit() {
     console.log("the controls the steps quote");
     for (const e of ctls.values()) {
       check(`${e.title}: ${e.sel} is a selector`, e.selOk);
-      check(`${e.title}: its control ${e.sel} was on the page ${e.at === "play" ? "of Play" : "of the builder"}`, e.found.length > 0, "not found in any state the walk passed");
-      check(`${e.title}: the control says "${e.label}"`, e.wrong.length === 0, e.wrong.map(w => `the page says "${w.got}" (${w.at})`).join("; "));
+      check(`${e.title}: its control ${e.sel} was on the ${e.at} page`, e.found.length > 0, "not found in any state the walk passed");
+      check(`${e.title}: the control says ${JSON.stringify(e.label)}`, e.wrong.length === 0, e.wrong.map(w => `the page says "${w.got}" (${w.at})`).join("; "));
     }
 
     /* a page number in a help text is one the page prints itself */
     console.log("page numbers");
-    const cfg = await J(`(() => { const c = __t.help().config; return { parts: c.explain.parts.map(p => p.title + ". " + p.text), steps: c.topics.flatMap(t => t.steps.flatMap(s => [s.text].concat(s.or ? [s.or.text] : []))), fixed: [c.explain.intro, c.explain.other, c.explain.lead, c.explain.later] }; })()`);
-    const all = cfg.parts.concat(cfg.steps, cfg.fixed).join("\n");
-    const html = fs.readFileSync(path.join(dist, "registry", "play", "Gothic Fleet Play.html"), "utf8");
+    const BUILT = { registry: ["registry/index.html"], play: ["registry/play/Gothic Fleet Play.html"], boarding: ["boarding/index.html"], terrain: ["terrain/index.html"], scenarios: ["scenarios/index.html", "scenarios/app.js"], almanac: ["almanac/index.html"] };
     const count = (s, re) => (s.match(re) || []).length;
-    const pages = [...new Set(all.match(/\bpp?\. \d+/g) || [])];
-    for (const pg of pages) {
-      const re = new RegExp(pg.replace(".", "\\.") + "(?!\\d)", "g");
-      check(`"${pg}" in a help text is printed by the play page itself`, count(html, re) > count(all, re), { page: count(html, re), help: count(all, re) });
+    let cited = 0;
+    for (const app of Object.keys(BUILT)) {
+      const cfg = texts[app];
+      if (!check(`${app}: its help texts were read`, !!cfg && cfg.steps.length > 0)) continue;
+      const all = cfg.parts.concat(cfg.steps, cfg.fixed).join("\n");
+      const html = BUILT[app].map(f => fs.readFileSync(path.join(dist, f), "utf8")).join("\n");
+      const pages = [...new Set(all.match(/\bpp?\. \d+/g) || [])];
+      for (const pg of pages) {
+        const re = new RegExp(pg.replace(".", "\\.") + "(?!\\d)", "g");
+        check(`${app}: "${pg}" in a help text is printed by the page itself`, count(html, re) > count(all, re), { page: count(html, re), help: count(all, re) });
+      }
+      if (app === "play") cited = pages.length;
     }
-    check("the help texts cite pages only as the page does (found " + pages.join(", ") + ")", pages.length > 0);
+    check("Play's card help cites pages, and only as the page does", cited > 0, cited);
   } finally { c.close(); server.close(); }
   console.log(`${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

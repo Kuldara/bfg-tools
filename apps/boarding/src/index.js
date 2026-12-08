@@ -11,6 +11,7 @@
      result-view.js   the result sheet
      events.js        clicks on the board and the result sheet
      reference.js     the rules reference, resets
+     help.js          the "?": how to use the page, and the way to the reference
    The bundle (build.js) starts here, as window.BoardingApp; the page calls
    boot(), which adds the listeners, loads the saved battle and draws it. */
 
@@ -20,7 +21,10 @@ import { render } from "./render.js";
 import { clearPending, resetRound } from "./action.js";
 import { wireSheets } from "./sheets.js";
 import { tellPlay, wireEvents } from "./events.js";
-import { askReset, showRef } from "./reference.js";
+import { askReset } from "./reference.js";
+import { HELP } from "./help.js";
+
+export { HELP };
 
 /* ------------------------------------------------------------------- wiring */
 export function boot(){
@@ -31,7 +35,6 @@ export function boot(){
     S.dice = t.dataset.dice;
     render();
   });
-  document.getElementById("refBtn").addEventListener("click", function(){ showRef(); });
   document.getElementById("resetAllBtn").addEventListener("click", function(){ askReset(null); });
   document.getElementById("modeBtn").addEventListener("click", function(){
     S.dice = S.dice==="digital" ? "physical" : "digital";

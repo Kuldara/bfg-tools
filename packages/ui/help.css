@@ -1,10 +1,14 @@
 /* ================================================================ HELP ===
    packages/ui/help.js: the panel, the strip and the ring. Only the tokens of
-   theme.css, so every app that has the theme has the help. Text is 12 px or
-   more and reads at 4.5:1 in both themes (tools/check_ux.js looks). */
+   theme.css, so every app that has the theme has the help; an app with
+   colours of its own gives the tokens to .bfgh and .bfgh-q in its
+   styles/help.css. Text is 12 px or more and reads at 4.5:1 in both themes
+   (tools/check_ux.js looks). */
 .bfgh{position:static;font:400 15px/1.45 var(--sans);color:var(--ink);text-align:left;letter-spacing:0;text-transform:none}
 .bfgh [hidden]{display:none!important}
 .bfgh button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+/* what a page says of every button of its own does not reach the help's */
+:where(.bfgh) button{text-transform:none;letter-spacing:normal;white-space:normal}
 .bfgh-veil{position:fixed;inset:0;z-index:74;background:rgba(8,12,16,.5)}
 
 /* the panel: a sheet from the lower edge on a phone, a column at the right
@@ -15,7 +19,7 @@
   .bfgh-panel{left:auto;top:0;width:430px;max-height:none;border-top:0;border-left:1px solid var(--line);border-radius:0;box-shadow:-10px 0 30px rgba(0,0,0,.3)}
 }
 .bfgh-hd{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;border-bottom:1px solid var(--line)}
-.bfgh-hd h2{flex:1;min-width:0;margin:0;font:600 18px/1.15 var(--disp);letter-spacing:.05em;text-transform:uppercase;overflow-wrap:anywhere}
+.bfgh-hd h2{flex:1;min-width:0;margin:0;color:inherit;font:600 18px/1.15 var(--disp);letter-spacing:.05em;text-transform:uppercase;overflow-wrap:anywhere}
 .bfgh-b{min-height:40px;padding:0 10px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);font-size:13px!important;white-space:nowrap}
 .bfgh-x{display:inline-grid;place-items:center;flex:0 0 auto;width:40px;height:40px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
 .bfgh-bd{overflow:auto;overscroll-behavior:contain;padding:12px 14px max(16px,env(safe-area-inset-bottom))}

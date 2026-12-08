@@ -1,0 +1,9 @@
+/* ------------------------------------------------------------------- help --
+   packages/ui/help.css is written with the tokens of packages/ui/theme.css.
+   This app has its own colours (always dark), so the help's tokens are given
+   here in them. The "?" is one of the bar's own ghost buttons. */
+.bfgh{--sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;--disp:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --mono:ui-monospace,Menlo,Consolas,monospace;
+  --ink-2:#b4b9c4;--ink-3:var(--dim);--sunk:var(--panel2);--ground:var(--bg);
+  --accent:var(--att);--accent-ink:var(--att);--accent-wash:rgba(224,169,63,.12);--on-acc:#0b0c0f}
+#helpbtn[aria-pressed=true]{color:var(--ink);border-color:var(--att)}

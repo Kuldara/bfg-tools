@@ -1,0 +1,10 @@
+/* ------------------------------------------------------------------- help --
+   packages/ui/help.css is written with the tokens of packages/ui/theme.css.
+   This page has its own (--ink, --panel and --line are the same names), so
+   the rest are given here, in both themes through the page's own. */
+.bfgh, .bfgh-q { --sans: var(--font); --disp: var(--font); --mono: ui-monospace, Menlo, Consolas, monospace;
+  --sunk: var(--void); --ground: var(--panel-2);
+  --accent: var(--a); --accent-ink: var(--a); --accent-wash: var(--a-soft); --on-acc: var(--panel-2); }
+:root[data-theme="dark"] .bfgh, :root[data-theme="dark"] .bfgh-q { --on-acc: var(--void); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bfgh, :root:not([data-theme="light"]) .bfgh-q { --on-acc: var(--void); } }
+.top #helpbtn { flex: none; }

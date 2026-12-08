@@ -5,6 +5,7 @@ Releases are tags `terrain-v<yyyy.mm.dd>`.
 ## Unreleased
 
 ### Added
+- **Help on the page** (8.12.2026): a `?` beside the title opens *Roll a table*, six steps from the battlezone to the seed, each naming its control by the control's own words. *Show me* steps aside to a strip and rings the real control; the tap is the player's. The `?` beside a piece of the table is as before: that piece's rules. `tools/check_help.js` walks the topic in Chrome and fails when a control a step names is gone or says something else.
 - Link preview (29.10.2026): a link to the app in Discord and elsewhere shows its own image (the app itself, the numbers from the data) and text. `npm test` fails when the image is out of date (`npm run og`).
 
 ### Changed

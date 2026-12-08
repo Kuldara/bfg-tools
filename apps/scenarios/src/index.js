@@ -28,6 +28,9 @@ import { bzIsPlanet } from "./battlezone.js";
 import { GW_CREDIT, RB_CREDIT } from "./credits.js";
 import { ARRIVAL, ARRIVE_SUB, ARRIVE_TXT, EDGE_ROWS, PA_PROV, SC, THREATS, THREAT_PLAY, addNote, addScenarios, addVariant, v0, val } from "./data.js";
 import { wireEvents } from "./events.js";
+import { HELP } from "./help.js";
+
+export { HELP };
 import { esc, fmt } from "./helpers.js";
 import { layout, mapFont, textLen } from "./layout.js";
 import { EDGES4, MAPS, R, TICKS } from "./maps.js";

@@ -119,4 +119,4 @@ export const HELP = createHelp({
 /* the "?" of a top bar, and the menu's row in a game (the game's bar has no
    room for a fifth tool at 360 px: its title is 116 px of 119) */
 export const helpTool = () => `<button type="button" class="tool helpt" data-help-open="" title="Help: how to use this page" aria-pressed="${HELP.mode() ? "true" : "false"}">${HELP_ICON}<span>Help</span></button>`;
-export const helpMenuRow = () => `<button type="button" class="btn sec helprow" data-help-open="explain">What is on a card<small>tap any part of a card and read what it is</small></button>`;
+export const helpMenuRow = () => `<button type="button" class="btn sec helprow" data-help-open="list">Help<small>how to do things on this page, step by step</small></button><button type="button" class="btn sec helprow" data-help-open="explain">What is on a card<small>tap any part of a card and read what it is</small></button>`;

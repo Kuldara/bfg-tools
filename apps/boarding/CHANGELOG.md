@@ -4,6 +4,9 @@ Releases are tags `boarding-v<yyyy.mm.dd>`.
 
 ## Unreleased
 
+### Added
+- **Help on the page** (8.12.2026): the `?` in the top bar opens help over the page. Two topics, *Resolve a boarding action* and *Change the action*, five and six steps that name their control by the control's own words; *Show me* steps aside to a strip and rings the real control, and the tap is the player's. The **Rules reference** the `?` used to open is the third row of the same list, one tap further than it was. Help never opens by itself. `tools/check_help.js` walks both topics in Chrome and fails when a control a step names is gone or says something else.
+
 ### Fixed
 - The app's dice read Math.random at each roll, not once at load, so the Berzerker Tide test (check_tide.js) gets the dice it sets; it was rolling real ones and failed about one run in six. No change for a player.
 

@@ -14,6 +14,12 @@ repository: the build (`build.js`) copies them from the almanac project's folder
 (`BFG_ALMANAC_DATA`, or the owner's default path) and, where neither exists, as
 in CI or a fork, downloads them from the live site so the mirror has them too.
 
+The page's in-page help is the one thing made here: `help.js` (one topic,
+*Read the almanac*, a step for each tab) and `help.css`. The build adds them
+and the `?` to the copy in `dist/almanac/`; `site/` stays as the almanac
+project made it, so an update from there cannot lose the help. A tab renamed
+there makes `node tools/check_help.js` fail until the step says the same.
+
 To update: build the almanac there, copy its `index.html`, `og.png` and `_headers`
 over `apps/almanac/site/` (not `data/`), commit and push, then publish with
 `npm run publish -- almanac` and refresh the mirror with the Release workflow

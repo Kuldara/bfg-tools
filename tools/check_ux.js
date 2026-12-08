@@ -51,7 +51,8 @@ const PAGES = [
        its panel. The panel last: it ends the strip, which would otherwise
        follow to the play page below. (The wait: the points delta of the fleet
        just built fades out for 1.9 s, and is not measured half gone.) */
-    ["help, Show me", walk(`await sleep(2200); await click("#helpbtn"); await click("#bfghelp [data-h=show]")`)],
+    ["help, the list", walk(`await sleep(2200); await click("#helpbtn")`)],
+    ["help, Show me", walk(`await click('#bfghelp [data-h=topic][data-id="play-game"]'); await click("#bfghelp [data-h=show]")`)],
     ["help, the steps", walk(`await click("#bfghelp [data-h=panel]")`)],
   ] },
   /* Play reads the fleet the Registry state above left in this browser */
@@ -78,19 +79,29 @@ const PAGES = [
     /* the picker fits a faction's every class on one screen: its captions
        shrink in steps with the count (styles/app.css, c3-c6 and dense) */
     ["ship picker", walk(`await click("button.shipName.empty"); await click("button.chip", /^\\s*Imperial Navy/)`), { small: [".grid .chip", ".valBtn"] }],
+    /* the in-page help in this app's own colours (styles/help.css) */
+    ["help, the list", walk(`await click("#sheetClose"); await click("#helpbtn")`)],
+    ["help, Show me", walk(`await click('#bfghelp [data-h=topic][data-id="resolve"]'); await click("#bfghelp [data-h=show]")`)],
   ] },
   { id: "terrain", path: "/terrain/", states: [
     ["start", ""],
     ["a rolled table", walk(`await click("button.primary", /Roll the table/)`)],
+    ["help, the steps", walk(`await click("#helpbtn")`)],
+    ["help, Show me", walk(`await click("#bfghelp [data-h=show]")`)],
   ] },
   { id: "scenarios", path: "/scenarios/", states: [
     ["front page", ""],
     ["a scenario", `(async () => { location.hash = "#/s/" + SL.SC[0].id; await new Promise(r => setTimeout(r, 400)); return true; })()`],
     ["play", walk(`await click("nav.tabs a", /^\\s*Play/)`)],
+    ["help, the list", walk(`await click("#helpbtn")`)],
+    ["help, Show me", walk(`await click('#bfghelp [data-h=topic][data-id="play"]'); await click("#bfghelp [data-h=show]")`)],
   ] },
   { id: "almanac", path: "/almanac/", states: [
     ["overview", ""],
     ["fleets", walk(`await click("nav.tabs button", /^Fleets/)`)],
+    /* the help the build adds to the page (apps/almanac/help.js, help.css) */
+    ["help, the steps", walk(`await click("#helpbtn")`)],
+    ["help, Show me", walk(`await click("#bfghelp [data-h=show]")`)],
   ] },
 ];
 

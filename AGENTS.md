@@ -203,19 +203,26 @@ targets: controls get 44 px under `@media (pointer: coarse)`, either as their
 size or as a `::after` hit area, and fields are 16 px there (iOS zooms into
 smaller ones).
 
-**In-page help** (a prototype in the Registry and Play, 8.12.2026):
-`packages/ui/help.js` is the panel, the "Show me" strip with its ring, and the
-explain mode; `help-topics.js` holds the topics, Play's `src/help.js` the table
-of a card's parts (`packages/ui/README.md` has the shape of a step). A step
+**In-page help** (every page of the site has a `?`, 8.12.2026; not on `main`
+yet): `packages/ui/help.js` is the panel, the "Show me" strip with its ring,
+and the explain mode (`packages/ui/README.md` has the shape of a step). The
+topics are data: `packages/ui/help-topics.js` for the Registry and Play (the
+strip follows the player from one to the other), `apps/<app>/src/help.js` for
+Boarding Actions, the Battlezone Generator and the Scenario Library,
+`apps/almanac/help.js` for the Meta Almanac (the build adds it to the finished
+page). Play's `src/help.js` also holds the table of a card's parts. A step
 names its control by a selector and quotes its label, so **when you rename,
 move or remove a control that a step names, change the step in the same
-commit**: `node tools/check_help.js` walks every step in Chrome (390 x 800) by
-tapping the ringed control and fails on a missing control or a label that is
-not the quoted one (`npm test` runs it). A new control on a Play card needs an
-entry in `CARD_PARTS`; the check fails on one that reads only as "a ship
-card". Help explains the page, not the rules: no rule the page does not state,
-a page number only where the page prints it. It never opens by itself, never
-moves the screen without the player's tap, and clicks nothing for the player.
+commit**: `node tools/check_help.js` walks every step of every topic in Chrome
+(390 x 800) by tapping the ringed control and fails on a missing control or a
+label that is not the quoted one (`npm test` runs it). A new topic needs a row
+in the check's `WALKS` (how each step is left: a tap, a press, or only a
+look), or the check fails on a topic nobody walked. A new control on a Play
+card needs an entry in `CARD_PARTS`; the check fails on one that reads only as
+"a ship card". Help explains the page, not the rules: no rule the page does
+not state, a page number only where the page prints it. It never opens by
+itself, never moves the screen without the player's tap, and clicks nothing
+for the player.
 
 Single checks, for the Registry:
 

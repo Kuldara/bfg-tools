@@ -35,11 +35,18 @@
      onMode   mode => {}                           the page closes its own panels
      bars     { top: [sel], bottom: [sel] }        the page's own pinned bars: the
                                                    strip stands clear of them
+     more     [{ title, lead, run }]               rows of the list that are the
+                                                   page's own (its rules reference):
+                                                   help closes and run() is called
    })
    step  { at, when: [state], text: "Tap {0}.", ctl: [{ sel, label }], until, or: [step] }
          ctl[0] is what Show me rings; {n} in the text is ctl[n]'s label.
-         until: a selector; the step is over when nothing matches it (default:
-         when its own control is gone). or: the same step as it is done in
+         label: the control's words; a list when it wears one of several
+         ("Open", "Reopen"); with starts: true the words it begins with
+         ("New turn" of "New turn 2"); null when it has none to quote.
+         until: a selector; the step is over when nothing drawn matches it
+         (default: when its own control is gone). A hidden element is never a
+         match: write "body:not(:has(#sheet:not([hidden])))", not "#sheet[hidden]". or: the same step as it is done in
          another place or state, each with its own words and control (the
          builder's button with a game in progress; Play's first screen).
    part  { id, sel, title, text, detail: el => "" } most specific first. */
@@ -62,6 +69,15 @@ export function labelOf(el){
   if(inner) return inner.textContent.replace(/\s+/g, " ").trim();
   return (el.getAttribute("aria-label") || el.getAttribute("title") || "").trim();
 }
+/* does the control say what a step quotes of it */
+export function labelSays(c, got){
+  const l = c ? c.label : null;
+  if(l == null) return true;
+  const list = [].concat(l), g = String(got);
+  return c.starts ? list.some(x => g.indexOf(x) === 0) : list.indexOf(g) >= 0;
+}
+/* of several labels, the one the control wears now */
+const labelShown = (c, got) => (Array.isArray(c.label) ? c.label.find(x => (c.starts ? String(got).indexOf(x) === 0 : x === got)) || c.label[0] : c.label);
 /* drawn, with a size: something a finger could meet */
 export function shown(el){
   if(!el || !el.isConnected) return false;
@@ -82,7 +98,7 @@ export const HELP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx
 
 export function createHelp(cfg){
   const live = typeof document !== "undefined" && !!document.addEventListener && !!document.createElement;
-  let mode = null, topicId = null, cur = 0, pick = null, dock = "bottom", raf = 0, root = null, opener = null, drawn = "";
+  let mode = null, topicId = null, cur = 0, pick = null, dock = "bottom", raf = 0, root = null, opener = null, drawn = "", armed = false;
   const els = {};
 
   const state = () => { try{ return String(cfg.where() || ""); }catch(e){ return ""; } };
@@ -105,7 +121,8 @@ export function createHelp(cfg){
       if(!c || !c.label) return "";
       const el = hereStep(s) ? findCtl(c) : null;
       const up = el && getComputedStyle(el).textTransform === "uppercase";
-      return `<b class="bfgh-ctl${up ? " up" : ""}">${esc(c.label)}</b>`;
+      const say = labelShown(c, el ? labelOf(el) : "");
+      return `<b class="bfgh-ctl${up ? " up" : ""}">${esc(say)}</b>`;
     });
   }
 
@@ -131,12 +148,13 @@ export function createHelp(cfg){
     const exRow = !ex ? "" : explainOk()
       ? `<button type="button" class="bfgh-topic" data-h="explain"><span><b>${esc(ex.title)}</b><small>${esc(ex.lead)}</small></span><em aria-hidden="true">&rsaquo;</em></button>`
       : `<div class="bfgh-topic off"><span><b>${esc(ex.title)}</b><small>${esc(ex.later)}</small></span></div>`;
-    return head("Help", false) + `<div class="bfgh-bd"><p class="bfgh-lead">What do you want to do?</p>${rows}${exRow}
+    const more = (cfg.more || []).map((m, k) => `<button type="button" class="bfgh-topic bfgh-more" data-h="more" data-k="${k}"><span><b>${esc(m.title)}</b><small>${esc(m.lead)}</small></span><em aria-hidden="true">&rsaquo;</em></button>`).join("");
+    return head("Help", false) + `<div class="bfgh-bd"><p class="bfgh-lead">What do you want to do?</p>${rows}${exRow}${more}
       <p class="bfgh-foot">Help explains the page. The rules are in the books, and the page gives their page numbers.</p></div>`;
   }
   function topicHTML(){
     const t = topic(), ss = steps();
-    const many = topics().length + (cfg.explain ? 1 : 0) > 1;
+    const many = topics().length + (cfg.explain ? 1 : 0) + (cfg.more || []).length > 1;
     /* where a step is done, said once for the steps that share it */
     let said = "";
     const lis = ss.map((s, k) => {
@@ -196,9 +214,12 @@ export function createHelp(cfg){
     if(mode === "follow"){
       const ss = steps();
       /* the next step that is still to do, when every step up to it is over
-         (a fleet of escorts has no Hit button: that step is passed) */
+         (a fleet of escorts has no Hit button: that step is passed). A step
+         the player went to by Next or Back stays, done or not, until
+         something of it was there to do. */
       let j = cur;
-      while(j < ss.length && over(ss[j])) j++;
+      if(!over(ss[cur])) armed = true;
+      while(armed && j < ss.length && over(ss[j])) j++;
       if(j > cur && j < ss.length && hereStep(ss[j])){ cur = j; store.set({ topic: topicId, cur: cur }); draw(); }
       else if(drawn !== mode + "|" + topicId + "|" + cur + "|" + state()) draw();
     }
@@ -206,9 +227,20 @@ export function createHelp(cfg){
     let off = false;
     if(el){
       const r = el.getBoundingClientRect(), sr = els.strip.getBoundingClientRect();
-      const vis = r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+      const mx = r.left + r.width / 2;
+      let vis = r.bottom > 0 && r.top < window.innerHeight && mx > 0 && mx < window.innerWidth;
       /* under the strip counts as off the screen: Find it brings it clear */
       off = !vis || (r.top < sr.bottom && r.bottom > sr.top && r.left < sr.right && r.right > sr.left);
+      /* under a panel of the page's own (a sheet the player opened): no ring
+         on what cannot be tapped, and nothing to find */
+      if(mode === "follow" && vis && !off){
+        const cx = Math.min(window.innerWidth - 1, Math.max(0, r.left + r.width / 2)), cy = Math.min(window.innerHeight - 1, Math.max(0, r.top + r.height / 2));
+        const top = document.elementFromPoint(cx, cy);
+        if(top && top !== el && !el.contains(top) && !top.contains(el) && !root.contains(top)){
+          /* ... but under a pinned bar of the page it is only out of reach: Find it brings it clear */
+          if(barEls().some(b => b.contains(top))) off = true; else vis = false;
+        }
+      }
       const box = [Math.round(r.left - 5), Math.round(r.top - 5), Math.round(r.width + 10), Math.round(r.height + 10)].join(",");
       if(ring.dataset.box !== box){ ring.dataset.box = box; ring.style.left = (r.left - 5) + "px"; ring.style.top = (r.top - 5) + "px"; ring.style.width = (r.width + 10) + "px"; ring.style.height = (r.height + 10) + "px"; }
       if(ring.hidden === vis) ring.hidden = !vis;
@@ -234,6 +266,7 @@ export function createHelp(cfg){
     }
     return gap;
   }
+  const barEls = () => ((cfg.bars && cfg.bars.top) || []).concat((cfg.bars && cfg.bars.bottom) || []).map(q => { try{ return document.querySelector(q); }catch(e){ return null; } }).filter(Boolean);
   function place(){
     const s = els.strip, top = dock === "top", gap = bar(top);
     const a = top && gap ? Math.round(gap + 6) + "px" : "", b = !top && gap ? Math.round(gap + 6) + "px" : "";
@@ -252,8 +285,11 @@ export function createHelp(cfg){
   function bring(){
     const el = ringed();
     if(!el) return;
-    const clear = () => { const r = el.getBoundingClientRect(); return r.top >= bar(true) + 4 && r.bottom <= window.innerHeight - bar(false) - 4; };
-    if(!clear() && el.scrollIntoView) el.scrollIntoView({ block: "center", inline: "nearest" });
+    const r = el.getBoundingClientRect();
+    const down = r.top >= bar(true) + 4 && r.bottom <= window.innerHeight - bar(false) - 4;
+    /* a row that scrolls sideways (a phone's row of tabs) may hold it off the screen's side */
+    const across = r.left >= 0 && r.right <= window.innerWidth;
+    if(!(down && across) && el.scrollIntoView) el.scrollIntoView({ block: down ? "nearest" : "center", inline: across ? "nearest" : "center" });
     away(el);
   }
 
@@ -272,12 +308,13 @@ export function createHelp(cfg){
     const want = what === undefined ? (cfg.home ? cfg.home(state()) : null) : what;
     if(want === "explain" && explainOk()){ pick = null; dock = "bottom"; setMode("explain"); return; }
     const list = topics();
-    topicId = want && want !== "explain" && cfg.topics.some(t => t.id === want) ? want : list.length === 1 && !cfg.explain ? list[0].id : null;
+    topicId = want && want !== "explain" && cfg.topics.some(t => t.id === want) ? want : list.length === 1 && !cfg.explain && !(cfg.more || []).length ? list[0].id : null;
     setMode("panel");
   }
   function close(){ if(mode) setMode(null); }
   function follow(k){
     cur = Math.max(0, Math.min(steps().length - 1, k));
+    armed = false;
     store.set({ topic: topicId, cur: cur });
     mode === "follow" ? draw() : setMode("follow");
     bring();
@@ -288,7 +325,7 @@ export function createHelp(cfg){
     const f = store.get();
     if(!f || !cfg.topics.some(t => t.id === f.topic)) return;
     topicId = f.topic; cur = Math.max(0, Math.min(cfg.topics.find(t => t.id === f.topic).steps.length - 1, f.cur | 0));
-    mode = "follow"; dock = "bottom";
+    mode = "follow"; dock = "bottom"; armed = true;
     draw();
   }
 
@@ -305,6 +342,7 @@ export function createHelp(cfg){
     else if(h === "prev") follow(cur - 1);
     else if(h === "find") bring();
     else if(h === "panel") setMode("panel");
+    else if(h === "more"){ const m = (cfg.more || [])[+b.getAttribute("data-k")]; close(); if(m && m.run) try{ m.run(); }catch(e){} }
   }
   /* which part of the page a tap landed on: the first part, in the table's
      order, that the tapped element or an ancestor of it matches */
@@ -334,7 +372,7 @@ export function createHelp(cfg){
     cfg.topics.forEach(t => t.steps.forEach((raw, k) => alts(raw).forEach((s, v) => {
       const h = hereStep(s);
       out.push({ topic: t.id, title: t.title, k: k, v: v, at: s.at, place: ((cfg.places && cfg.places[s.at]) || s.at) + (s.when ? ", " + s.when.join("/") : ""), here: h, text: s.text, until: s.until || "", untilOk: !s.until || selOk(s.until),
-        ctl: (s.ctl || []).map(c => { const el = h ? findCtl(c) : null; return { sel: c.sel, label: c.label, selOk: selOk(c.sel), found: !!el, got: el ? labelOf(el) : "" }; }) });
+        ctl: (s.ctl || []).map(c => { const el = h ? findCtl(c) : null; const got = el ? labelOf(el) : ""; return { sel: c.sel, label: c.label, starts: !!c.starts, selOk: selOk(c.sel), found: !!el, got: got, says: labelSays(c, got) }; }) });
     })));
     return { app: cfg.app, where: state(), mode: mode, steps: out };
   }
