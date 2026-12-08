@@ -12,7 +12,10 @@ export const HELP = createHelp({
   app: "registry",
   places: HELP_PLACES,
   topics: HELP_TOPICS,
-  where: () => (appState.S && appState.S.units && appState.S.units.length ? "fleet" : "empty"),
+  /* "fleet-game": a fleet is open and Play has a game in progress (the game
+     row is shown, and the Play button reads "New game with this fleet") */
+  where: () => (!(appState.S && appState.S.units && appState.S.units.length) ? "empty"
+    : typeof document !== "undefined" && document.querySelector && document.querySelector("#playbar:not([hidden])") ? "fleet-game" : "fleet"),
   home: () => null,
   /* the bar (wide), or the points strip with the buttons under it (narrow),
      and the swipe pill at the lower edge */

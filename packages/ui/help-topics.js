@@ -19,13 +19,20 @@ export const TOPIC_PLAY_GAME = {
   title: "Play a game",
   lead: "From the fleet you built to its cards on the table.",
   steps: [
+    /* the builder's Play button says what it does (apps/registry/src/
+       play-entry.js): with a game in progress it reads otherwise */
     { at: "registry", when: ["fleet"], later: "once the fleet has a ship",
-      text: "Tap {0}. The play page opens with the fleet that is open here. The fleet itself is not changed.",
+      text: "Tap {0}. The play page opens at this fleet's set-up, saved or not. The fleet itself is not changed.",
       ctl: [{ sel: "#play", label: "Play this fleet" }],
-      /* the same step for a player who starts on the play page */
-      or: { at: "play", when: ["load"],
-        text: "Tap the fleet you want to play. Its set-up opens. A game in progress is kept until the new one starts.",
-        ctl: [{ sel: ".pickc .frow:not([disabled])", label: null }] } },
+      or: [
+        { at: "registry", when: ["fleet-game"],
+          text: "Tap {0}. The play page opens at this fleet's set-up. The game in progress is kept until you start the new one.",
+          ctl: [{ sel: "#play", label: "New game with this fleet" }] },
+        /* the same step for a player who starts on the play page */
+        { at: "play", when: ["load"],
+          text: "Tap the fleet you want to play. Its set-up opens. A game in progress is kept until the new one starts.",
+          ctl: [{ sel: ".pickc .frow:not([disabled])", label: null }] },
+      ] },
     { at: "play", when: ["setup"], later: "at the set-up",
       text: "Give each ship its Leadership: tap a value on its row, or tap {0} and the page rolls for the rest.",
       ctl: [{ sel: ".rollbar [data-act=rollld]:not([disabled])", label: "Roll Ld" }],

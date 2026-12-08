@@ -36,11 +36,12 @@
      bars     { top: [sel], bottom: [sel] }        the page's own pinned bars: the
                                                    strip stands clear of them
    })
-   step  { at, when: [state], text: "Tap {0}.", ctl: [{ sel, label }], until, or: step }
+   step  { at, when: [state], text: "Tap {0}.", ctl: [{ sel, label }], until, or: [step] }
          ctl[0] is what Show me rings; {n} in the text is ctl[n]'s label.
          until: a selector; the step is over when nothing matches it (default:
-         when its own control is gone). or: the same step where it is done on
-         another page (the first screen of Play instead of the builder).
+         when its own control is gone). or: the same step as it is done in
+         another place or state, each with its own words and control (the
+         builder's button with a game in progress; Play's first screen).
    part  { id, sel, title, text, detail: el => "" } most specific first. */
 import { esc } from "./format.js";
 
@@ -87,8 +88,9 @@ export function createHelp(cfg){
   const state = () => { try{ return String(cfg.where() || ""); }catch(e){ return ""; } };
   const hereStep = s => s.at === cfg.app && (!s.when || s.when.indexOf(state()) >= 0);
   /* the step as it is done on this page, when it has a second place */
-  const resolve = s => (s.or && hereStep(s.or) ? s.or : s);
-  const topics = () => cfg.topics.filter(t => t.steps.some(s => s.at === cfg.app || (s.or && s.or.at === cfg.app)));
+  const alts = s => [s].concat(s.or ? [].concat(s.or) : []);
+  const resolve = s => alts(s).find(hereStep) || s;
+  const topics = () => cfg.topics.filter(t => t.steps.some(s => alts(s).some(x => x.at === cfg.app)));
   const topic = () => cfg.topics.find(t => t.id === topicId) || null;
   const steps = () => (topic() ? topic().steps.map(resolve) : []);
   const explainOk = () => !!cfg.explain && (!cfg.explain.when || cfg.explain.when.indexOf(state()) >= 0);
@@ -329,9 +331,9 @@ export function createHelp(cfg){
     const selOk = q => { try{ document.querySelector(q); return true; }catch(e){ return false; } };
     const out = [];
     /* a step that is done in a second place is two entries, v 0 and 1 */
-    cfg.topics.forEach(t => t.steps.forEach((raw, k) => [raw].concat(raw.or ? [raw.or] : []).forEach((s, v) => {
+    cfg.topics.forEach(t => t.steps.forEach((raw, k) => alts(raw).forEach((s, v) => {
       const h = hereStep(s);
-      out.push({ topic: t.id, title: t.title, k: k, v: v, at: s.at, place: (cfg.places && cfg.places[s.at]) || s.at, here: h, text: s.text, until: s.until || "", untilOk: !s.until || selOk(s.until),
+      out.push({ topic: t.id, title: t.title, k: k, v: v, at: s.at, place: ((cfg.places && cfg.places[s.at]) || s.at) + (s.when ? ", " + s.when.join("/") : ""), here: h, text: s.text, until: s.until || "", untilOk: !s.until || selOk(s.until),
         ctl: (s.ctl || []).map(c => { const el = h ? findCtl(c) : null; return { sel: c.sel, label: c.label, selOk: selOk(c.sel), found: !!el, got: el ? labelOf(el) : "" }; }) });
     })));
     return { app: cfg.app, where: state(), mode: mode, steps: out };

@@ -17,8 +17,9 @@
        no tap changes the game
      - a page number in a help text is one the page itself prints
 
-   It walks whichever way the builder's Play link leads: to Play's first
-   screen (the fleet is tapped there) or straight to the set-up.
+   A step that is done in more than one place or state (step 1: the
+   builder's Play button, the same button with a game in progress, Play's own
+   list of fleets) is stood at in each of them.
 
    node tools/check_help.js [--verbose]        (npm run build first) */
 "use strict";
@@ -133,7 +134,7 @@ function pageKit() {
   const audit = async at => {
     const a = await J("__t.help().audit()");
     for (const s of a.steps) {
-      const title = `"${s.title}" step ${s.k + 1}${s.v ? " (as done " + s.place + ")" : ""}`;
+      const title = `"${s.title}" step ${s.k + 1}${s.v ? " (" + s.place + ")" : ""}`;
       for (const m of s.text.match(/\{\d\}/g) || []) { const k = +m[1]; if (!(s.ctl[k] && s.ctl[k].label)) check(`${title}: the text's ${m} has a control with a label`, false, s.text); }
       if (!s.untilOk) check(`${title}: its "until" is a selector`, false, s.until);
       s.ctl.forEach((x, ci) => {
@@ -181,6 +182,29 @@ function pageKit() {
     check("the panel fits the phone screen with a fleet open", !!p && p.over <= 1 && p.b <= H + 1, p && { over: p.over, bottom: p.b });
     await tap('#bfghelp [data-h=show][data-step="0"]', "Show me");
 
+    /* The strip stands at a step: its control is on the page and says what
+       the help quotes, the ring is on it, the strip is clear of it and a tap
+       at the ring reaches it. Returns where to tap, or null. */
+    const stand = async (st, name) => {
+      const c0 = st.ctl[0];
+      check(`${name}: its control ${c0.sel} is on the page`, c0.found, c0);
+      if (c0.label != null) check(`${name}: the control says what the help quotes ("${c0.label}")`, c0.got === c0.label, { help: c0.label, page: c0.got });
+      let pt = await J(`__t.point(${JSON.stringify(c0.sel)})`), strip = await J("__t.strip()");
+      if (!pt) return null;
+      if (!pt.hit) {
+        /* off the screen or under the strip: the strip offers Find it */
+        check(`${name}: the control is out of reach, so the strip offers Find it`, !!strip && strip.find, { strip, pt });
+        await tap("#bfghelp [data-h=find]", "Find it");
+        pt = await J(`__t.point(${JSON.stringify(c0.sel)})`); strip = await J("__t.strip()");
+      } else check(`${name}: no Find it while the control is in reach`, !!strip && !strip.find, strip);
+      const ring = await J("__t.ring()");
+      check(`${name}: the ring is on the control`, inside(ring, pt.rect), { ring, control: pt.rect });
+      check(`${name}: the strip stands clear of the control`, !!strip && apart(strip, pt.rect), { strip, control: pt.rect });
+      if (!check(`${name}: a tap at the ring reaches the control`, pt.hit, pt)) return null;
+
+      return pt;
+    };
+
     /* --------------------------------------------- following the ring --- */
     console.log("following Play a game");
     const seen = [], ways = [];
@@ -218,21 +242,8 @@ function pageKit() {
         check("Show me brings the strip back at the same step", (await look()).step === L.step && (await look()).mode === "follow", await look());
       }
 
-      const c0 = st.ctl[0];
-      check(`${name}: its control ${c0.sel} is on the page`, c0.found, c0);
-      if (c0.label != null) check(`${name}: the control says what the help quotes ("${c0.label}")`, c0.got === c0.label, { help: c0.label, page: c0.got });
-      let pt = await J(`__t.point(${JSON.stringify(c0.sel)})`), strip = await J("__t.strip()");
+      const pt = await stand(st, name);
       if (!pt) break;
-      if (!pt.hit) {
-        /* off the screen or under the strip: the strip offers Find it */
-        check(`${name}: the control is out of reach, so the strip offers Find it`, !!strip && strip.find, { strip, pt });
-        await tap("#bfghelp [data-h=find]", "Find it");
-        pt = await J(`__t.point(${JSON.stringify(c0.sel)})`); strip = await J("__t.strip()");
-      } else check(`${name}: no Find it while the control is in reach`, !!strip && !strip.find, strip);
-      const ring = await J("__t.ring()");
-      check(`${name}: the ring is on the control`, inside(ring, pt.rect), { ring, control: pt.rect });
-      check(`${name}: the strip stands clear of the control`, !!strip && apart(strip, pt.rect), { strip, control: pt.rect });
-      if (!check(`${name}: a tap at the ring reaches the control`, pt.hit, pt)) break;
 
       const y0 = await E("scrollY"), url0 = await E("location.pathname");
       await tapAt(pt);
@@ -363,6 +374,22 @@ function pageKit() {
     check("every entry of the table matched something on the cards (a selector that matches nothing is a renamed class)", unseen.length === 0, unseen);
     const stale = Object.keys(NOT_SHOWN).filter(id => partsSeen[id]);
     check("the NOT_SHOWN list is current", stale.length === 0 && Object.keys(NOT_SHOWN).every(id => partIds.includes(id)), stale);
+
+    /* ----------------------------- the other places of the first step --- */
+    console.log("the first step in its other places");
+    const elsewhere = async (url, app, where, name) => {
+      await c.send("Page.navigate", { url: base + url });
+      await sleep(700); await ready(); await sleep(500);
+      const L0 = await look();
+      if (!check(`${name}: the page is ${app}/${where}`, (await E("__t.app()")) === app && L0.where === where && L0.mode === null, L0)) return;
+      await tap(app === "play" ? ".top [data-help-open]" : "#helpbtn", "the ? " + name);
+      await tap('#bfghelp [data-h=show][data-step="0"]', "Show me, " + name);
+      const a = await audit(name), st = a.steps.find(x => x.k === 0 && x.here);
+      if (check(`${name}: the first step has words for this place`, !!st && (await look()).mode === "follow", await look())) await stand(st, "step 1 (" + name + ")");
+      await E("__t.help().close(); 1");
+    };
+    await elsewhere(REGISTRY, "registry", "fleet-game", "in the builder with a game in progress");
+    await elsewhere(PLAY + "#pick", "play", "load", "on Play's list of fleets");
 
     /* a tab of its own has no strip from another tab (last: a second tab in
        front stops the first one's frames) */

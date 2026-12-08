@@ -43,7 +43,7 @@ opens the explain mode). A step is data:
   text: "Tap {0}. It is grey until every ship has a Leadership.",
   ctl: [{ sel: ".main [data-act=start]", label: "Start the game" }],
   until: ".setrow.need",          // optional: the step is over when nothing matches
-  or: { at: "registry", ... } }   // optional: the same step where it is done on another page
+  or: [{ at: "registry", ... }] } // optional: the same step in another place or state
 ```
 
 `ctl[0]` is what Show me rings, `{n}` in the text is `ctl[n]`'s label, and
