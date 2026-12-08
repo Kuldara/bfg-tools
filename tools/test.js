@@ -53,6 +53,7 @@ const STEPS = [
   ["registry",  "print layout (Chrome)",   ["node", "apps/registry/layout_check.js", "--json"], { slow: true, json: "layout" }],
   ["registry",  "editable sheet (Chrome)", ["node", "apps/registry/check_editable.js"], { slow: true }],
   ["registry",  "fleet links (Chrome)",    ["node", "apps/registry/check_links.js"], { slow: true }],
+  ["registry",  "to Play and back (Chrome)", ["node", "apps/registry/check_play_entry.js"], { slow: true }],
   ["registry",  "ship info (Chrome)",      ["node", "apps/registry/check_info.js"], { slow: true }],
   ["registry",  "Blood Axe escorts (Chrome)", ["node", "apps/registry/check_bloodaxe.js"], { slow: true }],
   ["registry",  "Top bar menus (Chrome)", ["node", "apps/registry/check_menus.js"], { slow: true }],

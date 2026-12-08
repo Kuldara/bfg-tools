@@ -4,6 +4,7 @@ import { addFleetText, fileNote, fleetText, saveFleetFile } from "./fleet-files.
 import { L, defaultRole, switchList } from "./model.js";
 import { placeSaves } from "./panels.js";
 import { copyInPlace, openSend } from "./phone.js";
+import { playSaved } from "./play-entry.js";
 import { PRINT, auditAllCardLayouts, auditOneCard, listText, printCards, printFitPct, printRoster, setPage, setPrint } from "./print.js";
 import { STASH_PTS, load, save, stashAll, stashUnits } from "./save.js";
 import { KEY_LIB, afterAdd, doSave, libAddText, libDelete, libOpen, libRead, renderSaveNow, renderSaves } from "./saved-fleets.js";
@@ -167,6 +168,9 @@ $("#saves").onclick = e => {
   if(lo){ $("#saves").open = false; libOpen(lo.dataset.libopen); return; }
   const sn = e.target.closest ? e.target.closest("button[data-send]") : null;
   if(sn){ openSend(sn.dataset.send); return; }
+  /* a saved fleet's own Play: its set-up, whatever is open on the screen */
+  const pl = e.target.closest ? e.target.closest("button[data-libplay]") : null;
+  if(pl){ playSaved(pl.dataset.libplay); return; }
   const rc = e.target.closest ? e.target.closest("button[data-receive]") : null;
   if(rc){ location.href = "send/index.html"; return; }
   const ld = e.target.closest ? e.target.closest("button[data-libdel]") : null;

@@ -97,6 +97,9 @@ function withGame(){
   const session = {}; const tab = page(store, "#new", session);
   const again = page(store, "", session);
   check("a reload of the tab at a set-up opens the set-up again", tab.P(`V.screen`) === "setup" && again.P(`V.screen`) === "setup" && again.P(`G.ln`) === IN.nm, [again.P(`V.screen`), again.P(`G && G.ln`)]);
+  const res = page(store, "#resume", session);
+  check("#resume opens the game in progress, though the tab was at a set-up", res.P(`V.screen`) === "roster" && res.P(`G.ln`) === CH.nm && res.ctx.location.hash === "", [res.P(`V.screen`), res.P(`G && G.ln`)]);
+  check("... and a reload after it stays in the game", page(store, "", session).P(`V.screen`) === "roster");
   check("Play on the same fleet again continues its set-up: the Leadership picked is still there", again.P(`G.st[2].ld`) === 9, again.P(`G.st[2].ld`));
 
   /* the builder's fleet has changed: a new set-up, not the old one */
@@ -156,6 +159,7 @@ function withGame(){
   const pe = page(empty, "#new");
   check("#new with nothing open in the builder shows the fleets", pe.P(`V.screen`) === "load" && /data-act="playrow"/.test(pe.P(`renderLoad()`)), pe.P(`V.screen`));
   /* a save that is gone */
+  check("#resume with no game in progress shows the fleets", page(device(), "#resume").P(`V.screen`) === "load");
   const gone = page(device(), "#new=s:nope");
   check("#new for a save that is not there shows the fleets and says so", gone.P(`V.screen`) === "load" && /no longer/.test(strip(gone.P(`renderLoad()`))), strip(gone.P(`renderLoad()`)).slice(-200));
   /* this tab's own builder fleet (J241) is the one Play takes */

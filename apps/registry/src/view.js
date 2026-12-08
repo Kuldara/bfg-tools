@@ -3,6 +3,7 @@ import { optCount } from "./card-model.js";
 import { resolveUnit } from "./cards.js";
 import { ARM_CLS, FLEET_FOLD_KEY, FOLDS, FOLD_KEY, L, LAST_PTS, LEND_TAG, SRC, UOPEN, applyRequired, applyTransition, armLineHTML, unitArmLineHTML, foldKey, isUpgradeEnt, lendCount, lendOf, midY, routeNeedsMet, routeOf, routeTag, rowLendOf, rowCards, rowSelOf, rowStepFor, rowUnits, setHull, setOptState, setUpState, shipOf, total, totalMax, unitPts } from "./model.js";
 import { placeSaves } from "./panels.js";
+import { renderPlayEntry } from "./play-entry.js";
 import { renderPrintSetup } from "./print.js";
 import { STASH_PTS, ensureUids, save, stashUnits } from "./save.js";
 import { renderSaves } from "./saved-fleets.js";
@@ -35,6 +36,8 @@ export function renderTop(){
   $("#limit").value = appState.S.limit;
   /* the Save button and Saved fleets (named library, J208) */
   renderSaves();
+  /* the Play button and the game in progress (play-entry.js) */
+  renderPlayEntry();
   renderPrintSetup();
   placeSaves();
   const tot = total(), over = tot > (appState.S.limit|0);

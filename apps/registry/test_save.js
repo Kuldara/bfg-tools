@@ -703,6 +703,27 @@ const ASYNC = [];
     check("Send: a long message goes in parts under the relay's limit", [parts.length, parts.join("").length, parts.every(p => p.length <= 64000)], [3, api.PART_CHARS * 2 + 5, true]);
     check("Send: only a fleet link is passed on", [api.isPacked("fleet=abc_-1"), api.isPacked("fleet=a\"><b>"), api.isPacked("javascript:x")], [true, false, false]);
   }
+  /* The Play controls (the owner, 8.12.2026; src/play-entry.js): what they say
+     and ask for, from the game's summary and whether a fleet is open. The
+     walk in a browser is check_play_entry.js. */
+  {
+    const game = (over) => JSON.stringify(Object.assign({ v: 1, ln: "Orks \u2014 Waaagh!", name: "Club night", doc: { ln: "x", units: [] }, st: [{}, {}],
+      fleet: { turn: 3 }, started: true, t0: new Date(2026, 11, 8, 21, 5).getTime() }, over || {}));
+    const now = new Date(2026, 11, 8, 23, 0).getTime();
+    const sum = api.gameSummary(game());
+    check("Play: the game's summary for the builder", [sum.name, sum.turn, sum.units, sum.started, api.gameLive(sum), api.gameLine(sum, now)], ["Club night", 3, 2, true, true, "turn 3 \u00b7 started 21:05"]);
+    check("Play: on another day the row says the date", api.gameLine(sum, new Date(2026, 11, 10, 9, 0).getTime()), "turn 3 \u00b7 started 8 Dec");
+    check("Play: a game with no name of its own goes by its list", api.gameSummary(game({ name: undefined })).name, "Orks \u2014 Waaagh!");
+    check("Play: a set-up, a game put away and junk are no game in progress",
+          [api.gameLive(api.gameSummary(game({ started: false }))), api.gameLive(api.gameSummary(game({ ended: now }))), api.gameSummary("{nope"), api.gameSummary(null), api.gameSummary("{}")],
+          [false, false, null, null, null]);
+    check("Play: a record from before the set-up screen (no started field) is a game in progress", api.gameLive(api.gameSummary(game({ started: undefined }))), true);
+    const e0 = api.playEntry(null, true, now), e1 = api.playEntry(sum, true, now), e2 = api.playEntry(sum, false, now), e3 = api.playEntry(null, false, now);
+    check("Play: no game, a fleet open: Play this fleet asks for this fleet's set-up", [e0.label, e0.href.split("#")[1], e0.bar], ["Play this fleet", "new", null]);
+    check("Play: a game in progress: the button starts a new game, the row resumes", [e1.label, e1.href.split("#")[1], e1.bar.href.split("#")[1], e1.bar.name, e1.bar.line, /Club night/.test(e1.title)],
+          ["New game with this fleet", "new", "resume", "Club night", "turn 3 \u00b7 started 21:05", true]);
+    check("Play: no fleet open: the button leads to the fleets; the game row stays", [e2.label, e2.href.split("#")[1], !!e2.bar, e3.label, e3.href.split("#")[1], e3.bar], ["Play", "pick", true, "Play", "pick", null]);
+  }
   ASYNC.push(async () => {
     const doc = libDocument("all");
     const frag = await packFleet(doc);

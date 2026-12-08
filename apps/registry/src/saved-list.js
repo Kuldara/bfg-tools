@@ -1,6 +1,8 @@
 import { $ } from "./boot.js";
+import { hasPlay } from "./play-entry.js";
 import { appState } from "./state.js";
 import { esc } from "../../../packages/ui/format.js";
+import { PLAY_MARK } from "../../../packages/ui/play-game.js";
 
 /* ------------------------------------- the saved fleets, many of them ---- */
 /* (user 31.10.2026: "make this list work better as the number of fleets
@@ -66,7 +68,7 @@ function rowHTML(s, ctx){
   if(s.from && FROM[s.from]) tags.push(`<em class="sf-tag">${FROM[s.from]}</em>`);
   const acts = `<span class="sf-acts">${
       `<button class="go pri" data-libopen="${esc(s.id)}" title="${esc(isOpen ? "Open " + s.name + " again as it was saved, over the changes on the screen" : "Open " + s.name + " on the " + s.ln + " list")}">${isOpen ? "Reopen" : "Open"}</button>`
-    }<span class="sf-more"><button class="go" data-send="${esc(s.id)}" title="${esc("Send " + s.name + " to another device, by link or as a file")}">Send</button><button class="del" data-libdel="${esc(s.id)}" title="${esc("Delete the saved fleet " + s.name)}">Delete</button></span></span>`;
+    }<span class="sf-more">${hasPlay() ? `<button class="go play" data-libplay="${esc(s.id)}" title="${esc("Play a game with " + s.name + ": its set-up opens, whatever fleet is open here")}">${PLAY_MARK}Play</button>` : ""}<button class="go" data-send="${esc(s.id)}" title="${esc("Send " + s.name + " to another device, by link or as a file")}">Send</button><button class="del" data-libdel="${esc(s.id)}" title="${esc("Delete the saved fleet " + s.name)}">Delete</button></span></span>`;
   return `<div class="sf-row${isOpen ? " open" : ""}${sel ? " sel" : ""}${ctx.fresh(s.id) ? " fresh" : ""}" data-sfsel="${esc(s.id)}" role="option" aria-selected="${sel}" title="${esc(s.name)}">` +
     `<span class="sf-nm"><b>${esc(name)}</b>${tags.join("")}</span>` +
     `<span class="sf-ln">${esc(s.ln)}</span>` +

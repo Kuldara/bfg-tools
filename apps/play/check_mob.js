@@ -28,7 +28,9 @@ const SETUP = `(() => {
     row(/^WARLORD$/, /^Ork Warlord$/, 1, { uid: "w2" }), row(/^Tiddla skwadron$/, /^Savage/, 3, { cmd: "w2", sq: "B" }), row(/^Tiddla skwadron$/, /^Onslaught/, 3, { cmd: "w2", sq: "B" }),
     row(/^Big ship skwadron$/, /^Terror ship$/, 1, { cmd: "w2" }) ] });
   if(res.error) throw new Error(res.error);
-  G.newGame(res); G.appState.V.screen = "setup"; G.save(); G.render();
+  /* as a tap on the fleet's row does it: the set-up is this tab's, so the
+     reload below comes back to it */
+  G.beginSetup(res); G.render();
   return res.units.length;
 })()`;
 /* a face to the generator: 6 -> 0.99, 1 -> 0 */

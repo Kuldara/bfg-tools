@@ -1030,7 +1030,6 @@ details.paste .roomjoin{margin-top:6px}
 .top h1 .pmark{align-self:center;margin-right:0;color:var(--play)}
 .gamec{border-color:var(--play);box-shadow:inset 4px 0 0 var(--play),var(--shadow)}
 .gamec h2{color:var(--play-ink)}
-.gamec .btn{flex-direction:column;gap:3px}
 .gamec .btn:not(.sec){background:var(--play);color:var(--on-play)}
 .gamec.past{border-color:var(--line);box-shadow:var(--shadow)}
 .gamec.past h2{color:var(--ink-2)}

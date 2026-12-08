@@ -6,6 +6,11 @@ the Finnish backlog, `docs/history/registry/BACKLOG.md`.
 ## Unreleased
 
 ### Added
+- **Play's controls say what they do, in Play's own colour** (8.12.2026, the owner: the way between Play and the Registry was "confusing - you click and a game is in progress, and it goes to the one in progress", and "Play's things should have a colour and a mark of their own, so that they stand apart in the Fleet Registry"):
+  - **Play this fleet** always opens the open fleet's set-up, one tap, saved or not. With a game in progress it reads *New game with this fleet*; the game is kept until the new one starts in Play. With no fleet open it reads *Play* and leads to Play's list of fleets.
+  - **The game in progress is a row of its own** under the buttons: the fleet's name, the turn, when it started, and *Resume*. It follows the game when Play runs in another tab.
+  - **Every saved fleet has its own Play** on its row in Saved fleets: that fleet's set-up, whatever is open on the screen.
+  - All three wear Play's navy and the ship of its icon, apart from the builder's own green. The one-file builder has no Play beside it and none of these.
 - **The Ordo is chosen on the Inquisitor Lord's own row** (7.12.2026, the user: "the Ordo right at the purchase, a dropdown beside it"): a select under his name in the catalogue - no Ordo, Ordo Hereticus +25, Ordo Xenos +30, Ordo Malleus +25 (Fleets pp. 150-152). Picking one adds the Ordo's row right after the Lord, and the Lord too when he is not in the fleet yet; another Ordo takes its place, *no Ordo* takes it away. The saved fleet is as before (the Lord's row and the Ordo's row), and the Ordo sections stay in the catalogue with their rules and the Xenos refit.
 - **Play this fleet** (7.12.2026, a player's game report): the Play button says what it does and is the bar's marked button; the play page opens with the open fleet chosen, saved or not, and one Start game.
 - Every sector of a weapon chip's arc glyph is the same ink in Your fleet (the same report): the lighter fill of an arc the firer picks one of read as a mistake beside a black port and starboard pair. The printed cards are as they were.

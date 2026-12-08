@@ -241,7 +241,7 @@ export function renderLoad(){
     const when = g.ended ? "ended " + whenText(g.ended) : g.t0 ? "started " + whenText(g.t0) : "";
     cards += `<div class="card gamec${live ? "" : " past"}"><h2>${PLAY_MARK}${live ? "Game in progress" : "Last game"}</h2>
       <p><b>${esc(gameName(g))}</b> ${MID} turn ${g.fleet.turn}${when ? " " + MID + " " + when : ""}${res.error ? "" : " " + MID + " " + fleetPoints(res.units) + " pts"}</p>
-      ${res.error ? `<p class="note bad">${esc(res.error)}</p>` : res.units.length !== g.st.length ? `<p class="note bad">The roster no longer resolves to the saved units (${res.units.length} of ${g.st.length}${res.lost.length ? ", " + res.lost.length + " could not be matched" : ""}). Start a new game.</p>` : `<button class="btn${live ? "" : " sec"}" data-act="resume">${live ? "Resume game" : "Open it again"}<small>turn ${g.fleet.turn}</small></button>`}
+      ${res.error ? `<p class="note bad">${esc(res.error)}</p>` : res.units.length !== g.st.length ? `<p class="note bad">The roster no longer resolves to the saved units (${res.units.length} of ${g.st.length}${res.lost.length ? ", " + res.lost.length + " could not be matched" : ""}). Start a new game.</p>` : `<button class="btn${live ? "" : " sec"}" data-act="resume">${live ? "Resume game" : "Open it again"}</button>`}
     </div>`;
   }
   const bad = raw ? parseDoc(raw).error : "";

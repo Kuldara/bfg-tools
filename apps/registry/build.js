@@ -128,9 +128,13 @@ const HEADERS = `/*
   Cache-Control: public, max-age=0, must-revalidate
 `;
 
-/* The Play button: the site has Play next to the builder; the one-file
-   package does not, and the button would lead to a missing file. */
-const PLAY_LINK = /[ \t]*<a class="btn primary" id="play"[^>]*>Play this fleet<\/a>\n/;
+/* The Play controls (the button and the game row, between <!--play-->
+   marks in index.html): the site has Play next to the builder; the one-file
+   package does not, and they would lead to a missing file. Without #play the
+   page draws no Play on the saved fleets' rows either (src/play-entry.js
+   hasPlay). */
+const PLAY_PARTS = /<!--play-->\n[\s\S]*?<!--\/play-->\n/g;
+const PLAY_MARKS = /<!--\/?play-->\n/g;
 
 async function build() {
   const data = kit.read("data/bfg_data.json");
@@ -153,11 +157,12 @@ async function build() {
 
   /* link preview tags (tools/og): the site only */
   const siteMeta = preview.tags("registry").trimEnd();
-  const site = kit.fill(page, "site-meta", siteMeta);
+  if ((page.match(PLAY_PARTS) || []).length !== 2) throw new Error("the Play button and the game row were not found between their <!--play--> marks");
+  const site = kit.fill(page, "site-meta", siteMeta).replace(PLAY_MARKS, "");
   const single = kit.fill(page, "site-meta", "").replace("\n\n<!--", "\n<!--");
-  const shared = single.replace(PLAY_LINK, m => { return ""; });
-  if (shared === single) throw new Error("the Play button was not found for the one-file package");
-  if (shared.includes('id="play"')) throw new Error("the one-file package still links to Play");
+  const shared = single.replace(PLAY_PARTS, "");
+  if (/id="play(bar)?"/.test(shared)) throw new Error("the one-file package still links to Play");
+  if (!site.includes('id="play"') || !site.includes('id="playbar"')) throw new Error("the site's page lost its Play controls");
 
   for (const [name, html] of [["index.html", site], ["Gothic Fleet Registry.html", shared]]) {
     kit.guards.ascii(html, name);

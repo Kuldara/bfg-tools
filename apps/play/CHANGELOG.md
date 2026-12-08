@@ -6,6 +6,14 @@ a tag `play-v<version>` deploys the Registry's site.
 ## Unreleased
 
 ### Changed
+- **The way in, thought again (8.12.2026, the owner: "the way between Play and the Registry is the largest inconsistency left from Play's prototype days - it is confusing that you click and a game is in progress, and it goes to the one in progress; and the fleet is chosen in the fleet manager and again at Play's start").**
+  - **The builder's button says which fleet, and Play opens that fleet's set-up.** The page reads the request from its address: `#new` (the fleet open in the builder, in this tab), `#new=s:<id>` (a saved fleet), `#pick` (the fleets), `#resume` (the game in progress). Opened with none of them - the home-screen icon, a reload - it is where it was.
+  - **A game in progress is replaced only by Start.** A set-up is a record of its own beside the game, so looking at another fleet's set-up costs nothing; the set-up says what its Start ends, by name and turn. The same fleet's set-up continues as it was left.
+  - **The first screen is a list of fleets**: one row a fleet, a tap is its set-up. A saved fleet that is open in the builder unchanged is one row, not two; a fleet in the builder that no save stands for says it is not saved, or has changed. The select and the second *Start game* are gone, and so is the word *prototype*.
+  - **No questions.** The two "are you sure" dialogs are gone. *End this game* puts the game away as the *Last game*, with *Open it again*, until another game starts: a tap erases nothing.
+  - **The game goes by the fleet's name** (the saved fleet's) on the roster, in the menu and in the builder, with its turn and when it started.
+  - Sending a fleet on is the builder's (Saved fleets: Send, Send all); the first screen takes fleets in (Receive, a fleet file) and starts games.
+  - Play's own colour and mark (the ship of its icon, navy) are on its first screen's game card, the same as on the builder's Play controls.
 - **UX review (7.12.2026): the cards on a phone, measured at 360 x 800 in both themes.**
   - Letters on a faction, squadron or weapon colour stand on a shade white reads 4.5:1 on; white on the dark theme's accent was 2.5:1. A marked state (a critical hit, Brace) uses the card's colour for its letters, so it reads in the dark theme too.
   - An impossible Leadership tile is greyed by its colour and a dashed edge, not by a third of its opacity (its figure read 1.9:1). It is still plainly not a choice.

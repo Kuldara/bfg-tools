@@ -4,8 +4,8 @@ The fleet built in the Registry, on a phone, during the game: hits taken,
 criticals, special orders and braces, ordnance and the fleet's
 re-rolls, with everything the rulebook derives from them (crippled, halved
 shields, the Leadership actually rolled against) computed, never typed in.
-Live at [bfgtools.kuldare.com/play/](https://bfgtools.kuldare.com/play/Gothic%20Fleet%20Play.html), a
-prototype (version in `app.json`).
+Live at [bfgtools.kuldare.com/play/](https://bfgtools.kuldare.com/play/Gothic%20Fleet%20Play.html)
+(version in `app.json`).
 
 **Record, do not adjudicate:** nothing here decides whether a shot hits;
 it rolls only when asked: the Leadership and the upgrades rolled before the game
@@ -23,6 +23,33 @@ Registry's).
   `gothic-fleet-play-linked`.
 - The game state is kept in `gothic-fleet-play-v1`, bound to a fingerprint of the
   roster, so a changed fleet does not inherit another fleet's damage.
+
+## The way in
+
+The Registry's Play controls say which fleet, and the page does that. It reads
+the request from its address and then drops it, so a reload does not ask again
+(`src/boot.js`, `takePlayFromAddress`):
+
+| Address | From | Opens |
+|---|---|---|
+| `#new` | **Play this fleet** | the set-up of the fleet open in the builder, in this tab |
+| `#new=s:<id>` | a saved fleet's **Play** | the set-up of that saved fleet (its id in the library) |
+| `#resume` | the game row's **Resume** | the game in progress |
+| `#pick` | **Play** with no fleet open | the first screen: the fleets |
+| none | the home-screen icon, a reload | where the page was: the game in progress, or the set-up this tab had open |
+
+Two records, so that a new set-up never costs a game (`packages/ui/play-game.js`
+has the keys and the read-only summary the Registry shows):
+
+- `gothic-fleet-play-v1`: the game, once started. *End this game* marks it
+  `ended` and keeps it as the last game; nothing is erased by a tap.
+- `gothic-fleet-play-next`: a set-up that has not started. Start makes it the
+  game, and only then is the game in progress replaced. The same fleet's set-up
+  continues as it was left. A record from before 8.12.2026 that kept its set-up
+  in the game's key is read as a set-up and moves at its next save.
+
+Nothing on the way asks a confirmation (`check_entry.js`, and
+`apps/registry/check_play_entry.js` in a real browser).
 
 ## The opponent's fleet (optional)
 

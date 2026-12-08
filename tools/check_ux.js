@@ -51,10 +51,18 @@ const PAGES = [
   /* Play reads the fleet the Registry state above left in this browser */
   { id: "play", path: "/registry/play/Gothic%20Fleet%20Play.html", after: "registry", states: [
     ["start", ""],
-    ["set-up", walk(`await click("button.btn", /^\\s*Start game/)`)],
+    ["set-up", walk(`await click("button.frow")`)],
     ["game", walk(`await click("button", /^\\s*Roll Ld/); await click("button", /^\\s*Start the game/)`)],
     ["hits and brace", walk(`await click("button.hit"); await click("button.hit"); await click("button.brace")`)],
     ["a ship's sheet", walk(`await click("button", /^\\s*Crit/)`)],
+    /* the first screen with a game in progress: Play's own colour on its card */
+    ["the fleets, a game in progress", walk(`await click("button", /^\\s*Back to the fleet/); await click("button.tool", /Menu/); await click("button", /^\\s*New game/)`)],
+  ] },
+  /* back in the builder with that game in progress: the game row, the Play
+     button and a saved fleet's own Play, in Play's colour (8.12.2026) */
+  { id: "registry-game", path: "/registry/", after: "play", states: [
+    ["a game in progress", ""],
+    ["saved fleets", walk(`GFR.saveOpenAs("Club night", true); GFR.render(); await click("#saves > summary"); await click(".sf-row")`)],
   ] },
   { id: "boarding", path: "/boarding/", states: [
     ["start", ""],
@@ -172,7 +180,7 @@ const SHIFTS = `window.__cls = 0; try { new PerformanceObserver(l => { for (cons
   const base = "http://127.0.0.1:" + server.address().port;
   const failures = [];
   let checked = 0;
-  const pages = PAGES.filter(p => !ONLY || ONLY.includes(p.id) || (ONLY.includes("play") && p.id === "registry"));
+  const pages = PAGES.filter(p => !ONLY || ONLY.includes(p.id) || (ONLY.includes("play") && p.id === "registry") || (ONLY.includes("registry-game") && /^(registry|play)$/.test(p.id)));
   try {
     for (const scheme of ["light", "dark"]) {
       /* one browser per scheme: Play needs the fleet the Registry walk saved */

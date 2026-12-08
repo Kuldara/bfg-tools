@@ -65,6 +65,8 @@
      for editing were 2 px too wide for one row. */
   .tb-acts .btn{padding-left:10px;padding-right:10px}
   .tb-tog:checked~.tb-acts{position:sticky;top:var(--tb-strip);border-bottom-color:var(--accent);box-shadow:var(--shadow)}
+  /* the game in progress: its own block under the buttons */
+  .playbar{margin:0;min-height:48px;border-top:0;border-bottom:1px solid var(--play)}
 }
 @media (prefers-reduced-motion:reduce){.tb-lab:active{transform:none}}
 

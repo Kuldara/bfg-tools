@@ -32,17 +32,25 @@ export function takeLinkFromAddress(){
      #new            the set-up of the fleet open in the builder, in this tab
      #new=s:<id>     the set-up of a saved fleet (its id in the library)
      #pick           the fleets, whatever is in progress
+     #resume         the game in progress, whatever this tab was at
 
-   The page opened with none of these is the game in progress (the builder's
-   Resume, the home-screen icon). The address loses the request, so a reload
-   does not ask again. Returns whether there was one. */
+   The page opened with none of these (the home-screen icon, a reload) is
+   where it was: the game in progress, or the set-up this tab had open. The
+   address loses the request, so a reload does not ask again. Returns whether
+   there was one. */
 export function takePlayFromAddress(){
   const loc = typeof location !== "undefined" ? location : null;
-  const m = loc ? /^#(new|pick)(?:=s:(.+))?$/.exec(loc.hash || "") : null;
+  const m = loc ? /^#(new|pick|resume)(?:=s:(.+))?$/.exec(loc.hash || "") : null;
   if(!m) return false;
   try{ history.replaceState(null, "", loc.pathname + loc.search); }catch(e){}
   const toFleets = why => { appState.V.screen = "load"; appState.V.loadErr = why || ""; tabSetup(false); };
   if(m[1] === "pick"){ toFleets(); return true; }
+  if(m[1] === "resume"){
+    const g = loadPlay();
+    if(g && !g.ended && resumeGame(g)){ appState.G.started = true; appState.UNDO = []; appState.V.screen = "roster"; appState.V.loadErr = ""; tabSetup(false); }
+    else toFleets();
+    return true;
+  }
   let f = null, meta = null;
   if(m[2]){
     let id = m[2]; try{ id = decodeURIComponent(id); }catch(e){}
