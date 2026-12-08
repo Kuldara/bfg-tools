@@ -1,14 +1,15 @@
 import { appState } from "./state.js";
 import { wepClass } from "./setup.js";
 import { OPT, PLAY_VERSION, TRACK, builderRaw, lsGet } from "./storage.js";
-import { $, MID, TIMES, deepen, fnv } from "./helpers.js";
-import { fleetFactsNow, fleetPoints, fleetsIn, parseDoc, resolveFleet } from "./fleet-document.js";
-import { KEY_WAKE, SQN_LETTERS, cmdShips, builderTool, carriersOf, cmdsAboard, coCmd, grpHTML, grpLabel, isEscGrp, ldPlanOf, ldRollers, loadPlay, preCounts, preRollsOf, sqnShip, toolBtn, wl2Box, wlExtra, wlTag,
+import { $, MID, TIMES, deepen } from "./helpers.js";
+import { fleetFactsNow, fleetPoints, parseDoc, resolveFleet } from "./fleet-document.js";
+import { KEY_WAKE, SQN_LETTERS, cmdShips, builderTool, carriersOf, cmdsAboard, coCmd, grpHTML, grpLabel, gameName, isEscGrp, ldPlanOf, ldRollers, loadPlay, loadSetup, preCounts, preRollsOf, sqnShip, toolBtn, wl2Box, wlExtra, wlTag,
   bbPartners, cmdCrown, cmdGone, isWarlord, isApplied, isBbSwapper, isClanzWarlord, isFreeCard, paidModels, skwHead, skwLd, skwName, skwUnits, swapPlay, swapRecs, tiddlaHeads, wlPartners, wlShip, ygChoice, ygEligible, ygFree } from "./game-state.js";
 import { IN_REFITS, inRefitKind, pregameRolls, pregameText, pregameEffects } from "../../../packages/ui/pregame-tables.js";
 import { cataLabel, critLabel, groupUnits } from "./actions.js";
 import { arcMap, ownLdTile, upgradeLine, baseName, classTag, crippledNow, critChips, ldTile, memberWord, ordChip, ordnancePills, renderFleetPop, specStrip, unitName, weaponsTable } from "./derived.js";
-import { builderFleets, endPending, fireReminder, jumpStrip, renderEndPhase, savedFleets } from "./share.js";
+import { builderFleets, endPending, fireReminder, jumpStrip, renderEndPhase, saveOfWorking, savedFleets } from "./share.js";
+import { PLAY_MARK, whenText } from "../../../packages/ui/play-game.js";
 import PLAY from "../rules.js";
 import { arcGlyph, esc, factionCols, shortArmour, shortRange, starHTML, title } from "../../../packages/ui/format.js";
 import DOMAIN from "../../../packages/rules/domain.js";
@@ -205,81 +206,71 @@ export function pageLabel(){
 window.addEventListener("scroll", () => { if((appState.V.screen === "roster" || peerSide()) && appState.V.sheet == null) pageLabel(); }, { passive: true });
 window.addEventListener("resize", () => { if((appState.V.screen === "roster" || peerSide()) && appState.V.sheet == null) paginate(); });
 
-/* The fleets the page can play: what each of the builder's lists is editing
-   (gothic-fleet-registry-v1, never written here), the open one first, then
-   the builder's Saved fleets (share.js savedFleets). key is what Send
-   reads too (share.js phoneDoc): "b:<k>" or "s:<k>". */
+/* The fleets the page can play, one row a fleet (8.12.2026; the owner: the
+   fleet "has to be chosen in the fleet manager and again at Play's start").
+   The builder's Saved fleets, and beside them only what the builder holds
+   that no save stands for: a fleet being edited that is not saved, or has
+   changed since. A saved fleet open in the builder unchanged is its save's
+   row. key: "s:<save id>" or "b:<k>" (the builder's k-th fleet). First what
+   just came by a link or a file, then the fleet open in the builder. */
 export function playable(){
+  const fresh = Array.isArray(appState.V.linkNew) ? appState.V.linkNew : [];
   const out = [];
-  builderFleets().forEach((f, k) => out.push({ key: "b:" + k, group: "b", f: f, res: resolveFleet(f) }));
-  savedFleets().forEach((f, k) => out.push({ key: "s:" + k, group: "s", f: f, res: resolveFleet(f) }));
-  return out;
+  let openId = null;
+  builderFleets().forEach((f, k) => {
+    const sv = saveOfWorking(f);
+    if(sv && sv.same){ if(f.open) openId = sv.save.id; return; }
+    out.push({ key: "b:" + k, group: "b", f: f, name: sv ? sv.save.name : "", open: !!f.open, fresh: false,
+               tag: (f.open ? "open in the builder" : "in the builder") + (sv ? ", changed since it was saved" : ", not saved"), res: resolveFleet(f) });
+  });
+  savedFleets().forEach(f => out.push({ key: "s:" + f.id, group: "s", f: f, name: f.name || "", open: f.id === openId, fresh: fresh.indexOf(f.id) >= 0,
+                                        tag: f.id === openId ? "open in the builder" : "", res: resolveFleet(f) }));
+  const rank = x => x.fresh ? 0 : x.open ? 1 : x.group === "b" ? 2 : 3;
+  return out.map((x, k) => [x, k]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0]);
 }
-/* The fleet Start game takes: the one picked in the select; else a fleet
-   that just came by a link or a file; else the one open in the builder,
-   saved or not; else the first that can be played. */
-export function pickKey(list){
-  const L = list || playable(), V = appState.V;
-  if(V.pick && L.some(x => x.key === V.pick)) return V.pick;
-  const fresh = Array.isArray(V.linkNew) ? L.find(x => x.group === "s" && V.linkNew.indexOf(x.f.id) >= 0) : null;
-  if(fresh) return fresh.key;
-  const ok = L.filter(x => !x.res.error);
-  const first = ok.find(x => x.group === "b" && x.f.open) || ok[0] || L[0];
-  return first ? first.key : "";
-}
-export function pickedFleet(){ const L = playable(), k = pickKey(L); return L.find(x => x.key === k) || null; }
+/* The first screen (8.12.2026): what is in progress with its way back, then
+   the fleets - a tap on one is its set-up. No select and no second Start;
+   nothing here ends a game: a set-up replaces it only at its own Start. */
 export function renderLoad(){
   const raw = builderRaw();
-  const g = loadPlay();
+  const g = loadPlay(), su = loadSetup();
+  const live = !!(g && !g.ended);
   let cards = "";
   if(g){
     const res = resolveFleet(g.doc);
-    const same = !res.error && (g.src && g.src !== "builder" || (function(){ const p = raw ? parseDoc(raw) : null; if(!p || !p.o) return true;
-      return fleetsIn(p.o).some(f => fnv(JSON.stringify([f.ln, f.units])) === g.fp); })());
-    cards += `<div class="card"><h2>Game in progress</h2>
-      <p>${esc(g.ln)} ${MID} turn ${g.fleet.turn} ${MID} ${g.st.length} units${res.error ? "" : " " + MID + " " + fleetPoints(res.units) + " pts"}</p>
-      ${same ? "" : `<p class="note">The fleet in the builder has changed since this game began. Resume keeps playing with the roster as it was; a new game reads the current one.</p>`}
-      ${res.error ? `<p class="note bad">${esc(res.error)}</p>` : res.units.length !== g.st.length ? `<p class="note bad">The roster no longer resolves to the saved units (${res.units.length} of ${g.st.length}${res.lost.length ? ", " + res.lost.length + " could not be matched" : ""}). Start a new game.</p>` : `<button class="btn" data-act="resume">Resume game<small>turn ${g.fleet.turn}</small></button>`}
+    const when = g.ended ? "ended " + whenText(g.ended) : g.t0 ? "started " + whenText(g.t0) : "";
+    cards += `<div class="card gamec${live ? "" : " past"}"><h2>${PLAY_MARK}${live ? "Game in progress" : "Last game"}</h2>
+      <p><b>${esc(gameName(g))}</b> ${MID} turn ${g.fleet.turn}${when ? " " + MID + " " + when : ""}${res.error ? "" : " " + MID + " " + fleetPoints(res.units) + " pts"}</p>
+      ${res.error ? `<p class="note bad">${esc(res.error)}</p>` : res.units.length !== g.st.length ? `<p class="note bad">The roster no longer resolves to the saved units (${res.units.length} of ${g.st.length}${res.lost.length ? ", " + res.lost.length + " could not be matched" : ""}). Start a new game.</p>` : `<button class="btn${live ? "" : " sec"}" data-act="resume">${live ? "Resume game" : "Open it again"}<small>turn ${g.fleet.turn}</small></button>`}
     </div>`;
   }
-  /* One card to start from (a player's report 7.12.2026: "you are stuck
-     there, the way forward is to click on the fleet again titled being
-     edited in the builder"): the fleet in a select, the one open in the
-     builder chosen when the page opens, and one Start game. */
   const bad = raw ? parseDoc(raw).error : "";
   if(bad) cards += `<div class="card"><h2>Fleet in this browser</h2><p class="note bad">${esc(bad)}</p></div>`;
-  const all = playable(), key = pickKey(all), cur = all.find(x => x.key === key) || null;
-  const isNew = id => Array.isArray(appState.V.linkNew) && appState.V.linkNew.indexOf(id) >= 0;
-  const FROM = { link: "from a link", file: "from a file", paste: "pasted", kept: "kept" };
-  if(cur){
-    const opt = x => {
-      const f = x.f, tail = x.res.error ? "cannot be played" : x.group === "b" ? (f.open ? "open in the builder" : "kept on its list") : isNew(f.id) ? "new" : "";
-      return `<option value="${x.key}"${x.key === key ? " selected" : ""}>${esc(f.name || f.ln || "")}${x.res.error ? "" : " " + MID + " " + fleetPoints(x.res.units) + " pts"}${tail ? " " + MID + " " + tail : ""}</option>`;
-    };
-    const grp = (g, label) => { const xs = all.filter(x => x.group === g); return xs.length ? `<optgroup label="${label}">${xs.map(opt).join("")}</optgroup>` : ""; };
-    const f = cur.f, res = cur.res;
-    const what = res.error ? "" : `${esc(f.ln)} ${MID} ${res.units.length} units ${MID} ${fleetPoints(res.units)} pts${res.lost.length ? " " + MID + " " + res.lost.length + " could not be matched" : ""}${
-      cur.group === "b" ? " " + MID + " as it is in the builder now, saved or not" : (f.from && FROM[f.from] ? " " + MID + " " + FROM[f.from] : "") + (f.saved ? " " + esc(f.saved) : "")}`;
-    cards += `<div class="card pickc"><h2>Fleet to play</h2>
-      <select id="fleetpick" aria-label="Fleet to play">${grp("b", "In the builder")}${grp("s", "Saved fleets")}</select>
-      ${res.error ? `<p class="note bad">${esc(res.error)}</p>` : `<p class="foot">${what}</p>`}
-      <button class="btn" data-act="startpick"${res.error ? " disabled" : ""}>Start game<small>first the set-up: Leadership and squadrons, then the cards</small></button>
+  const all = playable();
+  const begun = x => !!su && !x.res.error && su.fp === x.res.fp && String(su.name || "") === x.name;
+  const row = x => {
+    const f = x.f, err = x.res.error;
+    const tags = [x.fresh ? "new" : "", x.tag, begun(x) ? "set-up begun" : ""].filter(Boolean);
+    const sub = err ? esc(err) : `${x.name ? esc(f.ln) + " " + MID + " " : ""}${fleetPoints(x.res.units)} pts ${MID} ${x.res.units.length} units${x.res.lost.length ? " " + MID + " " + x.res.lost.length + " could not be matched" : ""}`;
+    return `<button class="frow${x.fresh ? " fresh" : ""}" data-act="playrow" data-arg="${esc(x.key)}"${err ? " disabled" : ""}><span class="fw"><b>${esc(x.name || f.ln || "")}</b><small>${sub}</small>${tags.length ? `<i>${esc(tags.join(" · "))}</i>` : ""}</span><em aria-hidden="true">&#8250;</em></button>`;
+  };
+  if(appState.V.loadErr) cards += `<p class="note bad">${esc(appState.V.loadErr)}</p>`;
+  if(all.length){
+    cards += `<div class="card pickc"><h2>${live ? "New game" : "Play a fleet"}</h2>
+      <p class="foot">Tap a fleet for its set-up: Leadership and squadrons, then the cards.${live ? " The game in progress is kept until the new one starts." : ""}</p>
+      <div class="frows">${all.filter(begun).concat(all.filter(x => !begun(x))).map(row).join("")}</div>
     </div>`;
   }else if(!g && !bad){
-    cards += `<div class="card"><h2>No fleet on this device</h2><p>Three ways to bring one: open this page from the builder (its Play button) and its fleets are here by themselves; on the other device tap <b>Send</b> and scan its code; or use Receive or a fleet file below.</p></div>`;
+    cards += `<div class="card"><h2>No fleet on this device</h2><p>Three ways to bring one: open this page from the builder (its Play button) and its fleets are here by themselves; on the other device tap <b>Send</b> in the builder's Saved fleets and type its code under Receive below; or open a fleet file.</p></div>`;
   }
   cards += peerLoadCard();
-  /* fleets to and from another device, apart from starting a game */
-  const nSaved = all.filter(x => x.group === "s").length;
-  cards += `<div class="card"><h2>Move fleets between devices</h2>
-    ${cur && !cur.res.error ? `<button class="btn sec" data-act="send" data-arg="${cur.key}">Send this fleet<small>${esc(cur.f.name || cur.f.ln || "")} to another device</small></button>` : ""}
-    ${nSaved > 1 ? `<button class="btn sec" data-act="send" data-arg="all">Send all<small>every saved fleet to another device</small></button>` : ""}
+  /* fleets from another device, apart from starting a game */
+  cards += `<div class="card"><h2>Bring a fleet from another device</h2>
     <button class="btn sec" data-act="receive">Receive<small>type the code another device shows</small></button>
-    <label class="btn sec">Open a fleet file<input type="file" id="fleetfile" accept=".json,application/json,text/plain" style="display:none"></label>
-    ${appState.V.loadErr ? `<p class="note bad">${esc(appState.V.loadErr)}</p>` : ""}</div>`;
-  return `<div role="banner" class="top"><h1 style="flex:1 1 auto">Gothic Fleet Play<small>prototype ${PLAY_VERSION}</small></h1><div class="tools">${builderTool()}</div></div>
+    <label class="btn sec">Open a fleet file<input type="file" id="fleetfile" accept=".json,application/json,text/plain" style="display:none"></label></div>`;
+  return `<div role="banner" class="top"><h1 style="flex:1 1 auto">${PLAY_MARK}Gothic Fleet Play</h1><div class="tools">${builderTool()}</div></div>
     <div role="main" class="main">${cards}
-    <p class="foot" style="padding:0 6px">Record, do not adjudicate: the page keeps what happened to each ship and shows what the rulebook makes of it. It never changes the fleet you built.</p></div>`;
+    <p class="foot" style="padding:0 6px">Record, do not adjudicate: the page keeps what happened to each ship and shows what the rulebook makes of it. It never changes the fleet you built. ${MID} ${PLAY_VERSION}</p></div>`;
 }
 export function factsCard(){
   const fs = fleetFactsNow();
@@ -680,14 +671,18 @@ export function renderSetup(){
   const clanz = !!appState.L0.clanz, bbs = appState.U.some((x, j) => isBbSwapper(j));
   const pend = ready ? tiddlaHeads().filter(h => !isApplied(h)) : [];
   const ygWhy = pend.length ? `<p class="why q">${started ? "Mob Rule" : "Young Gunz &amp; Mob Rule"} not applied${appState.G.ygApplied && !started ? " to the new values" : ""}: ${pend.map(h => `<button data-act="seek" data-i="${h}">${esc(skwName(h))}</button>`).join(", ")} (Fleets p. 372)</p>` : "";
-  return `<div role="banner" class="top"><h1>Set up<small>${esc(appState.G.ln)} ${MID} ${fleetPoints(appState.U)} pts</small></h1>
-      <div class="tools">${builderTool()}${toolBtn("undo", "undo", "Undo", { off: !appState.UNDO.length, tip: "Undo the last tap" })}${started ? toolBtn("start", "undo", "Game", { off: !ready, tip: "Back to the game" }) : `<button class="tool" data-act="newgame" title="Back to the fleets: this set-up is not kept">Exit</button>`}</div></div>
+  /* a set-up beside a game in progress says what its Start ends (8.12.2026):
+     the one place a game is replaced, and no question is asked there */
+  const inProgress = started ? null : loadPlay();
+  const endsNote = inProgress && !inProgress.ended ? `<p class="note">Start ends the game in progress: <b>${esc(gameName(inProgress))}, turn ${inProgress.fleet.turn}</b>. Until then it is kept.</p>` : "";
+  return `<div role="banner" class="top"><h1>Set up<small>${esc(gameName())} ${MID} ${fleetPoints(appState.U)} pts</small></h1>
+      <div class="tools">${builderTool()}${toolBtn("undo", "undo", "Undo", { off: !appState.UNDO.length, tip: "Undo the last tap" })}${started ? toolBtn("start", "undo", "Game", { off: !ready, tip: "Back to the game" }) : toolBtn("fleets", "list", "Fleets", { tip: "The other fleets: this set-up is kept" })}</div></div>
     ${sidesStrip()}
     <div role="main" class="main"><div class="card"><h2>Leadership</h2>
       ${ldGuide()}${rollBar()}
       <p>Tap the value each ship fights on, or let Roll Ld roll the ships still without one. SQN groups capital ships into a squadron: one Ld, one order, combined fire (p. 95, 99). Tap a ship's name to give it another one for this game.${clanz ? " Da Ork Clanz: a Warlord may swap Leadership with any one ship or escort squadron under his command (Fleets p. 374) - choose it on the Warlord's row before Apply. What changes gets a mark, and a changed Ld keeps its old value striped." : ""}${bbs ? " An Ork battleship may swap its Ld with a Kill Kroozer or Terror Ship (Fleets pp. 376-381): Swap Ld on its row." : ""}${anyFixed ? " Planetary defences do not roll: their checks are made on Ld 7 (Rulebook p. 100)." : ""}</p>
       ${frrRow}${rows}
-      <button class="btn" data-act="start" ${ready ? "" : "disabled"}>${started ? "Back to the game" : "Start the game"}</button>
+      ${endsNote}<button class="btn" data-act="start" ${ready ? "" : "disabled"}>${started ? "Back to the game" : "Start the game"}</button>
       ${ready ? "" : `<p class="why">To start, pick the Ld of ${missing.length === 1 ? "one more ship" : missing.length + " more ships"}: ${missing.map(i => `<button data-act="seek" data-i="${i}">${esc(unitName(i))}</button>`).join(", ")}</p>`}${ygWhy}</div>${factsCard()}${peerSetupCard()}</div>${edgeHandle()}`;
 }
 /* "2 cards" or "2 cards + 1 free" (Young Gunz, T63) */
@@ -738,7 +733,7 @@ export function renderRoster(){
      the menu, they are not needed in the middle of a game. */
   const pend = endPending();
   return `<div role="banner" class="top one">
-      <h1>Turn ${fl.turn}${OPT.orders && !fl.mine ? " " + MID + " enemy" : ""}${OPT.orders && fl.orderLock ? `<span class="lock">ORDERS LOCKED</span>` : `<small>${esc(appState.G.ln)}</small>`}</h1>
+      <h1>Turn ${fl.turn}${OPT.orders && !fl.mine ? " " + MID + " enemy" : ""}${OPT.orders && fl.orderLock ? `<span class="lock">ORDERS LOCKED</span>` : `<small>${esc(gameName())}</small>`}</h1>
       ${OPT.fleet ? `<button class="pill ${fl.enemyOrders ? "on" : ""}" data-act="enemy" title="Enemy ships on special orders: +1 Ld (p. 48)">ENEMY+1</button>` : ""}
       ${OPT.fleet && (appState.G.cmd != null || fleetRR()) && !appState.U.some((x, j) => coCmd(j)) ? `<button class="pill ${fl.rerollsLost ? "bad" : fl.rerolls ? "on" : ""}" data-act="pop" data-i="-1" data-arg="rr">RR <b>${fl.rerolls | 0}</b></button>` : ""}
       ${OPT.fleet && (bays || baysText) ? `<button class="pill ${appState.G.ac > bays && !baysText ? "bad" : ""}" data-act="pop" data-i="-1" data-arg="ac">AC <b>${appState.G.ac | 0}</b>/${bays}${baysText ? "+?" : ""}</button>` : ""}
@@ -1349,7 +1344,7 @@ export function renderMenu(){
   const all = TRACK.every(t => OPT[t[0]]), some = TRACK.some(t => OPT[t[0]]);
   return `<div class="menu" data-act="menu"><div class="box">
     <div class="mhd"><h2>Menu</h2><button class="x" data-act="menu" aria-label="Close the menu">${CLOSE_X}</button></div>
-    <p class="foot">${esc(appState.G.ln)} ${MID} ${appState.G.limit} pts ${MID} turn ${appState.G.fleet.turn}</p>
+    <p class="foot">${esc(gameName())} ${MID} ${appState.G.limit} pts ${MID} turn ${appState.G.fleet.turn}${appState.G.t0 ? " " + MID + " started " + whenText(appState.G.t0) : ""}</p>
     <details data-keep="vp"${mo.vp ? " open" : ""}><summary>Victory points conceded<b>${vp}</b></summary><table>${rows}</table><p class="foot" style="margin:0 12px 8px">Each ship with any commander aboard (p. 123${nec}).</p></details>
     ${OPT.fleet ? `<div class="steprow" style="margin:8px 0"><button data-act="rad" data-i="-1" data-arg="-1">&minus;</button><div class="val">${appState.G.fleet.radiation | 0}<small>radiation burst: -Ld this turn (p. 115)</small></div><button data-act="rad" data-i="-1" data-arg="1">+</button></div>` : ""}
     <div class="togs">
@@ -1362,8 +1357,8 @@ export function renderMenu(){
     </div></details>
     <button class="btn sec" data-act="setupback">Set-up<small>Leadership, squadrons, the opponent's room ${MID} the game stays</small></button>
     <button class="btn sec" data-act="peerpanel">Opponent's fleet<small>${esc(peerMenuWord())}</small></button>
-    <button class="btn sec" data-act="fleets">Fleets and phone link<small>the game stays: Resume on the list</small></button>
-    <button class="btn warn" data-act="newgame">New game (forget this record)</button>
+    <button class="btn sec" data-act="fleets">New game<small>pick a fleet ${MID} this game is kept until the new one starts</small></button>
+    <button class="btn sec" data-act="endgame">End this game<small>off the table ${MID} it stays as the last game, nothing is erased</small></button>
     <p class="foot">Saved in this browser only ${MID} ${PLAY_VERSION}</p>
   </div></div>`;
 }

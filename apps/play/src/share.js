@@ -2,21 +2,19 @@ import { rosterOrder } from "./reorder.js";
 import { anyRepairRoll, repairPanel } from "./repair.js";
 import { appState } from "./state.js";
 import { builderRaw, lsGet, lsSet } from "./storage.js";
-import { MID, TIMES, fnv } from "./helpers.js";
+import { MID, TIMES } from "./helpers.js";
 import { fleetPoints, fleetsIn, parseDoc, resolveFleet } from "./fleet-document.js";
-import { BUILDER_URL, KEY_LINKED, save } from "./game-state.js";
+import { KEY_LINKED, save } from "./game-state.js";
 import { baseName, unitName } from "./derived.js";
 import { render } from "./render.js";
-import { PHONE_LINK, packFleet } from "../../../packages/ui/share-link.js";
 import DOMAIN from "../../../packages/rules/domain.js";
-import { openSendSheet } from "../../../packages/ui/send.js";
 import PLAY from "../rules.js";
 import { esc, factionCols } from "../../../packages/ui/format.js";
 
 /* ========================================== FLEETS BY LINK OR FILE ===== */
-/* PHONE_LINK, b64url, packFleet, QR and qrSvg come from packages/ui (the
-   share link and the QR code): the builder's Saved fleets make the same
-   links. */
+/* Fleets come in here (a link, a code, a file); sending one on is the
+   builder's (its Saved fleets, 8.12.2026: the first screen is for starting a
+   game). */
 /* One list of saved fleets (user 4.11.2026: "always the same as the fleet
    list - only one save list"): the builder's named library
    (gothic-fleet-registry-saves-v1, apps/registry/docs/save-format.md), which
@@ -80,7 +78,7 @@ export function takeFleetText(text, how){
   if(bad && fs.length === 1){ appState.V.loadErr = bad.error; render(); return false; }
   const fresh = [];
   fs.slice().reverse().forEach(f => { fresh.push(addSaved(f, how)); });
-  appState.V.loadErr = ""; appState.V.linkNew = fresh; appState.V.pick = null; appState.V.screen = "load";
+  appState.V.loadErr = ""; appState.V.linkNew = fresh; appState.V.screen = "load";
   render();
   return true;
 }
@@ -92,40 +90,17 @@ export function builderFleets(){
   if(p.o) fleetsIn(p.o).forEach(f => out.push(Object.assign({ saved: false }, f)));
   return out;
 }
-/* Where the phone opens the link: the fleet builder (J236, user 25.10.2026:
-   "to phone should always open in the fleet builder") - this site's when
-   the page is on the web, the published one when it runs from a disk or
-   from localhost (a phone cannot reach either). A link made before J236
-   still opens here as before. */
-export function playBase(){
-  const loc = typeof location !== "undefined" ? location : null;
-  const local = !loc || loc.protocol !== "https:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(loc.hostname);
-  return local ? { url: PHONE_LINK.builder, remote: true } : { url: new URL(BUILDER_URL, loc.href).href, remote: false };
+/* The save a fleet of the builder's stands for: the saved fleet with the
+   same list, limit and ships (then the save's row is the fleet's row), else
+   the save it was opened from and has been changed since. */
+export function saveOfWorking(f){
+  const lib = libRead(), key = libKey({ ln: f.ln, limit: typeof f.limit === "number" && f.limit >= 0 ? f.limit | 0 : 0, units: f.units });
+  const twin = lib.saves.filter(s => libKey(s) === key)[0];
+  if(twin) return { save: twin, same: true };
+  const from = lib.saves.filter(s => s.id === lib.open[f.ln])[0];
+  return from ? { save: from, same: false } : null;
 }
-/* What a "to phone" sends: "b:<k>" a fleet the builder is editing, "s:<k>"
-   a saved fleet, "all" every saved fleet - from phone
-   to phone too (user 19.10.2026: "the QR code ... should work for a phone
-   as well, so you can go e.g. from phone to phone"). Names travel along. */
-export function phoneDoc(key){
-  const one = f => ({ name: f.name || undefined, ln: f.ln, limit: f.limit, units: f.units });
-  if(key === "all"){
-    const lk = savedFleets();
-    if(!lk.length) return null;
-    const d = Object.assign({ schemaVersion: DOMAIN.SCHEMA_VERSION }, one(lk[0]));
-    if(lk.length > 1) d.fleets = lk.slice(1).map(one);
-    return d;
-  }
-  const m = /^([bs]):(\d+)$/.exec(String(key));
-  const f = !m ? null : m[1] === "b" ? builderFleets()[+m[2]] : savedFleets()[+m[2]];
-  return f ? Object.assign({ schemaVersion: DOMAIN.SCHEMA_VERSION }, one(f)) : null;
-}
-/* Send (packages/ui/send.js): the sheet, with the send page beside this site's Play. */
-export function openSend(key){
-  const d = phoneDoc(key);
-  if(!d) return;
-  const name = (d.fleets ? (1 + d.fleets.length) + " fleets" : String(d.name || d.ln).replace(/[^\w .()-]+/g, "_")) + ".json";
-  openSendSheet({ doc: d, file: d, fileName: name, linkBase: playBase().url, page: "../send/index.html" });
-}
+export function savedById(id){ return savedFleets().filter(s => s.id === id)[0] || null; }
 /* Copy and share answer in place: the button says "Copied" (no toast). */
 export function copyText(text, what){
   const done = () => { appState.V.copied = what; render(); };

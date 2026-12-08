@@ -43,10 +43,14 @@ function pageParts(html){
 }
 
 /* The built page in one vm context. Returns P(src): runs code in the
-   page's own scope and returns the value. */
-function boot(html, seed){
+   page's own scope and returns the value. env (check_entry.js): the address
+   the page opens at ({ hash }) and the tab's own storage ({ session }), with
+   seed as the device's storage itself, so the next page opened on it finds
+   what this one wrote; a page booted without env has no address and a copy
+   of seed, as before. */
+function boot(html, seed, env){
   const { dataText, code } = pageParts(html);
-  const store = Object.assign({}, seed || {}), toasts = [];
+  const store = env && seed ? seed : Object.assign({}, seed || {}), toasts = [];
   const elem = () => ({ innerHTML: "", textContent: "", className: "", value: "", style: {}, disabled: false,
     classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } }, children: [],
     getBoundingClientRect(){ return { top: 0, height: 0, left: 0, width: 0 }; }, appendChild(){}, remove(){}, querySelector(){ return null; },
@@ -64,6 +68,13 @@ function boot(html, seed){
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } },
     navigator: {}, confirm: () => true, TextEncoder, TextDecoder, btoa, atob };
   ctx.window = { addEventListener(){}, matchMedia(){ return { matches: false }; }, scrollTo(){}, scrollBy(){}, innerHeight: 800, scrollY: 0 };
+  if(env){
+    const session = env.session || {};
+    ctx.location = { hash: env.hash || "", pathname: "/play/Gothic%20Fleet%20Play.html", search: "", protocol: "https:", hostname: "play.test", origin: "https://play.test" };
+    ctx.location.href = ctx.location.origin + ctx.location.pathname + ctx.location.hash;
+    ctx.history = { replaceState(a, b, url){ ctx.location.hash = String(url).indexOf("#") >= 0 ? String(url).slice(String(url).indexOf("#")) : ""; } };
+    ctx.sessionStorage = { getItem: k => (k in session ? session[k] : null), setItem: (k, v) => { session[k] = String(v); }, removeItem: k => { delete session[k]; } };
+  }
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(code, ctx, { filename: "Gothic Fleet Play.html" });
@@ -138,8 +149,8 @@ function run(check){
   const guard = (what, fn) => { try{ return fn(); }catch(e){ check("smoke: " + what + " does not throw", false, where(e)); return null; } };
   /* a page with its P(): an exception inside the page's own code is a
      failed check of its own and the run goes on (the value is then "") */
-  const open = seed => {
-    const pg = boot(html, seed), raw = pg.P;
+  const open = (seed, env) => {
+    const pg = boot(html, seed, env), raw = pg.P;
     pg.P = src => { try{ return raw(src); }catch(e){ check("smoke: the page does not throw at: " + String(src).replace(/\s+/g, " ").slice(0, 70), false, where(e)); return ""; } };
     /* js run as a browser runs the page: there the exports are no globals,
        so a module that uses another's export without importing it throws
@@ -215,9 +226,9 @@ function run(check){
     check("smoke: the set-up has a name field for each ship with its name in it, none for the commander", nmField(I.lunar) === P(`esc(baseName(${I.lunar}))`) && nmField(I.sword) !== null && nmField(I.adm) === null, JSON.stringify([nmField(I.lunar), nmField(I.adm)]));
     const typeName = (i, v) => P(`__fire("input", { target: { value: ${JSON.stringify(v)}, getAttribute: k => k === "data-nm" ? "${i}" : null } })`);
     typeName(I.lunar, "  Dauntless   Wrath ");
-    check("smoke: ... a typed name is the ship's for this game, kept in the game record and on the flagship choice", P(`unitName(${I.lunar})`) === "Dauntless Wrath" && P(`loadPlay().nm[${I.lunar}]`) === "Dauntless Wrath" && /aboard Dauntless Wrath/.test(P(`renderSetup()`)) && nmField(I.lunar) === "Dauntless Wrath", P(`unitName(${I.lunar})`));
+    check("smoke: ... a typed name is the ship's for this game, kept in the game record and on the flagship choice", P(`unitName(${I.lunar})`) === "Dauntless Wrath" && P(`loadSetup().nm[${I.lunar}]`) === "Dauntless Wrath" && /aboard Dauntless Wrath/.test(P(`renderSetup()`)) && nmField(I.lunar) === "Dauntless Wrath", P(`unitName(${I.lunar})`));
     typeName(I.lunar, "");
-    check("smoke: ... an empty field gives the old name back", P(`unitName(${I.lunar})`) === P(`baseName(${I.lunar})`) && !(String(I.lunar) in JSON.parse(P(`JSON.stringify(loadPlay().nm || {})`))), P(`unitName(${I.lunar})`));
+    check("smoke: ... an empty field gives the old name back", P(`unitName(${I.lunar})`) === P(`baseName(${I.lunar})`) && !(String(I.lunar) in JSON.parse(P(`JSON.stringify(loadSetup().nm || {})`))), P(`unitName(${I.lunar})`));
     P(`act("flag", null, ${I.fort})`);
     check("smoke: aboard the Ramilies the fort uses his Leadership (Fleets p. 503); the cruiser has its own roll back", P(`G.st[${I.fort}].ld`) === 8 && P(`G.st[${I.lunar}].ld`) === 9 && P(`G.st[${I.lunar}].ldFrom`) == null, P(`JSON.stringify([G.st[${I.fort}].ld, G.st[${I.lunar}].ld, G.st[${I.lunar}].ldFrom])`));
     P(`act("flag", null, ${I.lunar})`);
@@ -493,11 +504,12 @@ function run(check){
     const load = P(`renderLoad()`);
     clean("the load screen with a fleet from a file", load);
     /* a player's report 7.12.2026: the way on from the load screen was a
-       fleet's own name under a heading. One card: the fleet in a select,
-       one Start */
-    check("smoke: ... the load screen has it chosen in Fleet to play, marked new, under Saved fleets, and one Start game",
-          /Fleet to play/.test(strip(load)) && /<select id="fleetpick"/.test(load) && /<optgroup label="Saved fleets">/.test(load) && /<option value="s:0" selected>[^<]*new</.test(load) &&
-          (load.match(/data-act="startpick"/g) || []).length === 1 && /Start game/.test(strip(load)) && !/data-act="unlink"/.test(load) && !/Being edited/.test(strip(load)), strip(load).slice(0, 300));
+       fleet's own name under a heading; and the owner, 8.12.2026: the fleet
+       was chosen in the builder and again here. One row a fleet, a tap is
+       its set-up (check_entry.js walks the taps) */
+    check("smoke: ... the load screen has it as a row to tap, marked new: no select, no Start game of its own",
+          /data-act="playrow" data-arg="s:[^"]+"/.test(load) && /class="frow fresh"/.test(load) && /<i>new<\/i>/.test(load) && !/<select/.test(load) && !/data-act="startpick"/.test(load) &&
+          !/data-act="unlink"/.test(load) && !/Being edited/.test(strip(load)), strip(load).slice(0, 300));
     P(`takeFleetText(JSON.stringify(__doc), "link")`);
     check("smoke: ... the same fleet again is not saved twice", lib().length === 1);
     /* J208: a link or a file carries the builder's names; every fleet in it
@@ -505,27 +517,28 @@ function run(check){
     P(`takeFleetText(JSON.stringify({ name: "Lunar pair", ln: __doc.ln, limit: 1400, units: __doc.units, fleets: [{ name: "Swords", ln: __doc.ln, limit: 1000, units: __doc.units.slice(3) }] }), "link")`);
     const named = strip(P(`renderLoad()`));
     check("smoke: a link's fleets keep their names and are all marked new (J208)", lib().map(f => f.name).slice(0, 2).join("|") === "Lunar pair|Swords" && /Lunar pair/.test(named) && /Swords/.test(named) && P(`V.linkNew.length`) === 2, JSON.stringify(lib().map(f => f.name)));
-    /* phone to phone (user 19.10.2026): the saved fleets go on by QR code or a
-       shared link, one by one or all in one */
+    /* sending a fleet on is the builder's (its Saved fleets have Send and
+       Send all, 8.12.2026): this screen takes fleets in and starts games */
     const lp = P(`renderLoad()`);
-    check("smoke: the chosen fleet has its Send, and two or more saved fleets have Send all", /data-act="send" data-arg="s:0"/.test(lp) && /data-act="send" data-arg="all"/.test(lp));
-    P(`V.pick = "s:1"`);
-    check("smoke: ... another fleet picked in the select is the one Start and Send take", /<option value="s:1" selected>/.test(P(`renderLoad()`)) && /data-act="send" data-arg="s:1"/.test(P(`renderLoad()`)) && P(`pickedFleet().f.name`) === "Swords", P(`pickKey()`));
-    P(`V.pick = null`);
-    const all2 = JSON.parse(P(`JSON.stringify(phoneDoc("all"))`));
-    check("smoke: ... Send all carries every saved fleet with its name", all2.name === "Lunar pair" && (all2.fleets || []).length === 2 && all2.fleets[0].name === "Swords" && P(`phoneDoc("s:1").name`) === "Swords", JSON.stringify([all2.name, (all2.fleets || []).map(f => f.name)]));
+    check("smoke: every saved fleet is a row, what just came first; the screen sends nothing", (lp.match(/data-act="playrow"/g) || []).length === lib().length &&
+          lp.indexOf("Lunar pair") < lp.indexOf("Swords") && !/data-act="send"/.test(lp) && /data-act="receive"/.test(lp) && P(`typeof phoneDoc`) === "undefined", strip(lp).slice(0, 300));
     /* a fleet saved in the builder is on the same list, by name */
     pg.store[LIBK] = JSON.stringify({ v: 1, saves: [{ id: "x1", name: "Club night", ln: L.nm, limit: 1500, units: pg.ctx.__doc.units, pts: 0, saved: "2026-10-19" }], open: {} });
     const lb = P(`renderLoad()`);
-    check("smoke: the builder's saved fleets are in the select under Saved fleets, ready to play or send", /<optgroup label="Saved fleets"><option value="s:0"[^>]*>Club night/.test(lb) && /data-act="startpick"/.test(lb) && !/Fleets from the builder/.test(strip(lb)));
-    /* the fleet open in the builder is the one chosen when the page opens,
-       saved or not, before any saved fleet (the same report) */
+    check("smoke: the builder's saved fleets are rows by their names", /data-act="playrow" data-arg="s:x1"[^>]*>(?:(?!<\/button>)[\s\S])*Club night/.test(lb) && !/Fleets from the builder/.test(strip(lb)), strip(lb).slice(0, 200));
+    /* the fleet open in the builder is the first row (the same report). One
+       that a save stands for is that save's row, not a second one; one that
+       is not saved, or has changed, is a row of its own */
     P(`V.linkNew = null`);
     const keyWas = pg.store["gothic-fleet-registry-v1"];
     pg.store["gothic-fleet-registry-v1"] = JSON.stringify(pg.ctx.__doc);
     const lo = P(`renderLoad()`);
-    check("smoke: the fleet open in the builder is the chosen one, first in the select, and Start plays it",
-          P(`pickKey()`) === "b:0" && /<optgroup label="In the builder"><option value="b:0" selected>[^<]*open in the builder</.test(lo) && lo.indexOf('label="In the builder"') < lo.indexOf('label="Saved fleets"'), P(`pickKey()`) + " " + strip(lo).slice(0, 200));
+    check("smoke: a saved fleet open in the builder is one row, its save's, marked open in the builder",
+          (lo.match(/data-act="playrow"/g) || []).length === 1 && /data-arg="s:x1"/.test(lo) && /<i>open in the builder<\/i>/.test(lo), strip(lo).slice(0, 300));
+    pg.store["gothic-fleet-registry-v1"] = JSON.stringify(Object.assign({}, pg.ctx.__doc, { units: pg.ctx.__doc.units.slice(0, 2) }));
+    const lo2 = P(`renderLoad()`);
+    check("smoke: a fleet in the builder that no save stands for is its own row, first, and says it is not saved",
+          (lo2.match(/data-act="playrow"/g) || []).length === 2 && lo2.indexOf('data-arg="b:0"') >= 0 && lo2.indexOf('data-arg="b:0"') < lo2.indexOf('data-arg="s:x1"') && /open in the builder, not saved/.test(strip(lo2)), strip(lo2).slice(0, 300));
     if(keyWas == null) delete pg.store["gothic-fleet-registry-v1"]; else pg.store["gothic-fleet-registry-v1"] = keyWas;
     /* Play's own list from before goes into the library once */
     pg.store[LIBK] = JSON.stringify({ v: 1, saves: [], open: {} });
@@ -1136,15 +1149,16 @@ function run(check){
        T63 (no started field) resumes as a game under way, as before */
     { const pg5 = open(), P5 = pg5.P; pg5.ctx.__doc = { ln: L.nm, limit: 1000, units: [saved(L, /^WARLORD$/, /^Ork Warlord$/), saved(L, /^Tiddla skwadron$/, /^Savage/, 5), saved(L, /^Big ship skwadron$/, /^Kill kroozer$/)] };
       P5(`newGame(resolveFleet(__doc)); V.screen = "setup"; render(); setLd(1, 6); setLd(2, 7); save();`);
-      const pg6 = open(pg5.store), P6 = pg6.P;
+      const TAB = { "gothic-fleet-play-tab-setup": "1" };
+      const pg6 = open(pg5.store, { session: Object.assign({}, TAB) }), P6 = pg6.P;
       check("smoke: a reload before Start opens the set-up again, the game not started (T63 decision 9)", P6(`[V.screen, !!G.started].join()`) === "setup,false", P6(`[V.screen, G.started].join()`));
       P6(`act("ygapply")`);
       check("smoke: ... and Apply still takes Young Gunz there: six Savages (Fleets p. 372)", P6(`G.st[1].members.length`) === 6, P6(`G.st[1].members.length`));
-      const pg7 = open(pg5.store), P7 = pg7.P;
+      const pg7 = open(Object.assign({}, pg5.store), { session: {} }), P7 = pg7.P;
       P7(`V.screen = "load"; (() => { const el = { disabled: false, getAttribute: k => k === "data-act" ? "resume" : null, hasAttribute: () => false, getBoundingClientRect: () => ({ top: 0, height: 0 }), classList: { contains: () => false } }; el.closest = q => q === "[data-act]" ? el : null; __fire("click", { target: el, preventDefault(){} }); })()`);
-      check("smoke: ... Resume game does the same: the set-up, not started", P7(`[V.screen, !!G.started].join()`) === "setup,false", P7(`[V.screen, G.started].join()`));
+      check("smoke: ... with no game there is only the set-up to resume: the set-up, not started", P7(`[V.screen, !!G.started].join()`) === "setup,false", P7(`[V.screen, G.started].join()`));
       const old = Object.assign({}, pg5.store), k = Object.keys(old).find(n => { try{ return Array.isArray(JSON.parse(old[n]).st); }catch(e){ return false; } });
-      const g0 = JSON.parse(old[k]); delete g0.started; old[k] = JSON.stringify(g0);
+      const g0 = JSON.parse(old[k]); delete g0.started; delete old[k]; old["gothic-fleet-play-v1"] = JSON.stringify(g0);
       const pg8 = open(old), P8 = pg8.P;
       check("smoke: ... a record with no started field resumes on the roster, started, as before", P8(`[V.screen, !!G.started].join()`) === "roster,true", P8(`[V.screen, G.started].join()`)); }
     /* the opponent's phone draws the free card (peer.js re-resolves on the document) */

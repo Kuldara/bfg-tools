@@ -1,9 +1,9 @@
 import { appState } from "./state.js";
-import { KEY_INFO, KEY_PLAY, OPT, TRACK, lsDel, lsGet, lsSet, normaliseUntracked, saveOpts } from "./storage.js";
+import { KEY_INFO, OPT, TRACK, lsGet, lsSet, normaliseUntracked, saveOpts, tabSetup } from "./storage.js";
 import { $ } from "./helpers.js";
 import { resolveFleet } from "./fleet-document.js";
 import { KEY_VIEW, KEY_WAKE, applyCommanderLd, syncCmdShip, cmdsAboard, coCmd, forgetLdDie, isEscGrp, nextSqn, rollAllLd, rollAllPre, rollLd, save, setLd, setPre, swapFleetRes,
-  applyYG, endSwapOf, endSwapsAt, setSwap, setYG, skwCards, skwHead, skwLd, skwName, skwUnits, syncSwaps, tiddlaHeads, unapplyCards } from "./game-state.js";
+  applyYG, endGame, endSwapOf, endSwapsAt, setSwap, setYG, skwCards, skwHead, skwLd, skwName, skwUnits, startGame, syncSwaps, tiddlaHeads, unapplyCards } from "./game-state.js";
 import { crippledNow, unitName } from "./derived.js";
 import { jumpTo, pageLabel, render, rrOpen, rrPool, showPop, topRow, wake } from "./render.js";
 import { repairable } from "./share.js";
@@ -85,14 +85,14 @@ export function act(name, i, arg){
      screen to that ship (30.9.2026 allows that - only render never scrolls) */
   if(name === "jump"){ jumpTo(i); return; }
   if(name === "endph"){ appState.V.endph = !appState.V.endph; render(); return; }
-  /* the fleet list from the menu (user 19.10.2026: the "to phone" QR codes
-     are there): the game record stays, the list offers Resume */
   /* a name under a grey Start: its row into view (the player's own tap) */
   if(name === "seek"){ const r = document.querySelector('.setrow[data-u="' + i + '"]'); if(r && r.scrollIntoView) r.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
   /* back to the set-up during a game (user 31.10.2026): Leadership, the
      squadrons and the opponent's room; the game record stays */
   if(name === "setupback"){ if(!appState.G) return; appState.V.menu = false; appState.V.sheet = null; appState.V.pop = null; appState.V.endph = false; appState.V.screen = "setup"; render(); window.scrollTo(0, 0); return; }
-  if(name === "fleets"){ appState.V.menu = false; appState.V.sheet = null; appState.V.pop = null; appState.V.endph = false; appState.V.phone = null; appState.V.screen = "load"; render(); return; }
+  /* the fleets, from the menu's New game or from a set-up: the game and the
+     set-up both stay, and the list offers the way back to each */
+  if(name === "fleets"){ appState.V.menu = false; appState.V.sheet = null; appState.V.pop = null; appState.V.endph = false; appState.V.screen = "load"; tabSetup(false); render(); window.scrollTo(0, 0); return; }
   if(name === "wake"){ lsSet(KEY_WAKE, lsGet(KEY_WAKE) === "0" ? "1" : "0"); wake(); render(); return; }
   if(name === "pop"){
     appState.V.pop = (appState.V.pop && appState.V.pop.i === i && appState.V.pop.kind === arg) ? null : { i: i, kind: arg };
@@ -128,11 +128,9 @@ export function act(name, i, arg){
      to its top, and the ship had to be found again) */
   if(name === "closesheet"){ appState.V.sheet = null; appState.V.pop = null; render(); if(appState.V.sheetY != null) window.scrollTo(0, appState.V.sheetY); return; }
   if(name === "menu"){ appState.V.menu = !appState.V.menu; render(); return; }
-  if(name === "newgame"){
-    if(!confirm("Forget this game's record and go back to the fleet list?")) return;
-    lsDel(KEY_PLAY); appState.G = null; appState.U = []; appState.UNDO = []; appState.V = Object.assign(appState.V, { screen: "load", sheet: null, pop: null, menu: false });
-    render(); return;
-  }
+  /* End this game (8.12.2026): put away, not erased, and no question asked
+     - the first screen keeps it as the last game until another one starts */
+  if(name === "endgame"){ endGame(); render(); window.scrollTo(0, 0); return; }
   if(name === "track"){
     if(arg === "all"){ const on = !TRACK.every(t => OPT[t[0]]); TRACK.forEach(t => { OPT[t[0]] = on; }); }
     else OPT[arg] = !OPT[arg];
@@ -204,7 +202,9 @@ export function act(name, i, arg){
     case "wl2": st.wl2 = !st.wl2; break;
     /* the squadrons' letters, a new one, none (T42) */
     case "grp": appState.G.grp[i] = nextSqn(i); break;
-    case "start": appState.G.started = true; appState.V.screen = "roster"; break;
+    /* Start makes the set-up the game, in place of the one in progress;
+       Back to the game (a set-up opened from the menu) only returns */
+    case "start": startGame(); break;
     /* which quadrant of a star fort the card shows and the next tap goes
        to: a choice of view, not an event - nothing for UNDO to take back,
        and an open table stays open and follows the quadrant */

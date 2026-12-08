@@ -1,5 +1,5 @@
 import { appState } from "./state.js";
-import { KEY_INFO, KEY_PLAY, PLAY_VERSION, lsGet, lsSet, normaliseUntracked } from "./storage.js";
+import { KEY_INFO, KEY_PLAY, KEY_PLAY_NEXT, PLAY_VERSION, lsDel, lsGet, lsSet, normaliseUntracked, tabSetup } from "./storage.js";
 import { deepen, MID } from "./helpers.js";
 import { resolveFleet } from "./fleet-document.js";
 import { unitName } from "./derived.js";
@@ -24,7 +24,7 @@ export const KEY_WAKE = "gothic-fleet-play-awake";
    (the builder's key is never written). */
 export const KEY_LINKED = "gothic-fleet-play-linked";
 appState.V = { screen: "load", sheet: null, pop: null, menu: false, info: lsGet(KEY_INFO) === "1", note: "", loadErr: "", saveErr: false,
-          compact: lsGet(KEY_VIEW) === "compact", endph: false, guardUntil: 0, lastScreen: null, linkNew: null, pick: null, copied: "" };
+          compact: lsGet(KEY_VIEW) === "compact", endph: false, guardUntil: 0, lastScreen: null, linkNew: null, copied: "" };
 /* The way back: the builder sits beside play/ (dev and the shared ZIP);
    make_site.py rewrites this to the site root. */
 /* The builder is the page one level up: the site serves Play at /play/. */
@@ -35,7 +35,8 @@ export const TOOL_ICON = {
   undo: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg>',
-  view: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="5" rx="1"/><rect x="4" y="11" width="16" height="5" rx="1"/><path d="M4 20h16"/></svg>'
+  view: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="5" rx="1"/><rect x="4" y="11" width="16" height="5" rx="1"/><path d="M4 20h16"/></svg>',
+  list: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>'
 };
 export const toolBtn = (act, icon, word, extra) => `<button class="tool${extra && extra.on ? " on" : ""}" data-act="${act}"${extra && extra.off ? " disabled" : ""} title="${esc(extra && extra.tip || word)}">${TOOL_ICON[icon]}<span>${word}</span></button>`;
 export const builderTool = () => `<a class="tool" href="${BUILDER_URL}" title="Back to the fleet builder">${TOOL_ICON.back}<span>Builder</span></a>`;
@@ -678,15 +679,80 @@ export function endSwapOf(j){
   if(!G.started) unapplyCards(touched);
 }
 
-export function save(){
-  if(!appState.G) return;
-  appState.V.saveErr = !lsSet(KEY_PLAY, JSON.stringify(appState.G));
-}
-export function loadPlay(){
-  const raw = lsGet(KEY_PLAY);
+/* Two records (8.12.2026, packages/ui/play-game.js): the game, and a set-up
+   that has not started. A set-up is saved beside the game in progress and
+   takes its place only at Start, so looking at another fleet's set-up costs
+   nothing. A record from before this had one key for both: a set-up left in
+   the game's key is read as the set-up, and moves to its own key when it is
+   next saved. */
+function readRecord(key){
+  const raw = lsGet(key);
   if(!raw) return null;
   try{ const g = JSON.parse(raw); return (g && g.v === 1 && g.doc && Array.isArray(g.st)) ? g : null; }catch(e){ return null; }
 }
+export function save(){
+  if(!appState.G) return;
+  const setup = appState.G.started === false;
+  appState.V.saveErr = !lsSet(setup ? KEY_PLAY_NEXT : KEY_PLAY, JSON.stringify(appState.G));
+  if(setup && !OLD_SETUP_MOVED){
+    OLD_SETUP_MOVED = true;
+    const old = readRecord(KEY_PLAY);
+    if(old && old.started === false) lsDel(KEY_PLAY);
+  }
+}
+let OLD_SETUP_MOVED = false;
+/* The game: started (a record from before the set-up screen has no started
+   field and is one). */
+export function loadPlay(){
+  const g = readRecord(KEY_PLAY);
+  return g && g.started !== false ? g : null;
+}
+/* The set-up that has not started, if there is one. */
+export function loadSetup(){
+  const n = readRecord(KEY_PLAY_NEXT);
+  if(n) return n.started === false ? n : null;
+  const g = readRecord(KEY_PLAY);
+  return g && g.started === false ? g : null;
+}
+/* A fleet's set-up (the builder's Play button, a row of the start screen).
+   The same fleet's set-up, left earlier, opens as it was left: its
+   Leaderships and squadrons are not asked twice. Another fleet's is replaced
+   - a set-up is nothing but a few taps. The game in progress is not touched.
+   name: what the fleet is called in the builder (a saved fleet's name). */
+export function beginSetup(res, meta){
+  const name = String(meta && meta.name || "").trim();
+  const old = loadSetup();
+  if(!(old && old.fp === res.fp && String(old.name || "") === name && resumeGame(old))){
+    if(meta && meta.src) res.src = meta.src;
+    newGame(res);
+    if(name) appState.G.name = name;
+  }
+  appState.UNDO = [];
+  Object.assign(appState.V, { screen: "setup", sheet: null, pop: null, menu: false, endph: false, loadErr: "" });
+  tabSetup(true);
+  save();
+}
+/* Start: the set-up becomes the game, and the game that was in progress is
+   over. Nothing before this point can be undone into the game. */
+export function startGame(){
+  const fresh = appState.G.started === false;
+  appState.G.started = true;
+  if(fresh){ appState.G.t0 = Date.now(); appState.UNDO = []; }
+  delete appState.G.ended;
+  appState.V.screen = "roster";
+  save();
+  if(fresh){ lsDel(KEY_PLAY_NEXT); tabSetup(false); }
+}
+/* The game is put away, not erased: the start screen keeps it as the last
+   game until another one starts, so a wrong tap loses nothing. */
+export function endGame(){
+  const g = loadPlay();
+  if(g){ g.ended = Date.now(); lsSet(KEY_PLAY, JSON.stringify(g)); }
+  appState.G = null; appState.U = []; appState.UNDO = [];
+  Object.assign(appState.V, { screen: "load", sheet: null, pop: null, menu: false, endph: false });
+}
+/* The name the game goes by: the fleet's own where it has one. */
+export const gameName = g => String((g || appState.G || {}).name || (g || appState.G || {}).ln || "");
 /* Open a saved game against its own roster copy. */
 export function resumeGame(g){
   const res = resolveFleet(g.doc);

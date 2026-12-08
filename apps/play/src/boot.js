@@ -1,10 +1,9 @@
 import { appState } from "./state.js";
-import { builderRaw } from "./storage.js";
-import { fnv } from "./helpers.js";
-import { fleetsIn, parseDoc } from "./fleet-document.js";
-import { loadPlay, resumeGame } from "./game-state.js";
+import { tabSetup } from "./storage.js";
+import { resolveFleet } from "./fleet-document.js";
+import { beginSetup, loadPlay, loadSetup, resumeGame } from "./game-state.js";
 import { render } from "./render.js";
-import { takeFleetText } from "./share.js";
+import { builderFleets, saveOfWorking, savedById, takeFleetText } from "./share.js";
 import { peerBoot, takePeerFromAddress } from "./peer.js";
 import { unpackFleet } from "../../../packages/ui/share-link.js";
 
@@ -26,26 +25,62 @@ export function takeLinkFromAddress(){
   return true;
 }
 
+/* What the builder's Play buttons ask for (8.12.2026; the owner: "it is
+   confusing that you click and a game is in progress, and it goes to the one
+   in progress"). The button says which fleet, and the page does that:
+
+     #new            the set-up of the fleet open in the builder, in this tab
+     #new=s:<id>     the set-up of a saved fleet (its id in the library)
+     #pick           the fleets, whatever is in progress
+
+   The page opened with none of these is the game in progress (the builder's
+   Resume, the home-screen icon). The address loses the request, so a reload
+   does not ask again. Returns whether there was one. */
+export function takePlayFromAddress(){
+  const loc = typeof location !== "undefined" ? location : null;
+  const m = loc ? /^#(new|pick)(?:=s:(.+))?$/.exec(loc.hash || "") : null;
+  if(!m) return false;
+  try{ history.replaceState(null, "", loc.pathname + loc.search); }catch(e){}
+  const toFleets = why => { appState.V.screen = "load"; appState.V.loadErr = why || ""; tabSetup(false); };
+  if(m[1] === "pick"){ toFleets(); return true; }
+  let f = null, meta = null;
+  if(m[2]){
+    let id = m[2]; try{ id = decodeURIComponent(id); }catch(e){}
+    f = savedById(id);
+    if(!f){ toFleets("That saved fleet is no longer on this device."); return true; }
+    meta = { src: "saved", name: f.name || "" };
+  }else{
+    f = builderFleets().filter(x => x.open)[0];
+    if(!f){ toFleets(); return true; }
+    const sv = saveOfWorking(f);
+    meta = { src: "builder", name: sv ? sv.save.name : "" };
+  }
+  const res = resolveFleet(f);
+  if(res.error){ toFleets(res.error); return true; }
+  beginSetup(res, meta);
+  return true;
+}
+
 /* ================================================================ BOOT ===== */
 (function boot(){
-  const g = loadPlay();
-  if(g && resumeGame(g)){
-    /* the game continues where it was unless the builder's fleet changed */
-    const raw = builderRaw();
-    const p = raw ? parseDoc(raw) : null;
-    const same = (g.src && g.src !== "builder") || !p || !p.o || fleetsIn(p.o).some(f => fnv(JSON.stringify([f.ln, f.units])) === g.fp);
-    /* a record still at its set-up (started false, T63) opens the set-up
-       again: Young Gunz and the swaps are locked only by Start */
-    const setup = appState.G.started === false;
-    appState.V.screen = same ? (setup ? "setup" : "roster") : "load";
-    /* a record that opens on the roster is a game under way (its set-up,
-       from the menu, says Back to the game); one saved before T63 has no
-       started field and is one */
-    if(same && !setup) appState.G.started = true;
+  if(!takePlayFromAddress()){
+    const g = loadPlay(), live = !!(g && !g.ended);
+    /* a tab that was at a set-up is at it again after a reload (T63 decision
+       9: Young Gunz and the swaps are locked only by Start). A set-up left
+       behind in another visit is not where the page opens: it waits on its
+       fleet's row, first on the list. */
+    const su = tabSetup() ? loadSetup() : null;
+    if(su && resumeGame(su)) appState.V.screen = "setup";
+    /* the game in progress, whatever the builder has open now: a record that
+       opens on the roster is a game under way (one saved before T63 has no
+       started field and is one). A game that was put away waits on the
+       first screen. */
+    else if(live && resumeGame(g)){ appState.G.started = true; appState.V.screen = "roster"; tabSetup(false); }
+    else tabSetup(false);
   }
   takeLinkFromAddress();
   peerBoot();
   if(typeof window !== "undefined" && window.addEventListener)
-    window.addEventListener("hashchange", () => { if(takeLinkFromAddress() || takePeerFromAddress()) render(); });
+    window.addEventListener("hashchange", () => { if(takePlayFromAddress() || takeLinkFromAddress() || takePeerFromAddress()) render(); });
   render();
 })();

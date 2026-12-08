@@ -14,6 +14,12 @@
   /* text on a fill of --accent: white on the light theme's dark green, near
      black on the dark theme's light one (white there is 2.5:1) */
   --on-acc:#FFFFFF;
+  /* Gothic Fleet Play's own colour, the navy of its icon: whatever opens,
+     resumes or names a game wears it, with Play's mark (play-game.js
+     PLAY_MARK), so the Registry's Play controls stand apart from its own
+     green ones. --play is a fill and a text colour, --on-play the text on
+     the fill, --play-ink the text on --play-wash. */
+  --play:#2F4FA8; --play-ink:#22397D; --play-wash:#E1E8F8; --on-play:#FFFFFF;
   --warn:#855710; --warn-wash:#F5E9D5;
   --bad:#993330; --bad-wash:#F6DEDC;
   --shadow:0 1px 2px rgba(20,26,33,.08), 0 8px 24px -16px rgba(20,26,33,.35);
@@ -38,6 +44,7 @@
     --brass:#C9A45C; --brass-wash:#2C2517;
     --ok:#6FBF8E; --ok-wash:#162C21;
     --on-acc:#08110F;
+    --play:#8FB0FF; --play-ink:#BFD1FF; --play-wash:#14243F; --on-play:#0B1730;
     --warn:#D6A340; --warn-wash:#2E2415;
     --bad:#E5807A; --bad-wash:#331A19;
     --w-wb:#E4B25E; --w-lan:#6FB6D4; --w-nov:#E8897B; --w-tor:#A7B3BF;
@@ -53,6 +60,7 @@
   --brass:#C9A45C; --brass-wash:#2C2517;
   --ok:#6FBF8E; --ok-wash:#162C21;
   --on-acc:#08110F;
+  --play:#8FB0FF; --play-ink:#BFD1FF; --play-wash:#14243F; --on-play:#0B1730;
   --warn:#D6A340; --warn-wash:#2E2415;
   --bad:#E5807A; --bad-wash:#331A19;
   --w-wb:#E4B25E; --w-lan:#6FB6D4; --w-nov:#E8897B; --w-tor:#A7B3BF;

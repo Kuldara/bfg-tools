@@ -1,9 +1,10 @@
 import { appState } from "./state.js";
 import { $ } from "./helpers.js";
-import { loadPlay, newGame, resumeGame, save } from "./game-state.js";
+import { beginSetup, loadPlay, loadSetup, resumeGame, save } from "./game-state.js";
+import { tabSetup } from "./storage.js";
 import { act } from "./actions.js";
-import { pickedFleet, render, tapSel } from "./render.js";
-import { copyText, openSend, takeFleetText } from "./share.js";
+import { playable, render, tapSel } from "./render.js";
+import { takeFleetText } from "./share.js";
 import { peerAct } from "./peer.js";
 import { vpAct } from "./vp.js";
 import { boardAct } from "./board.js";
@@ -42,17 +43,25 @@ document.addEventListener("click", ev => {
   const i = el.hasAttribute("data-i") ? parseInt(el.getAttribute("data-i"), 10) : null;
   let arg = el.hasAttribute("data-arg") ? el.getAttribute("data-arg") : undefined;
   if(arg != null && /^-?\d+$/.test(arg)) arg = parseInt(arg, 10);
-  if(name === "resume"){ const g = loadPlay(); if(g && resumeGame(g)){ if(appState.G.started !== false) appState.G.started = true; appState.V.screen = appState.G.started ? "roster" : "setup"; } else { appState.V.loadErr = "The saved game could not be resumed against this roster."; } render(); return; }
-  /* Start game: the fleet chosen in the load screen's select - one the
-     builder is editing, or a saved one (render.js pickedFleet) */
-  if(name === "startpick"){
-    const x = pickedFleet(); if(!x) return;
-    if(x.res.error){ appState.V.loadErr = x.res.error; render(); return; }
-    if(loadPlay() && !confirm("A game is in progress. Start a new one and forget its record?")) return;
-    if(x.group === "s") x.res.src = "saved";
-    newGame(x.res); appState.V.pick = null; appState.V.screen = "setup"; save(); render(); return;
+  /* Resume: the game as it was - one that was put away (End this game) is
+     in progress again. With no game there is only a set-up to go back to (a
+     record from before 8.12.2026 kept its set-up in the game's place). */
+  if(name === "resume"){
+    const g = loadPlay(), su = g ? null : loadSetup();
+    if(g && resumeGame(g)){ appState.G.started = true; delete appState.G.ended; appState.V.screen = "roster"; appState.V.loadErr = ""; tabSetup(false); save(); }
+    else if(su && resumeGame(su)){ appState.V.screen = "setup"; appState.V.loadErr = ""; tabSetup(true); }
+    else appState.V.loadErr = "The saved game could not be resumed against this roster.";
+    render(); return;
   }
-  if(name === "send"){ openSend(arg); return; }
+  /* A row of the first screen: that fleet's set-up. The game in progress is
+     not asked about and not touched - Start replaces it (game-state.js
+     beginSetup). */
+  if(name === "playrow"){
+    const x = playable().filter(p => p.key === String(arg))[0]; if(!x) return;
+    if(x.res.error){ appState.V.loadErr = x.res.error; render(); return; }
+    beginSetup(x.res, { src: x.group === "s" ? "saved" : "builder", name: x.name });
+    render(); window.scrollTo(0, 0); return;
+  }
   if(name === "receive"){ location.href = "../send/index.html"; return; }
   if(name === "pickfile"){ const f = $("#fleetfile"); if(f){ f.value = ""; f.click(); } return; }
   act(name, i, arg);
@@ -66,12 +75,6 @@ document.addEventListener("change", ev => {
   rd.onload = () => { takeFleetText(String(rd.result || ""), "file"); };
   rd.onerror = () => { appState.V.loadErr = "The file could not be read."; render(); };
   rd.readAsText(inp.files[0]);
-});
-/* the load screen's select: the fleet Start game and Send take */
-document.addEventListener("change", ev => {
-  const el = ev.target;
-  if(!el || el.id !== "fleetpick") return;
-  appState.V.pick = el.value; appState.V.loadErr = ""; render();
 });
 document.addEventListener("change", ev => {
   const el = ev.target.closest("[data-sel]");

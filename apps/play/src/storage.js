@@ -1,7 +1,21 @@
 /* ============================================================ STORAGE ===== */
 /* The builder's key is read and never written (apps/play/README.md). */
+import { KEY_PLAY, KEY_PLAY_NEXT } from "../../../packages/ui/play-game.js";
+/* The game, and a set-up not started yet (packages/ui/play-game.js: the
+   Registry reads both for its Play controls). */
+export { KEY_PLAY, KEY_PLAY_NEXT };
+/* This tab is at a set-up that has not started: a reload opens it again
+   rather than the game in progress. Per tab (sessionStorage). */
+export const KEY_TAB_SETUP = "gothic-fleet-play-tab-setup";
+export function tabSetup(on){
+  try{
+    if(typeof sessionStorage === "undefined") return false;
+    if(on === undefined) return sessionStorage.getItem(KEY_TAB_SETUP) === "1";
+    if(on) sessionStorage.setItem(KEY_TAB_SETUP, "1"); else sessionStorage.removeItem(KEY_TAB_SETUP);
+  }catch(e){}
+  return !!on;
+}
 export const KEY_BUILDER = "gothic-fleet-registry-v1";
-export const KEY_PLAY = "gothic-fleet-play-v1";
 export const KEY_INFO = "gothic-fleet-play-info";
 /* Tracking options: what the page records of the things tokens do on the
    table. Per device, never in the game record. Default: nothing - the

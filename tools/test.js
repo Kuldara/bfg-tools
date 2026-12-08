@@ -59,6 +59,7 @@ const STEPS = [
   ["registry",  "without a network (Chrome)", ["node", "apps/registry/check_offline.js"], { slow: true }],
   ["registry",  "Ork Clanz UI (Chrome)",   ["node", "apps/registry/metrics/clanz.js", "--mode=browse"], { slow: true }],
   ["play",      "rules and smoke",         ["node", "apps/play/test_play.js"]],
+  ["play",      "the way in from the builder", ["node", "apps/play/check_entry.js"]],
   ["play",      "fleets into boarding",    ["node", "apps/play/test_board_link.js"]],
   ["play",      "card order and names (Chrome)", ["node", "apps/play/check_order.js"], { slow: true }],
   ["play",      "Board button (Chrome)",   ["node", "apps/play/check_board.js"], { slow: true }],
