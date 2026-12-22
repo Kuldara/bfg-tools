@@ -38,24 +38,23 @@ export const SPECIAL_WEAPON_RULES = [
   {id:"boarding_torpedo", color:"#59636F", wep:/boarding torpedo/i, notList:/Tyranid/i,
    mentions:[/boarding torpedo/i],
    text:"Boarding Torpedoes: a hit is a Hit & Run attack, not damage; never in the same turn as ordinary torpedoes from the same ship; one 45\u00b0 turn at the start of each later Ordnance phase; may ignore hulks. (Rulebook p. 78)"},
-  /* Fleets pp. 243, 245, 247 ORDNANCE: "Ships with torpedo tubes are armed with
-     normal and boarding torpedoes." The Nurgle, Khorne and Slaanesh pages (241,
-     245, 249) break off before the sentence in the book (T25). Renegade
-     Imperial hulls keep their own ordnance (Fleets p. 232). */
+  /* Fleets pp. 243, 245, 247, 249, 251, 253 ORDNANCE: "Ships with torpedo tubes
+     are armed with normal and boarding torpedoes." v0.40 prints it for every
+     god; in v0.36 the Nurgle, Khorne and Slaanesh pages broke off before it
+     (T25). The ids keep the v0.36 pages. Renegade Imperial hulls keep their own
+     ordnance (Fleets p. 232). */
   {id:"chaos_torpedoes_233", color:"#59636F", wep:/torpedo/i, notWep:/boarding|bomber/i, list:/Incursion/i, fleet:/CHAOS/i,
-   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets p. 233)"},
+   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets p. 243)"},
   {id:"chaos_torpedoes_235", color:"#59636F", wep:/torpedo/i, notWep:/boarding|bomber/i, list:/Black Crusade/i, fleet:/CHAOS/i,
-   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets p. 235)"},
+   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets p. 245)"},
   {id:"chaos_torpedoes_237", color:"#59636F", wep:/torpedo/i, notWep:/boarding|bomber/i, list:/Tzeentch/i, fleet:/CHAOS/i,
-   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets p. 237)"},
-  /* T25 (user decision 11.9.2026): the Nurgle, Khorne and Slaanesh paragraphs
-     (pp. 249, 251, 253) break off in the book; the parallel lists complete them. */
+   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets p. 247)"},
   {id:"chaos_torpedoes_241", color:"#59636F", wep:/torpedo/i, notWep:/boarding|bomber/i, list:/Nurgle/i, fleet:/CHAOS/i,
-   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets pp. 235, 241)"},
+   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets p. 249)"},
   {id:"chaos_torpedoes_245", color:"#59636F", wep:/torpedo/i, notWep:/boarding|bomber/i, list:/Khorne/i, fleet:/CHAOS/i,
-   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets pp. 235, 245)"},
+   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets p. 251)"},
   {id:"chaos_torpedoes_249", color:"#59636F", wep:/torpedo/i, notWep:/boarding|bomber/i, list:/Slaanesh/i, fleet:/CHAOS/i,
-   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets pp. 235, 249)"},
+   text:"Torpedoes: may be normal or boarding torpedoes (Rulebook p. 78). (Fleets p. 253)"},
   {id:"thunderhawk", color:"#70469A", wep:/launch bay/i, range:/thunderhawk/i,
    opt:/thunderhawk/i, mentions:[/thunderhawk/i],
    text:"Thunderhawk Gunship: a 20 cm fighter/assault boat. It removes one enemy ordnance marker and stops; on 4+ it survives. At a ship it makes a Space Marine Hit & Run attack. (Fleets p. 95)"},
@@ -113,10 +112,10 @@ export const SPECIAL_WEAPON_RULES = [
    text:"Mark of Tzeentch: the ship gains one re-roll of its own. (Fleets pp. 242, 246)"},
   {id:"mark_nurgle", color:"#B5236B", fleet:/CHAOS/i, wep:/^$/, up:/^the mark of nurgle/i, ship:true,
    mentions:[/mark of nurgle/i],
-   text:"Mark of Nurgle: +1 Damage Point (counted in HITS) and the ship may not be boarded; Hit & Run attacks still allowed. (Fleets pp. 232, 240; Rulebook p. 91)"},
+   text:"Mark of Nurgle: +1 Damage Point (counted in HITS) and the ship may not be boarded; Hit & Run attacks still allowed. (Fleets pp. 242, 248; Rulebook p. 91)"},
   {id:"mark_nurgle", color:"#B5236B", list:/Nurgle/i, wep:/^$/, up:/^daemonship:/i, ship:true,
    mentions:[/mark of nurgle/i],
-   text:"Mark of Nurgle (included in the Daemonship): +1 Damage Point (counted in HITS) and the ship may not be boarded; Hit & Run attacks still allowed. (Fleets pp. 232, 240-241; Rulebook p. 91)"},
+   text:"Mark of Nurgle (included in the Daemonship): +1 Damage Point (counted in HITS) and the ship may not be boarded; Hit & Run attacks still allowed. (Fleets pp. 242, 248-249; Rulebook p. 91)"},
   {id:"terminator_boarding", color:"#59636F", fleet:/SPACE MARINES|GREY KNIGHTS/i, wep:/^$/,
    up:/terminator boarding|grey knights terminators/i, mentions:[/terminator boarding/i],
    text:"Terminator boarding party: once per turn, in a teleport Hit & Run attack roll two dice and apply both results, +1 as Space Marines; in addition to a normal teleport attack. (Fleets p. 96)"},
@@ -189,13 +188,13 @@ export const SPECIAL_WEAPON_RULES = [
    text:"Ion Cannon: functions as a lance in all respects. (Fleets p. 450)"},
   {id:"tau_missile", color:"#59636F", fleet:/TAU/i, wep:/gravitic launcher/i,
    mentions:[/gravitic launcher|tau missile/i],
-   text:"Gravitic Launcher: fires guided Tau missiles; move 20-40 cm, turn 45 degrees before moving, and lose 1 Strength for every 6 rolled after launch. (Fleets pp. 450-451)"},
+   text:"Gravitic Launcher: fires guided Tau missiles; move 20-40 cm, turn 45 degrees before moving, and lose 1 Strength for every 6 rolled after launch. (Fleets pp. 450, 452)"},
   {id:"tau_hook", color:"#00806F", fleet:/TAU|NICASSAR/i, wep:/gravitic hook/i,
    mentions:[/gravitic hook/i],
    text:"Gravitic Hook: its capacity limits the listed transported escorts; they deploy separately and cannot dock during play. (Fleets p. 450)"},
   {id:"tau_manta", color:"#70469A", fleet:/TAU/i, wep:/launch bay/i, range:/manta/i,
    mentions:[/manta|attack craft|launch bay/i],
-   text:"Tau Launch Bay: Barracuda fighters move 25 cm; Manta bombers move 20 cm and have one 4+ resilience save against fighters each Ordnance phase. (Fleets p. 451)"},
+   text:"Tau Launch Bay: Barracuda fighters move 25 cm; Manta bombers move 20 cm and have one 4+ resilience save against fighters each Ordnance phase. (Fleets p. 452)"},
   {id:"lightning_arc", color:"#A96B00", fleet:/NECRON/i, wep:/lightning arc/i,
    mentions:[/lightning arc/i],
    text:"Lightning Arc: weapon battery; all targets count as Closing, holofields cause no right shift, and Firepower may be divided among its fire arcs. (Fleets p. 402)"},
@@ -497,7 +496,7 @@ export const SPECIAL_HULL_RULES = [
   {id:"scion_mark", when:function(sh){ return /^SCION OF PROSPERO/i.test(String(sh.nm || "")); },
    text:"Mark of Tzeentch (included in the cost): the ship gains one re-roll of its own. (Fleets pp. 246, 260)"},
   {id:"terminus_mark", when:function(sh){ return /^TERMINUS EST/i.test(String(sh.nm || "")); },
-   text:"Mark of Nurgle (included in the cost; the extra Hit is in the profile): the ship may not be boarded; Hit & Run attacks still allowed. (Fleets pp. 240, 262; Rulebook p. 91)"},
+   text:"Mark of Nurgle (included in the cost; the extra Hit is in the profile): the ship may not be boarded; Hit & Run attacks still allowed. (Fleets pp. 248, 264; Rulebook p. 91)"},
   /* ---- Planetary defences (Fleets pp. 498-499, Rulebook pp. 100-101) ----
      None of the profile pages 506-517 prints a SPECIAL box of its own
      (p. 516 excepted): the rules are in the chapter's opening pages and in
