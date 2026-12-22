@@ -57,4 +57,24 @@
 .ustat .arms{margin-top:1px}
 .usum{margin-top:3px;font:400 12px/1.4 var(--sans);color:var(--ink-2)}
 .usum b{color:var(--ink);font-weight:600}
+/* The folded summary lives in the header (user 8.11.2026). Narrow: its own
+   line under the name, points and buttons. Wide (the unit is at least
+   760 px): between the name and the points, one line where it fits. */
+.unit.folded{container-type:inline-size}
+.uhead .fsum{order:20;flex:1 1 100%;min-width:0;margin-top:-6px}
+.uhead .fsum:empty{display:none}
+@container (min-width: 760px){
+  .uhead .fsum{order:0;flex:1 1 0;min-width:0;margin-top:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px}
+  .uhead .fsum .ustat{display:contents}
+  .uhead .fsum .ustat .arms{margin:0}
+  .uhead .fsum .usum{margin:0}
+  /* room for it: the type word, the "6 x 20 + 30" sum and the "max" stay in
+     the open unit, the folded line keeps the points */
+  .unit.folded .uhead .ty,.unit.folded .uhead .pts .each,.unit.folded .uhead .pts .maxp{display:none}
+}
+/* Folded, the count is a stepper in the header: - x5 + */
+.uhead .cnt.hstep{padding:0;display:inline-flex;align-items:center}
+.uhead .cnt.hstep button{width:24px;height:24px;color:var(--accent)}
+.uhead .cnt.hstep button[disabled]{color:var(--ink-3);opacity:.45;cursor:default}
+.uhead .cnt.hstep span{border:0;padding:0 2px;min-width:0;font:inherit;color:inherit}
 

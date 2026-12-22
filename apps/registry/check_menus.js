@@ -176,6 +176,53 @@ const SWEEP = `(async () => {
           JSON.stringify(od.malleus) === JSON.stringify(["Inquisitor Lord (Ld 9)", "Ordo Malleus Inquisitor Lord (Ld 10)"]) && od.mpts === 100, od);
     check("no Ordo leaves the Lord alone, and an Ordo picked again finds the same Lord",
           JSON.stringify(od.none) === JSON.stringify(["Inquisitor Lord (Ld 9)"]) && JSON.stringify(od.again) === JSON.stringify(["Inquisitor Lord (Ld 9)", "Ordo Hereticus Inquisitor Lord"]), od);
+    /* Compact, user 8.11.2026: a folded squadron keeps its - n + in the
+       header; the fire ship drone row (Fleets p. 431) is named as one; with
+       room the summary sits on the header line between the name and the
+       points (a lower row), on a phone under them. */
+    const hf = async width => {
+      await cd.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      return JSON.parse(await cd.evaluate(`(async () => {
+        const G = GFR, S = G.appState.S, w = () => new Promise(r => setTimeout(r, 80));
+        const L = G.LISTS.findIndex(x => /Hive Fleet/.test(x.nm)); S.li = L; S.units = []; S.limit = 1500;
+        const list = G.LISTS[L], at = lab => { for (let s = 0; s < list.secs.length; s++) { const e = list.secs[s].ents.findIndex(x => x.l === lab); if (e >= 0) return [s, e]; } };
+        G.addUnit(...at("Escort drone")); G.addUnit(...at("Fire ship (escort drone)"));
+        S.units[0].n = 5; G.appState.FLEET_FOLD = true;
+        /* the sums: five drones with the pyro-acid battery, strength 4 each
+           (Fleets p. 437) = WB 20; the hive ship's three port/starboard
+           launch bay sets of 1 + 1 (p. 432) = BAYS 6, its other weapons left
+           at Option are not counted */
+        const pyro = G.resolveUnit(S.units[0]).options.find(o => /Pyro-acid/.test(o.text));
+        G.setOptState(S.units[0], pyro.index, "take");
+        G.addUnit(...at("Hive ship (Ld 8)"));
+        const hs = S.units[2], hsR = G.resolveUnit(hs);
+        hsR.options.filter(o => /^Port\\/starboard set \\d .*Launch bays/.test(o.text)).forEach(o => G.setOptState(hs, o.index, "take"));
+        G.render(); await w();
+        const sumOf = i => { const c = document.querySelector('#fleet .unit.folded[data-ui="' + i + '"] .fsum .arms').cloneNode(true);
+          c.querySelectorAll(".rng").forEach(x => x.remove()); return [...c.children].map(x => x.textContent.replace(/\\s+/g, "")).join(" "); };
+        const sums = { drones: sumOf(0), hive: sumOf(2) };
+        S.units.splice(2, 1); G.render(); await w();
+        const row = () => document.querySelector('#fleet .unit.folded[data-ui="0"]');
+        const r0 = row(), box = e => e.getBoundingClientRect();
+        const cls = box(r0.querySelector(".cls")), pts = box(r0.querySelector(".pts")), fs = box(r0.querySelector(".fsum"));
+        const out = { same: Math.abs(fs.top - cls.top) < 12 && fs.left < pts.left, below: fs.top >= pts.bottom - 2, h: Math.round(box(r0).height),
+          fire: (document.querySelector('#fleet .unit.folded[data-ui="1"] .cls') || {}).textContent, pts0: G.total(), sums };
+        r0.querySelector(".hstep [data-d='1']").click(); await w();
+        out.up = S.units[0].n; out.pts1 = G.total(); out.still = !!document.querySelector('#fleet .unit.folded[data-ui="0"]');
+        document.querySelector('#fleet .unit.folded[data-ui="0"] .hstep [data-d="-1"]').click(); await w();
+        out.down = S.units[0].n; G.appState.FLEET_FOLD = false; G.render();
+        return JSON.stringify(out);
+      })()`));
+    };
+    const wide = await hf(1600), narrow = await hf(375);
+    check("Compact: the fire ship drone reads as a fire ship", /fire ship/i.test(wide.fire || ""), wide);
+    check("Compact: weapons are the sums of those taken, for the whole squadron (WB 20, BAYS 6)",
+          wide.sums.drones === "WB20" && wide.sums.hive === "BAYS6", wide.sums);
+    /* one more drone with its battery: 10 + 10 pts (Fleets p. 431) */
+    check("Compact: a folded squadron's - n + changes its count and points, and it stays folded",
+          wide.up === 6 && wide.down === 5 && wide.pts1 - wide.pts0 === 20 && wide.still && narrow.up === 6 && narrow.down === 5, { wide, narrow });
+    check("Compact: with room the summary is on the header line, between the name and the points", wide.same && wide.h < 60, wide);
+    check("Compact: at a phone width the summary is under the points", narrow.below, narrow);
   } catch (e) {
     console.log("  FAIL  " + (e && e.stack || e)); fail++;
   } finally {

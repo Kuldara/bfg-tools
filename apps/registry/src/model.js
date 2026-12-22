@@ -123,10 +123,36 @@ export const armLineHTML = (sh, en, list) => {
 /* The same line from a RESOLVED unit's weapons (user 8.11.2026: Compact's
    folded row): an option taken adds or swaps a group, and a weapon left at
    Option or Hide is not on it. */
+/* User 8.11.2026, second round: the folded line is the unit's firepower in
+   sums - every weapon taken (Option and Hide are not), one figure per class,
+   for the whole squadron: six escort drones with a battery of 4 are "WB 24",
+   a hive ship with three port/starboard launch bay sets "BAYS 6". A strength
+   that is a count of numbers ("1 / 1 squadron" = 2, "3 squadrons" = 3) adds
+   up; one that is not (Special, D3+1) cannot, and the class shows "Spec." */
+export function armStrengthSum(txt){
+  const t = String(txt == null ? "" : txt).trim();
+  if(!/^\d+(\s*\/\s*\d+)*(\s*squadrons?)?$/i.test(t)) return null;
+  return (t.match(/\d+/g) || []).reduce((a, x) => a + parseInt(x, 10), 0);
+}
+export function unitArmSums(R){
+  const hulls = R.hulls > 1 ? R.hulls : 1, order = {}, out = [];
+  (DOMAIN.ARM_ORDER || []).forEach((k, i) => { order[k] = i; });
+  (R.weapons || []).filter(w => w.state === "active" && w.a).forEach(w => {
+    const a = w.a, k = DOMAIN.armAbbr(a[0]), v = armStrengthSum(a[2]);
+    let g = out.find(x => x.k === k);
+    if(!g){ g = { k, sum: 0, spec: false, rng: [] }; out.push(g); }
+    if(v == null) g.spec = true; else g.sum += v * hulls;
+    const rr = String(a[1] == null ? "" : a[1]).trim();
+    if(rr && g.rng.indexOf(rr) < 0) g.rng.push(rr);
+  });
+  return out.sort((a, b) => (order[a.k] == null ? 99 : order[a.k]) - (order[b.k] == null ? 99 : order[b.k]));
+}
 export const unitArmLineHTML = R => {
-  const rows = (R.weapons || []).filter(w => w.state !== "offered").map(w => w.a);
-  if(!rows.length) return "";
-  const parts = armGroupParts(DOMAIN.armSummaryRows(rows, 6));
+  const parts = unitArmSums(R).map(g => {
+    const lab = rangeLabel(g.rng);
+    return `<span><b class="${ARM_CLS[g.k] || ""}">${esc(g.k)}</b>${esc(
+      [g.sum ? String(g.sum) : "", g.spec ? "Spec." : ""].filter(Boolean).join(", "))}${lab ? `<i class="rng">${esc(lab)}</i>` : ""}</span>`;
+  });
   return parts.length ? `<span class="arms">${parts.join("")}</span>` : "";
 };
 /* The weapon groups of a summary (DOMAIN.armSummary or armSummaryRows) as

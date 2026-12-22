@@ -938,24 +938,44 @@ export function unitHTML(R, ui, st){
   const each = unitPrice && R.hulls > 1 ? `<span class="each" title="${R.hulls} ships at ${unitPrice} pts each${
     extraPts ? ", " + (extraPts > 0 ? "+" : "") + extraPts + " pts of options and upgrades" : ""}">${R.hulls} × ${unitPrice}${
     extraPts ? (extraPts > 0 ? " + " : " − ") + Math.abs(extraPts) : ""}</span>` : "";
+  /* A row that is the hull with an option already taken names the unit:
+     "Fire Ship (Escort Drone)", not the hull's "Escort Drone" (user
+     8.11.2026: it should read as a fire ship at once, folded or open). */
+  const rowL = R.entry && R.entry.list ? LISTS.find(l => l.nm === R.entry.list) : null;
+  const rowSec = rowL ? rowL.secs.find(x => x.t === R.entry.section) : null;
+  const rowEn = rowSec ? rowSec.ents.find(e => e.l === R.entry.label && e.k !== "up") : null;
+  const clsName = rowEn && rowEn.opton ? rowEn.l : R.className;
+  /* Folded, a squadron or a counted row keeps its - n + in the header, so
+     the count changes without opening the unit (user 8.11.2026). */
+  const cntTip = `${R.hulls} ${R.hulls === 1 ? "ship" : "ships"} in this ${grouped ? "squadron" : "card"}`;
+  const cntMax = counted ? 0 : sqMax;
+  const cntMark = fold === "shut" && (esc_ || counted)
+    ? `<span class="cnt stepper hstep" title="${cntTip}"><button type="button" data-u="${ui}" data-d="-1"${
+        R.hulls <= 1 ? " disabled" : ""} aria-label="One less">−</button><span>×${R.hulls}</span><button type="button" data-u="${ui}" data-d="1"${
+        cntMax ? ` data-max="${cntMax}"` : ""}${cntMax && R.hulls >= cntMax ? " disabled" : ""} aria-label="One more">+</button></span>`
+    : esc_ ? `<span class="cnt" title="${cntTip}">×${R.hulls}</span>` : "";
+  /* Folded, the one-line summary sits in the header: below it on a narrow
+     pane, between the name and the points where there is room (user
+     8.11.2026: lower rows when both panes are side by side). */
+  const fsum = fold === "shut" ? `<div class="fsum">${unitSummaryHTML(R, st)}</div>` : "";
   const head = `<div class="uhead">
       <button type="button" class="grip" data-grip="${ui}" draggable="true" aria-label="Move this unit"
         title="Drag to reorder, or move it a step with the arrow keys">${GRIP}</button>${st.ab && st.ab.send || ""}
-      ${fold ? `<button type="button" class="ufold" data-unfold="${ui}" aria-expanded="${fold === "open"}" aria-label="${foldTip}" title="${foldTip}">${fold === "open" ? "▾" : "▸"}</button><button type="button" class="cls" data-unfold="${ui}" aria-expanded="${fold === "open"}" title="${foldTip}">${esc(title(R.className))}</button>`
-             : `<span class="cls">${esc(title(R.className))}</span>`}${
+      ${fold ? `<button type="button" class="ufold" data-unfold="${ui}" aria-expanded="${fold === "open"}" aria-label="${foldTip}" title="${foldTip}">${fold === "open" ? "▾" : "▸"}</button><button type="button" class="cls" data-unfold="${ui}" aria-expanded="${fold === "open"}" title="${foldTip}">${esc(title(clsName))}</button>`
+             : `<span class="cls">${esc(title(clsName))}</span>`}${
         /* the number of ships, a squadron's second thing to read after its
            class (user 6.11.2026): its own mark, open or folded */
-        esc_ ? `<span class="cnt" title="${R.hulls} ${R.hulls === 1 ? "ship" : "ships"} in this ${grouped ? "squadron" : "card"}">\u00d7${R.hulls}</span>` : ""}${ship ? infoBtnHTML("u:" + ui, "Everything about this ship") : ""}${role}
+        cntMark}${ship ? infoBtnHTML("u:" + ui, "Everything about this ship") : ""}${role}
       ${R.entry && R.entry.badRef ? '<span class="ty" style="color:var(--bad)">source page ref wrong</span>' : ""}
       <span class="ty">${st.ab && st.ab.tag ? esc(st.ab.tag) + " " : ""}${esc(ship && st.ab && st.ab.tag ? String(R.stats.type).toLowerCase() : ship ? R.stats.type
         : R.kind === "commander" ? "commander"
         : R.defence ? (R.defence.ground ? "low orbit defence" : "high orbit defence")
-        : "fleet option")}${grouped && !(st.ab && st.ab.tag) ? " squadron" : ""}</span>
+        : "fleet option")}${grouped && !(st.ab && st.ab.tag) ? " squadron" : ""}</span>${fsum}
       <span class="pts">${R.points} pts${each}${
         R.maxPoints > R.points ? `<span class="maxp">max ${R.maxPoints}</span>` : ""}</span>
       <span class="uacts">${R.kind !== "commander" && !counted ? `<button type="button" class="dup" data-dup="${ui}" aria-label="Add a copy of this unit" title="Add a copy after it: the same options, upgrades and ship count, without the names">+</button>` : ""}<button class="del" data-del="${ui}" title="Remove this unit">Remove</button></span>
     </div>`;
-  if(fold === "shut") return `<div class="unit folded${st.lst ? " borrowed" : ""}" data-ui="${ui}">${head}${unitSummaryHTML(R, st)}${issuesHTML(R)}</div>`;
+  if(fold === "shut") return `<div class="unit folded${st.lst ? " borrowed" : ""}" data-ui="${ui}">${head}${issuesHTML(R)}</div>`;
   return `<div class="unit${st.lst ? " borrowed" : ""}" data-ui="${ui}">
     ${head}
     <div class="uctl">
