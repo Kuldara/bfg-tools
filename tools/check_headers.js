@@ -23,9 +23,9 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".json": "applic
 const SITES = {
   registry: { pages: ["/", "/play/Gothic%20Fleet%20Play.html", "/send/index.html"] },
   scenarios: { pages: ["/"], walk: `(async () => { location.hash = "#/s/" + SL.SC[0].id; await new Promise(r => setTimeout(r, 400));
-    for (const t of ["setup", "play", "result"]) { const a = document.querySelector('[href$="/' + t + '"]'); if (a) { a.click(); await new Promise(r => setTimeout(r, 200)); } } return true; })()` },
-  boarding: { pages: ["/"], walk: `(async () => { const b = document.querySelector("[data-dice]") || document.querySelector("button"); if (b) b.click(); await new Promise(r => setTimeout(r, 300)); return true; })()` },
-  terrain: { pages: ["/"], walk: `(async () => { const b = [...document.querySelectorAll("button")].find(x => /roll/i.test(x.textContent)); if (b) b.click(); await new Promise(r => setTimeout(r, 400)); return true; })()` },
+    for (const t of ["setup", "play", "result"]) { const a = document.querySelector('[href$="/' + t + '"]'); if (!a) throw new Error("no " + t + " tab"); a.click(); await new Promise(r => setTimeout(r, 200)); } return true; })()` },
+  boarding: { pages: ["/"], walk: `(async () => { const b = document.querySelector("[data-dice]") || document.querySelector("button"); if (!b) throw new Error("no dice button"); b.click(); await new Promise(r => setTimeout(r, 300)); return true; })()` },
+  terrain: { pages: ["/"], walk: `(async () => { const b = [...document.querySelectorAll("button")].find(x => /roll/i.test(x.textContent)); if (!b) throw new Error("no Roll button"); b.click(); await new Promise(r => setTimeout(r, 400)); return true; })()` },
   almanac: { pages: ["/"] },
 };
 

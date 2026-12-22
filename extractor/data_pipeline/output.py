@@ -14,9 +14,16 @@ from .page_refs import v
 from .profile_types import x
 from .races import check_races, check_ship_types
 from .row_classes import k
-from .section_guard import lists_out, stamp_section_names, stat
+from .section_guard import _ROW_COUNT, check_row_refs, lists_out, stamp_section_names, stat
 from .section_kinds import _refs, check_section_kinds, data, missing
 from .ships import ships
+for _Lr in lists_out:
+    check_row_refs(_Lr["secs"], _Lr["nm"])
+_ROW_REFS = [(_Lr["nm"], copy.deepcopy(_Lr["secs"])) for _Lr in lists_out] if "--prove-guard" in sys.argv else []
+for _Lr in lists_out:
+    for _sr2 in _Lr["secs"]:
+        for _er in _sr2["ents"]:
+            _er.pop("at_l", None)
 io.open(_OUT, "w", encoding="utf-8", newline="\n").write(
     json.dumps(data, ensure_ascii=True, separators=(",", ":")))
 
@@ -25,6 +32,7 @@ print("rules:", {k: v for k, v in stat.items() if k != "text"},
       " enforceable in total", sum(v for k, v in stat.items() if k != "text"))
 print("rule sentences to show:", stat["text"])
 print("missing profile pages:", missing)
+print("row references %d, all to the row they name" % _ROW_COUNT[0])
 print("bfg_data.json %.0f kB" % (os.path.getsize(_OUT) / 1024))
 
 # --- proof that the guard turns red ----------------------------------------
@@ -49,6 +57,22 @@ if "--prove-guard" in sys.argv:
     assert not _silent, ("a section shift did not fail the guard: %s" % _silent)
     print("GUARD: a section shift fails the build on %d/%d lists"
           % (len(lists_out) - len(survived), len(lists_out)))
+
+    # A row put in front of a target must fail every list that has a reference.
+    _n = 0
+    for _nm, _secs in _ROW_REFS:
+        _to = [x for sec in _secs for e in sec["ents"] for x in (e.get("at") or [])]
+        if not _to:
+            continue
+        _secs[_to[0][0]]["ents"].insert(0, dict(l="INSERTED ROW"))
+        try:
+            check_row_refs(_secs, "proof: " + _nm)
+        except AssertionError:
+            _n += 1
+            continue
+        raise SystemExit("GUARD: a row shift did not fail the build on " + _nm)
+    assert _n, "no list has a row reference to prove"
+    print("GUARD: a row shift fails the build on all %d lists with row references" % _n)
 
     # The race and type tables: the same test. One row is removed at a time and
     # the guard is required to notice the gap.

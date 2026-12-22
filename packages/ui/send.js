@@ -6,8 +6,8 @@
    receiving page asks, the fleets pass through, nothing is stored there.
 
    Who may open a socket: only apps/registry/send/ (its own page and its own
-   Content-Security-Policy). The builder's page keeps connect-src 'none', so the
-   sheet shows that page in a frame and hands it the fleets by postMessage.
+   Content-Security-Policy). The builder's page may connect only to the visitor
+   count's address, so the sheet shows that page in a frame and hands it the fleets by postMessage.
    Without the page (the one-file builder, no network) the sheet draws the same
    panel in place, without a code: the fleet's own link as a QR code when it
    fits, and the file. The relay's address is not in this module.

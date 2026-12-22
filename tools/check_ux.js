@@ -35,10 +35,12 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const FLOOR = 11;
 const CLS_MAX = 0.1;
 
-/* helpers the walks share, as page script */
-const CLICK = `const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const click = async (sel, re) => { const b = [...document.querySelectorAll(sel)].find(e => e.checkVisibility() && (!re || re.test(e.textContent))); if (b) { b.click(); await sleep(350); } return !!b; };`;
-const walk = body => `(async () => { ${CLICK} ${body}; return true; })()`;
+/* helpers the walks share, as page script. A walk returns what it could not
+   find: a renamed button would otherwise leave the walk on the screen before,
+   which passes in its place. */
+const CLICK = `const missed = []; const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const click = async (sel, re) => { const b = [...document.querySelectorAll(sel)].find(e => e.checkVisibility() && (!re || re.test(e.textContent))); if (b) { b.click(); await sleep(350); } else missed.push(sel + (re ? " " + re : "")); return !!b; };`;
+const walk = body => `(async () => { ${CLICK} ${body}; return missed; })()`;
 
 /* page: the path under dist/. states: what to look at, in order; each is a
    name and the script that brings the page there from the state before it.
@@ -46,7 +48,7 @@ const walk = body => `(async () => { ${CLICK} ${body}; return true; })()`;
 const PAGES = [
   { id: "registry", path: "/registry/", states: [
     ["empty", ""],
-    ["a fleet", walk(`for (const i of [0, 12, 13, 14, 30]) { const b = [...document.querySelectorAll("button.add")][i]; if (b) { b.click(); await sleep(120); } }`)],
+    ["a fleet", walk(`for (const i of [0, 12, 13, 14, 30]) { const b = [...document.querySelectorAll("button.add")][i]; if (b) { b.click(); await sleep(120); } else missed.push("button.add " + i); }`)],
     /* the in-page help (packages/ui/help.js): its strip with the ring, then
        its panel. The panel last: it ends the strip, which would otherwise
        follow to the play page below. (The wait: the points delta of the fleet
@@ -61,9 +63,11 @@ const PAGES = [
     ["set-up", walk(`await click("button.frow")`)],
     ["help, the steps", walk(`await click(".top [data-help-open]")`)],
     ["game", walk(`await click("#bfghelp .bfgh-x"); await click("button", /^\\s*Roll Ld/); await click("button", /^\\s*Start the game/)`)],
-    ["hits and brace", walk(`await click("button.hit"); await click("button.hit"); await click("button.brace")`)],
+    /* Brace is on the cards when special orders are tracked (off at first) */
+    ["hits and brace", walk(`GFP.OPT.orders = true; GFP.render(); await click("button.hit"); await click("button.hit"); await click("button.brace")`)],
     ["help, a part of a card", walk(`GFP.HELP.open("explain"); await sleep(200); await click(".row .name")`)],
-    ["a ship's sheet", walk(`await click("#bfghelp .bfgh-x"); await click("button", /^\\s*Crit/)`)],
+    ["a critical", walk(`await click("#bfghelp .bfgh-x"); await click("button", /^\\s*Crit/)`)],
+    ["a ship's sheet", walk(`await click(".row .name")`)],
     /* the first screen with a game in progress: Play's own colour on its card */
     ["the fleets, a game in progress", walk(`await click("button", /^\\s*Back to the fleet/); await click("button.tool", /Menu/); await click("button", /^\\s*New game/)`)],
   ] },
@@ -225,7 +229,9 @@ const SHIFTS = `window.__cls = 0; try { new PerformanceObserver(l => { for (cons
           if (cls > CLS_MAX) failures.push(`${p.id} (${scheme}): the page jumps while it loads, layout shift ${cls.toFixed(3)} > ${CLS_MAX}`);
           if (VERBOSE) console.log(`${p.id} ${scheme}: layout shift ${cls.toFixed(3)}`);
           for (const [name, script, opts = {}] of p.states) {
-            if (script) { await c.evaluate(script); await sleep(400); }
+            const missed = script ? await c.evaluate(script) : null;
+            if (script) await sleep(400);
+            if (Array.isArray(missed)) for (const m of missed) failures.push(`${p.id}, ${name} (${scheme}): the walk found no ${m}, so this state was not reached`);
             const a = await c.evaluate(`(${audit})(${FLOOR}, ${JSON.stringify(opts.small || [])})`);
             checked++;
             const at = `${p.id}, ${name} (${scheme})`;

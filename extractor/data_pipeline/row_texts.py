@@ -231,6 +231,7 @@ for Lx in lists_out:
         for e in s["ents"]:
             if e.get("k") == "up" and re.search(r"extra re-roll", str(e["l"]), re.I):
                 e["at"] = _cmds
+                e["at_l"] = [s["ents"][_ei]["l"] for _si2, _ei in _cmds]
                 _gk_rr += 1
 assert _gk_rr == 1, "Grey Knights: 1 extra re-roll row expected, found %d" % _gk_rr
 
@@ -360,6 +361,7 @@ for Lx in lists_out:
         assert not any(e["l"] == _lab for e in _sec["ents"]), "%s: %s already exists" % (Lx["nm"], _lab)
         _row = dict(_tb_tpl[0])
         _row.pop("at", None)
+        _row.pop("at_l", None)
         _row.update(l=_lab, p=_p, cond=_cond, src_page=22)
         _sec["ents"].append(_row)
         _tb_log.append("%s: %s %d" % (Lx["nm"], _lab, _p))
@@ -438,7 +440,7 @@ for Lx in lists_out:
     for _lab, _p, _cond in _add:
         assert not any(e["l"] == _lab for e in _sec["ents"]), "%s: %s already exists" % (Lx["nm"], _lab)
         _row = dict(_tb_tpl[0])
-        for _k in ("at", "per"):
+        for _k in ("at", "at_l", "per"):
             _row.pop(_k, None)
         _row.update(l=_lab, p=_p, cond=_cond, src_page=19, desc=_ST_DESC,
                     nt="One roll on the Special Torpedoes table.")

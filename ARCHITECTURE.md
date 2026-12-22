@@ -1,8 +1,9 @@
 # Architecture
 
 Five static web tools for Battlefleet Gothic: Remastered, plus Play, the phone
-companion of the Registry. Each is one HTML file that works offline; there is no
-server code anywhere. This page is the map: what is where and how it fits
+companion of the Registry. Each is one HTML file that works offline. The only
+server code is a small relay (`services/relay`) that passes messages between two
+devices and stores nothing. This page is the map: what is where and how it fits
 together. The rules of work are in [AGENTS.md](AGENTS.md), and the decisions
 behind this layout are in [docs/adr/](docs/adr/).
 
@@ -52,6 +53,7 @@ behind this layout are in [docs/adr/](docs/adr/).
 | `packages/rules` | the rules engine: pure functions that resolve a fleet and its units, price them and check legality | ES modules in `src/`, built into `domain.js` (UMD) for the apps, Node and the simulator |
 | `packages/ui` | code and assets the apps share | ES modules, CSS |
 | `packages/battlezone` | the terrain core shared by the generator and the library | ES module (the library gets it as a namespace) |
+| `services/relay` | the Cloudflare Worker behind Play's opponent link and Send: rooms with a four-letter code ([ADR 0007](docs/adr/0007-play-relay.md)); published on its own, `npm run publish:relay` | ES module |
 | `data` | the ship data and its contract | JSON |
 | `reference` | what was read from the books by hand: list rules, golden test cases, commanders, option effects | JSON |
 | `extractor` | Python that turns the books into data, and the checks that compare data with books | Python |
@@ -82,29 +84,69 @@ Every script gets a content hash (`?v=…`) so a browser never runs an old copy.
 
 ## The Registry, inside
 
-`apps/registry/src/` (the order in `index.js` is the order the page ran them
-when it was one script):
+`apps/registry/src/`. `tools/lib/architecture.test.js` fails when a module of the
+Registry or Play is missing from these tables.
 
 | Module | Does |
 |---|---|
 | `boot.js` | version, `$` |
 | `state.js` | `appState`: the open fleet (`S`) and the page state several modules set |
+| `index.js` | the bundle's entry: every module, and what the tests reach |
 | `format.js` | crit icons, weapon classes, damage-model lines for the card |
 | `save.js` | the saved document (docs: `SAVE_SCHEMA`), load, the per-list stash |
 | `model.js` | the open list and its rows, options, upgrades, points, switching lists |
 | `validation.js` | fleet resolution for the legality panel |
 | `warlords.js` | Da Ork Clanz: Warlords, skwadrons, clans |
+| `commandeered.js`, `refit-tables.js` | Blood Axe: commandeered escorts into a tiddla, the refit table a Warlord's ship rolls on |
+| `mixed.js`, `mixed-card.js`, `merge.js` | mixed escort squadrons: filling one, its printed card, putting two units into one squadron |
+| `aboard-ship.js` | what a commander brings to the ship he is aboard, shown on the ship |
 | `view.js` | everything drawn on screen: top bar, catalogue, fleet, checks |
 | `card-model.js`, `cards.js` | the resolved unit (`resolveUnit`) and the printed ship card |
 | `star-fort-cards.js`, `rule-card.js` | star forts (two cards) and rule-only units (mines) |
 | `print.js`, `download-editable.js` | print setup, the sheet, the roster, the editable HTML |
-| `fleet-files.js`, `saved-fleets.js` | fleet files and the named library |
-| `phone.js`, `panels.js` | the "to phone" panel, placing drop-down panels |
+| `info.js` | the "i" of a class: its card in a popup |
+| `fleet-files.js`, `saved-fleets.js`, `saved-list.js` | fleet files, the named library and its list (search, sort, groups) |
+| `link-dialog.js` | a fleet from a link: open it in this tab or save it |
+| `phone.js`, `panels.js` | opening the Send sheet (`packages/ui/send.js`), placing drop-down panels |
+| `play-entry.js` | the way into Play: the Play button and the row of the game in progress |
+| `help.js` | the builder's in-page help |
+| `wire.js` | the list menu |
 | `main.js` | wiring the page's controls, then the first render |
 
 The rules themselves are not here: `packages/rules` (`src/`, built into `domain.js`) resolves an
 *intent* (which ship, which options) against the catalog into a resolved unit and
 a resolved fleet, with every issue listed. The page renders what it returns.
+
+## Play, inside
+
+Play is built into the Registry's site (`dist/registry/play/`) and shares its
+browser storage: it reads the builder's working save and its named library, and
+adds the fleets it receives to that library. It carries a copy of Boarding
+Actions for its Board button (`play/boarding.html`), so releasing Boarding
+releases the Registry's site too (`tools/publish.js`). Each page has its own
+service worker with its own caches (`gfr-`, `gfp-`) on the one origin.
+
+`apps/play/rules.js` is what the rulebook derives during a game (crippled,
+halved, the Leadership rolled against), without a page. `apps/play/src/`:
+
+| Module | Does |
+|---|---|
+| `index.js`, `state.js`, `helpers.js` | the bundle's entry, `appState`, small shared functions |
+| `boot.js` | the first draw: what the address asks for, or where the page was |
+| `storage.js` | the storage keys, tracking options |
+| `fleet-document.js` | the fleet documents: reading them, resolving one into units |
+| `game-state.js` | the game record: new, saved, resumed, squadrons |
+| `derived.js` | what follows from the record: names, Leadership, re-rolls |
+| `setup.js` | what the page reads from the rules engine |
+| `render.js` | everything drawn on screen |
+| `actions.js`, `events.js` | what a tap does; listening for taps |
+| `ship-actions.js`, `repair.js` | a ship's Actions and Repair |
+| `vp.js` | victory points and the what-ifs |
+| `reorder.js` | the player's own order of the cards |
+| `share.js` | fleets by link, code or file into the builder's library |
+| `peer.js` | the opponent's fleet over the relay |
+| `board.js` | the Board button: Boarding Actions with the ship on it. It imports `apps/boarding/src/play-link.js`, the one import between apps (its header says why) |
+| `help.js` | Play's in-page help and the parts of a card |
 
 ## Testing
 
@@ -116,7 +158,7 @@ gives one verdict:
 | data | rebuilds `data/bfg_data.json` and requires it unchanged; schema; reference checks; option effects |
 | rules | `domain.js` is what `src/` makes, `test_domain.js` (5 700 assertions), symmetry |
 | registry | golden cases read from the book (414 units, 238 fleets) on every surface: price, profile, card, fleet view, save round trip; validator, upgrades, saving, save fuzzing, card structure, printed cards, random fleets, print layout in Chrome, the editable sheet in Chrome, a UI walk-through in Chrome |
-| play | rules and a smoke test of the built page |
+| play | rules and a smoke test of the built page, the way in from the builder, fleets into Boarding, and in Chrome the card order, Board, Repair, Actions, Mob Rule and every class's card at phone width |
 | boarding | engine, fuzzing, seeded random walks through the page in Chrome |
 | scenarios | bookkeeping, sizes, terrain (with the generator's fingerprints), map measurements, the front page, and the in-page tests (every view, every map's labels, content) in Chrome |
 
@@ -128,9 +170,10 @@ Verdicts: **PASS**, **WORK LEFT** (a planned gap is open: nothing is broken),
 
 ## Releasing
 
-The owner publishes from their machine: `npm run publish -- <app>` deploys
-`dist/<app>` to its Cloudflare Worker (static assets only) and checks the live
-page against the build. The Release workflow, started by hand from main
+The owner publishes from their machine: `npm run publish -- <app>` builds this
+commit (it must be on origin/main), deploys `dist/<app>` to its Cloudflare Worker
+(static assets only) and checks the live pages against the build. Boarding takes
+the Registry's site with it: Play has a copy inside. The Release workflow, started by hand from main
 (`gh workflow run release.yml --ref main`), tests and refreshes the GitHub Pages
 mirror. A tag `<app>-v<version>` would do both in CI once the repository has the
 Cloudflare secrets and the github-pages environment allows tags

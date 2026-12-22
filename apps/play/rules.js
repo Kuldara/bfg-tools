@@ -11,7 +11,7 @@
    one die it rolls is asked for - the Leadership and the upgrades rolled
    before the game (d6, ldPlan; user 31.10.2026, RULINGS.md T44) - and its
    result stays the player's to change. Every rule carries its page in Battlefleet Gothic: Remastered
-   Rulebook v1.10 (7 May 2024), the project's only authority (AGENTS.md 1).
+   Rulebook v1.11 (the authorities: AGENTS.md 1).
 
    No DOM, no storage, no global state; require()d by test_play.js and
    bundled into the page by build.js. ASCII only. */

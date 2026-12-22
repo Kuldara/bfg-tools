@@ -11,12 +11,14 @@ import swaps, copy
 from .inputs import L, OPT_EFFECTS, SHIP_FL_FIX, _FL_FIXED, _HERE, _OPT_EFFECT_HITS, _nkey, collections, copy, io, json, os, re, upgrades
 from .page_refs import Lx, _pg, _sh, _sr, e, k, sec, t, w
 from .rule_detectors import DROP_SECS, ENTRY_ADDS, ENTRY_LIMITS, HEAD_IS_SQUADRON, LORE_SECTIONS, PRICE_HEAD, RULE_PICKS, _HEAD_SQ_USED, pick_secs
-from .section_guard import _INHERITED, _OWN_HITS, _OWN_REOWNED, _PICKS_OK, a, check_section_names, fx, i, keep, lists_out, m, own, r, raw_pages, raw_rules, s, secs, x
+from .section_guard import _INHERITED, _OWN_HITS, _OWN_REOWNED, _PICKS_OK, a, check_section_names, fx, i, keep, lists_out, m, own, r, raw_pages, raw_rules, s, secs, stamp_row_refs, x
 from .ships import _TURNS_FIXED, o, ships
 from .weapon_menu import _r, _rows
 # Classifying rows into units and upgrades, and adding the priced upgrades left
 # in the book's body text as choosable rows.
 up_added, up_skipped, up_warn = upgrades.annotate(lists_out, raw_rules, raw_pages)
+
+stamp_row_refs(lists_out)
 
 print("upgrade rows added from prose: %d, source sentence did not match: %d"
       % (up_added, up_skipped))

@@ -16,11 +16,13 @@ Registry's).
 
 ## How it gets a fleet
 
-- On the same site as the Registry it reads the builder's saves directly
+- On the same site as the Registry it reads the fleets the builder is editing
   (`gothic-fleet-registry-v1`), and never writes them.
-- From another device: the Registry's **to phone** (a link or a QR code), a fleet
-  file (**Open a fleet file**) or pasted text. Those go into Play's own list,
-  `gothic-fleet-play-linked`.
+- The saved fleets are one list with the builder's, its named library
+  (`gothic-fleet-registry-saves-v1`, `apps/registry/docs/save-format.md`). A fleet
+  from another device (**Receive**, a link, a fleet file) is added there. Play
+  writes only new saves; renaming and deleting are the builder's. Its own list of
+  1.-3.11.2026 (`gothic-fleet-play-linked`) is moved in once.
 - The game state is kept in `gothic-fleet-play-v1`, bound to a fingerprint of the
   roster, so a changed fleet does not inherit another fleet's damage.
 

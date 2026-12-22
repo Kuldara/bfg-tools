@@ -4,7 +4,8 @@
 
 Free fan-made browser tools for **Battlefleet Gothic**, built on the BFG: Remastered
 rules (Rulebook v1.11, Fleets Book WiP v0.40 and the Collected FAQ 2026). Every tool
-is a static page: no accounts, no server code, nothing fetched from anywhere else.
+is a static page: no accounts, nothing stored on a server. Sending a fleet to another
+device and seeing the opponent's fleet in Play go through a small relay that keeps nothing.
 
 | Tool | What it does | Live | Mirror | Source |
 |---|---|---|---|---|

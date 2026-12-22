@@ -126,7 +126,7 @@ for _nm in _INQ_HOSTS:
         # as on the Inquisition list; the target is the Lord's row (index 0). At the end,
         # so that old saves' rows keep their indexes.
         dict(l="One extra re-roll", r=None, p=25, src_page=148, a=1, u=1, mx=None,
-             nt=None, prose=1, k="up", grp="rr", at=[[_i, 0]], rr=1),
+             nt=None, prose=1, k="up", grp="rr", at=[[_i, 0]], at_l=["Inquisitor Lord (Ld 9)"], rr=1),
     ]
     _rules = [
         dict(kind="allowed_at", points=750, ok=True, sec=[_i],
@@ -322,7 +322,7 @@ def _ordo_sec(src, title, mx_row, at):
     ents = [row]
     if title == _OX_T:
         ents.append(dict(l="Choose the Xenotech refit instead of rolling", r=None, p=5, a=1, u=1,
-                         mx=None, nt=None, prose=1, src_page=151, k="up", at=[[at, 0]]))
+                         mx=None, nt=None, prose=1, src_page=151, k="up", at=[[at, 0]], at_l=[row["l"]]))
     return dict(t=title, text=[_OM_EMBARK] + list(src["text"]),
                 own=[row["l"]] + list(src["own"]), notes=[], ents=ents, rules=[])
 _ORDO_HOSTS = _INQ_HOSTS

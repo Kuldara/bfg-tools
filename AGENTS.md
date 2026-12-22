@@ -203,8 +203,7 @@ targets: controls get 44 px under `@media (pointer: coarse)`, either as their
 size or as a `::after` hit area, and fields are 16 px there (iOS zooms into
 smaller ones).
 
-**In-page help** (every page of the site has a `?`, 8.12.2026; not on `main`
-yet): `packages/ui/help.js` is the panel, the "Show me" strip with its ring,
+**In-page help** (every page of the site has a `?`, 8.12.2026): `packages/ui/help.js` is the panel, the "Show me" strip with its ring,
 and the explain mode (`packages/ui/README.md` has the shape of a step). The
 topics are data: `packages/ui/help-topics.js` for the Registry and Play (the
 strip follows the player from one to the other), `apps/<app>/src/help.js` for

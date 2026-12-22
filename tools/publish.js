@@ -16,15 +16,17 @@
    routes. workers.dev and preview URLs stay off: when the keys are missing,
    Wrangler turns workers.dev on.
 
-   After the upload the live index.html is fetched and compared with the local
-   one, byte for byte.
+   It builds first: dist/ may be from another branch or another session, and
+   what goes out must be this commit. After the upload the live pages are
+   fetched and compared with the local ones, byte for byte.
 
-   From a developer machine (not in CI) it first refuses two things, because
-   either would put on the live site something that is not the newest
-   committed work: uncommitted changes, and a checkout that lacks commits
-   origin/main has (a cloud session or another machine released newer work;
-   pull first). --skip-checks skips both, for an emergency. This replaces the
-   old pipeline's mirror guard (peilivahti.py, 25.10.2026). */
+   From a developer machine (not in CI) it first refuses anything that would
+   put on the live site something else than the newest work on GitHub:
+   uncommitted changes and new files, commits that are not pushed, and a
+   checkout that lacks commits origin/main has (a cloud session or another
+   machine released newer work; pull first). --skip-checks skips these, for an
+   emergency. This replaces the old pipeline's mirror guard (peilivahti.py,
+   25.10.2026). */
 "use strict";
 const { spawnSync } = require("child_process");
 const fs = require("fs"), path = require("path"), os = require("os");
@@ -38,9 +40,9 @@ function git(args) {
 /* Returns a list of reasons not to publish from this checkout (empty = go). */
 function checkoutProblems() {
   const problems = [];
-  const dirty = git(["status", "--porcelain", "--untracked-files=no"]);
+  const dirty = git(["status", "--porcelain", "--untracked-files=normal"]);
   if (!dirty.ok) return ["git status failed: " + dirty.err];
-  if (dirty.out) problems.push("uncommitted changes; commit them first:\n" + dirty.out.split("\n").slice(0, 10).map(l => "    " + l).join("\n"));
+  if (dirty.out) problems.push("uncommitted changes or new files; commit them first:\n" + dirty.out.split("\n").slice(0, 10).map(l => "    " + l).join("\n"));
   if (!git(["remote", "get-url", "origin"]).ok) {
     console.log("note: no remote 'origin', so newer released work cannot be checked");
     return problems;
@@ -52,6 +54,9 @@ function checkoutProblems() {
     problems.push("origin/main has commits this checkout does not have; pull first:\n" +
       missing.split("\n").slice(0, 10).map(l => "    " + l).join("\n"));
   }
+  const ahead = git(["log", "--oneline", "origin/main..HEAD"]).out;
+  if (ahead) problems.push("commits that are not on origin/main; push them first:\n" +
+    ahead.split("\n").slice(0, 10).map(l => "    " + l).join("\n"));
   return problems;
 }
 
@@ -59,6 +64,16 @@ function checkoutProblems() {
 const SITES = { registry: "registry", boarding: "boarding", terrain: "terrain", scenarios: "scenarios", almanac: "almanac" };
 /* Play lives inside the Registry's site (/play/): releasing Play deploys the Registry. */
 const ALIASES = { play: "registry" };
+/* A site that carries another app's page: Play's Board button opens Boarding
+   from play/boarding.html, so Boarding alone would leave the old engine there. */
+const ALSO = { boarding: ["registry"] };
+/* the pages compared after an upload, besides index.html */
+const PAGES = { registry: ["play/Gothic Fleet Play.html", "play/boarding.html"] };
+function sitesFor(argv) {
+  if (argv.includes("--all")) return Object.keys(SITES);
+  const ids = argv.filter(a => !a.startsWith("-")).map(a => ALIASES[a] || a);
+  return [...new Set(ids.concat(...ids.map(a => ALSO[a] || [])))];
+}
 const COMPATIBILITY_DATE = "2026-10-18";
 
 function config(app) {
@@ -77,7 +92,7 @@ function copyTree(src, dst) {
   }
 }
 
-async function verify(app, local) {
+async function verify(url, local) {
   /* Cloudflare Web Analytics, when it is switched on for the zone, adds its
      beacon script to HTML responses; that is not a difference in the app. */
   const beacon = /<script[^>]*cloudflareinsights[^>]*>\s*<\/script>\s*/g;
@@ -85,7 +100,7 @@ async function verify(app, local) {
      on 26.10.2026 two of five sites took longer than 20 s, so up to a minute */
   for (let i = 0; i < 12; i++) {
     try {
-      const r = await fetch(app.url + "/?v=" + Date.now(), { headers: { "Cache-Control": "no-cache" } });
+      const r = await fetch(url + "?v=" + Date.now(), { headers: { "Cache-Control": "no-cache" } });
       const got = Buffer.from(await r.arrayBuffer());
       if (got.equals(local) || got.toString("utf8").replace(beacon, "") === local.toString("utf8")) return true;
     } catch (e) { /* network hiccup: try again */ }
@@ -94,10 +109,10 @@ async function verify(app, local) {
   return false;
 }
 
-(async () => {
+async function main() {
   const argv = process.argv.slice(2);
   const DRY = argv.includes("--dry-run");
-  const ids = [...new Set(argv.includes("--all") ? Object.keys(SITES) : argv.filter(a => !a.startsWith("-")).map(a => ALIASES[a] || a))];
+  const ids = sitesFor(argv);
   if (!ids.length) { console.error("which apps? " + Object.keys(SITES).join(", ") + " or --all"); process.exit(2); }
   if (!process.env.GITHUB_ACTIONS && !argv.includes("--skip-checks")) {
     const problems = checkoutProblems();
@@ -106,9 +121,12 @@ async function verify(app, local) {
       process.exit(1);
     }
   }
+  for (const id of ids) if (!SITES[id]) { console.error("unknown app: " + id); process.exit(2); }
+  const b = spawnSync(process.execPath, [path.join(__dirname, "build.js")], { cwd: kit.REPO, encoding: "utf8" });
+  if (b.status !== 0) { console.error("not publishing: the build failed\n" + (b.stdout || "") + (b.stderr || "")); process.exit(1); }
+  console.log("built " + git(["log", "-1", "--format=%h %s"]).out);
   const failed = [];
   for (const id of ids) {
-    if (!SITES[id]) { console.error("unknown app: " + id); process.exit(2); }
     const app = require(path.join(kit.REPO, "apps", id, "app.json"));
     const dist = path.join(kit.DIST, SITES[id]);
     if (!fs.existsSync(path.join(dist, "index.html"))) { console.error(id + ": dist is empty, run npm run build"); process.exit(1); }
@@ -126,9 +144,15 @@ async function verify(app, local) {
     const r = spawnSync("npx", ["--yes", "wrangler@4", "deploy", "--config", path.join(stage, "wrangler.json"),
       "--message", "bfg-tools " + (process.env.GITHUB_REF_NAME || "local")].map(arg), { cwd: stage, stdio: "inherit", shell: win });
     if (r.status !== 0) { failed.push(id); continue; }
-    const ok = await verify(app, fs.readFileSync(path.join(dist, "index.html")));
-    console.log(`${id}: ${ok ? "live index.html matches the build" : "LIVE PAGE DIFFERS from the build"}`);
-    if (!ok) failed.push(id);
+    for (const page of ["index.html"].concat(PAGES[id] || [])) {
+      const url = app.url + "/" + (page === "index.html" ? "" : encodeURI(page));
+      const ok = await verify(url, fs.readFileSync(path.join(dist, page)));
+      console.log(`${id}: ${page} ${ok ? "live matches the build" : "LIVE PAGE DIFFERS from the build"}`);
+      if (!ok && !failed.includes(id)) failed.push(id);
+    }
   }
   if (failed.length) { console.error("failed: " + failed.join(", ")); process.exit(1); }
-})();
+}
+
+module.exports = { sitesFor };
+if (require.main === module) main();

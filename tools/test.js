@@ -68,6 +68,7 @@ const STEPS = [
   ["play",      "ship Actions (Chrome)",   ["node", "apps/play/check_actions.js"], { slow: true }],
   ["play",      "Young Gunz, Mob Rule (Chrome)", ["node", "apps/play/check_mob.js"], { slow: true }],
   ["play",      "every class's card at phone width (Chrome)", ["node", "apps/play/check_cards.js"], { slow: true }],
+  ["boarding",  "ships.json is current",   [PY, "apps/boarding/build_ships.py"], { reproducible: "apps/boarding/src/ships.json" }],
   ["boarding",  "engine",                  ["node", "apps/boarding/test_engine.js"]],
   ["boarding",  "fuzz",                    ["node", "apps/boarding/test_fuzz.js"]],
   ["boarding",  "page walks (Chrome)",     ["node", "apps/boarding/test_page.js"], { slow: true }],
@@ -85,6 +86,7 @@ const STEPS = [
   ["books",     "data vs Fleets PDF",      [PY, "extractor/audit.py"], { books: true }],
   ["books",     "quoted sentences",        [PY, "extractor/check_quotes.py"], { books: true }],
   ["books",     "page references",         [PY, "extractor/check_pages.py"], { books: true }],
+  ["books",     "card texts' pages",       [PY, "extractor/check_card_pages.py"], { books: true }],
   ["books",     "scenario page refs",      [PY, "apps/scenarios/tests/page_audit.py"], { books: true }],
 ];
 

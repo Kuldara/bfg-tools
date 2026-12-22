@@ -6,7 +6,10 @@ Code and assets more than one app uses. Import it; never copy it.
 |---|---|---|
 | `catalog.js` | `DATA`, `SHIPS`, `LISTS` from the page's `<script id="bfgdata">` | Registry, Play |
 | `format.js` | faction colours, the card's short forms (armour, range, shields), the arc glyph, HTML escaping, point labels, the list line | Registry, Play |
-| `saved-fleet.js` | `resolveSaved`: a saved fleet document back to units (names first, indexes as fallback) | Registry, Play |
+| `saved-fleet.js` | `resolveSaved`: a saved fleet document back to units (names first, indexes as fallback); `fleetKey`: when two documents are the same fleet | Registry, Play |
+| `send.js` | Send: the sheet with a code and a QR code (the relay), one fleet's link, the file | Registry, Play |
+| `pregame-tables.js` | the tables rolled before a game (refits, crew skills, gifts), read from the books | Registry, Play |
+| `celestial.js` | celestial phenomena in short, for the pages that name them | Play, Scenario Library |
 | `share-link.js` | a fleet as a link (`#fleet=`, deflated base64url) and back | Registry, Play |
 | `qr.js` | a QR code encoder (no dependency) and the full-screen QR layer | Registry, Play |
 | `play-game.js` | Play's game record as other pages may see it: its two keys, a read-only summary (`gameSummary`), and Play's mark (`PLAY_MARK`). Play owns and writes the record; the Registry reads the summary for its Play controls | Registry, Play |
@@ -18,7 +21,7 @@ Code and assets more than one app uses. Import it; never copy it.
 
 ## In-page help (`help.js`)
 
-On every page of the site (8.12.2026, on the branch `ui/help`). One `?` opens
+On every page of the site (8.12.2026). One `?` opens
 help over the page the player is on. It has three shapes, each smaller than
 the one before:
 

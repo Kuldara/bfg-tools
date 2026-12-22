@@ -81,6 +81,43 @@ def check_section_names(lists, where, stamp_new=True):
         stamp_section_names(Lz["secs"], "%s: %s" % (where, Lz["nm"]), stamp_new)
 
 
+# The same guard for a row's "at" = [[section, row], ...]: which rows an upgrade
+# is offered to. The engine matches by position alone, so a row put in front of
+# the target moves the upgrade to another commander or ship without a word. The
+# target's label rides along as "at_l" from where the reference is written and
+# is checked, and taken off, just before the data is written (stage 16).
+_ROW_COUNT = [0]
+
+
+def row_labels(secs, at, where):
+    for si, ei in at:
+        assert 0 <= si < len(secs) and 0 <= ei < len(secs[si]["ents"]), (
+            "%s: points to row %d of section %d, which does not exist" % (where, ei, si))
+    return [secs[si]["ents"][ei]["l"] for si, ei in at]
+
+
+def stamp_row_refs(lists):
+    """After a stage that derives its references from the rows as they are."""
+    for Lz in lists:
+        for sec in Lz["secs"]:
+            for e in sec["ents"]:
+                if e.get("at"):
+                    e["at_l"] = row_labels(Lz["secs"], e["at"], "%s: %s" % (Lz["nm"], e["l"]))
+
+
+def check_row_refs(secs, where):
+    for sec in secs:
+        for e in sec["ents"]:
+            if not e.get("at"):
+                continue
+            at = "%s / %s: %s" % (where, sec["t"], e["l"])
+            assert e.get("at_l"), at + ": a row reference without its target's label (at_l)"
+            now = row_labels(secs, e["at"], at)
+            assert now == e["at_l"], ("%s: points to row %r, it should be %r - a row moved "
+                                      "without the reference" % (at, now, e["at_l"]))
+            _ROW_COUNT[0] += len(now)
+
+
 def count_section_refs(node, acc):
     """References in total and the named ones among them - the same count as
     tools/test.js reports, so the numbers cannot drift apart."""

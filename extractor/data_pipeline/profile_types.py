@@ -105,6 +105,7 @@ for Lx in lists_out:
         for e in s["ents"]:
             if e.get("k") == "up" and str(e["l"]).startswith("The Mark of ") and e.get("at"):
                 e["at"] = list(e["at"]) + [[_wsi[0], _wei[0]]]
+                e["at_l"] = list(e["at_l"]) + [Lx["secs"][_wsi[0]]["ents"][_wei[0]]["l"]]
                 _wm += 1
 assert _wm == 4, "Black Crusade: 4 Warmaster Mark rows expected, found %d" % _wm
 
@@ -146,12 +147,12 @@ def _yriel_sec(_i):
         ents=[dict(l="Prince Yriel", r=None, p=150, src_page=313, a=0, mx=None, nt=None, k="cmd",
                    ld=dict(kind="fixed", value=10), rr=1),
               dict(l="One extra re-roll", r=None, p=25, a=1, u=1, mx=None, nt=None, prose=1, src_page=313,
-                   k="up", grp="rr", at=[[_i, 0]], rr=1),
+                   k="up", grp="rr", at=[[_i, 0]], at_l=["Prince Yriel"], rr=1),
               dict(l="Two extra re-rolls", r=None, p=50, a=1, u=1, mx=None, nt=None, prose=1, src_page=313,
-                   k="up", grp="rr", at=[[_i, 0]], rr=2),
+                   k="up", grp="rr", at=[[_i, 0]], at_l=["Prince Yriel"], rr=2),
               dict(l="Embarked aboard the Flame of Asuryan", r=None, p=-25, a=1, u=1, mx=None,
                    nt="His cost is reduced to 125 points instead of 150.", prose=1, src_page=313,
-                   k="up", at=[[_i, 0]])],
+                   k="up", at=[[_i, 0]], at_l=["Prince Yriel"])],
         rules=[])
 _yn = [0, 0, 0, 0]
 for _nm in ("Eldar — Iyanden Craftworld", "Eldar Corsairs — Gothic Sector", "Eldar Corsairs — Later Gothic War"):
