@@ -68,9 +68,16 @@
   .uhead .fsum .ustat{display:contents}
   .uhead .fsum .ustat .arms{margin:0}
   .uhead .fsum .usum{margin:0}
-  /* room for it: the type word, the "6 x 20 + 30" sum and the "max" stay in
-     the open unit, the folded line keeps the points */
-  .unit.folded .uhead .ty,.unit.folded .uhead .pts .each,.unit.folded .uhead .pts .maxp{display:none}
+}
+/* The type word, the "6 x 20 + 30" sum and the "max" stay in the open unit,
+   the folded row keeps the points. On a phone the count, the points and the
+   buttons share the second line: without this order a squadron took one line
+   more than before the stepper. */
+.unit.folded .uhead .ty,.unit.folded .uhead .pts .each,.unit.folded .uhead .pts .maxp{display:none}
+@container (max-width: 759.9px){
+  .unit.folded .uhead .cnt.hstep{order:1}
+  .unit.folded .uhead .pts{order:2}
+  .unit.folded .uhead .uacts{order:3}
 }
 /* Folded, the count is a stepper in the header: - x5 + */
 .uhead .cnt.hstep{padding:0;display:inline-flex;align-items:center}
