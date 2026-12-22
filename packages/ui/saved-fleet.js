@@ -157,3 +157,9 @@ export function resolveSaved(units, L0, lost){
   });
   return kept;
 }
+
+/* What makes two fleet documents the same fleet: the list, the limit and the
+   ships. upsOpen is a fold the player left open on a unit, saved with it but
+   no part of the fleet. */
+export const fleetKey = d => JSON.stringify([d.ln, d.limit | 0,
+  (d.units || []).map(u => { if(!u || !u.upsOpen) return u; const x = Object.assign({}, u); delete x.upsOpen; return x; })]);

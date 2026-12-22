@@ -35,6 +35,9 @@ the Finnish backlog, `docs/history/registry/BACKLOG.md`.
 - Tyranids: the bio-enhancements say once, above the first of them on a unit, that they are used only if your opponent agrees (p. 426: "These refits can only be used in one-off games if both players agree").
 
 ### Fixed
+- Da Ork Clanz (22.12.2026): a fleet kept on its list, or taken in from a file or a link, counted a tiddla skwadron's clan and Gubbins once per card instead of once per skwadron (Fleets pp. 371-372): 340 in the list menu for a fleet that is 315 when open.
+- Opening a ship's upgrades no longer marks the saved fleet as changed, nor makes opening another save ask about lost changes (22.12.2026). The same for a fleet opened as it came from another program's file.
+- Eleven rule texts on the cards cite the pages of Fleets v0.40 (22.12.2026): the Chaos torpedoes, the Mark of Nurgle, the Terminus Est (p. 264, not 262) and the Tau missiles and launch bays had kept the numbers of v0.36. `npm run check:books` now reads them.
 - On a phone, a panel of the top bar's Menu (Saved fleets, Print) ends above the Fleet / Catalogue switch; its last row (*Text and file*) lay under the switch and could not be tapped (8.12.2026, found by the help check).
 - Ork Waaagh!: special torpedoes (20 pts, Strength up to 6) are offered to a capital ship with torpedoes (Fleets p. 19). Looted Torpedoes is the Warlord's vessel upgrade on this list (p. 368), so the row was never offered; now the legality panel says "Special torpedoes: <ship>" green with a Warlord aboard who has Looted Torpedoes, red without (7.11.2026). Da Ork Clanz is as before: the ship buys Looted Torpedoes itself.
 

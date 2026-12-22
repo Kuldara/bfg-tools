@@ -109,7 +109,10 @@ function theirQuestions(){
    known only with a linked opponent. ovMe / ovThem: what-ifs on each side. */
 export function score(ovMe, ovThem){
   const they = vpWith(ovMe || {});
-  const me = peerHas() ? withPeer(() => vpWith(ovThem || {})) : null;
+  /* their record comes from another device: if it cannot be scored, there is
+     no score of theirs, and my own roster draws as without an opponent */
+  let me = null;
+  if(peerHas()) try{ me = withPeer(() => vpWith(ovThem || {})); }catch(e){}
   return { me: me, they: they };
 }
 const lead = s => s.me == null ? "" : s.me === s.they ? "level" : s.me > s.they ? "you lead by " + (s.me - s.they) : "they lead by " + (s.they - s.me);

@@ -64,6 +64,17 @@ function zipEntries(file) {
     /* one visit with the worker in charge: the copy it keeps is the page it fetched */
     await open(base);
 
+    /* Play's worker is on the same origin and shares its caches. It installs
+       after the builder's and must leave the builder's copy alone: it deleted
+       every cache but its own until 22.12.2026. */
+    await chrome.evaluate(`(async () => {
+      const r = await navigator.serviceWorker.register("play/sw.js");
+      for (let k = 0; k < 200 && !(r.active && r.active.state === "activated"); k++) await new Promise(f => setTimeout(f, 50));
+      return !!r.active;
+    })()`).then(v => ok(v, "Play's worker installs beside it"));
+    const kept = await chrome.evaluate(`caches.keys()`);
+    ok(kept.some(k => /^gfr-/.test(k)) && kept.some(k => /^gfp-/.test(k)), "both keep their copies (" + kept.join(", ") + ")");
+
     server.closeAllConnections();
     await new Promise(r => server.close(r));
 
@@ -81,6 +92,8 @@ function zipEntries(file) {
       return out;
     })()`);
     for (const u of Object.keys(others)) ok(others[u] === "failed", u + " is not the worker's to answer (" + others[u] + ")");
+    await open(base + "play/Gothic%20Fleet%20Play.html");
+    ok(await chrome.evaluate(`typeof GFP === "object"`), "Play comes back from its own copy");
   } finally {
     chrome.close();
     try { server.closeAllConnections(); server.close(); } catch (e) { /* closed already */ }

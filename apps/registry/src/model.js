@@ -538,10 +538,12 @@ export function fleetPoints(units, ln){
   const L0 = LISTS.filter(x => x.nm === ln)[0];
   if(!L0) return 0;
   try{
-    return (units || []).reduce((a, u) => {
-      const ctx = { list: (u.lst && LISTS.filter(x => x.nm === u.lst)[0]) || L0, host: L0 };
-      return a + DOMAIN.pointsOf(DOMAIN.selectionOf(DOMAIN.fromLegacyUnit(u, ctx, DATA), ctx, DATA));
-    }, 0);
+    const us = units || [];
+    const ctxs = us.map(u => ({ list: (u.lst && LISTS.filter(x => x.nm === u.lst)[0]) || L0, host: L0 }));
+    /* a tiddla skwadron's clan and Gubbins are paid once (ruling T60), as in
+       intentOf and resolveFleet */
+    const its = DOMAIN.shareSkwadronUpgrades(us.map((u, i) => DOMAIN.fromLegacyUnit(u, ctxs[i], DATA)), { list: L0, host: L0 }, DATA);
+    return its.reduce((a, it, i) => a + DOMAIN.pointsOf(DOMAIN.selectionOf(it, ctxs[i], DATA)), 0);
   }catch(e){ return 0; }
 }
 /* Put the open fleet away under its own list's name, so switching lists keeps

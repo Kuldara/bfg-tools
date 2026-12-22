@@ -10,6 +10,7 @@ import { render } from "./render.js";
 import DOMAIN from "../../../packages/rules/domain.js";
 import PLAY from "../rules.js";
 import { esc, factionCols } from "../../../packages/ui/format.js";
+import { fleetKey } from "../../../packages/ui/saved-fleet.js";
 
 /* ========================================== FLEETS BY LINK OR FILE ===== */
 /* Fleets come in here (a link, a code, a file); sending one on is the
@@ -34,7 +35,7 @@ let LIB_SEQ = 0;
 const today = () => { const d = new Date(), p = n => (n < 10 ? "0" : "") + n; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); };
 /* the builder's rules: the same list, limit and ships are the same fleet;
    a name is not taken twice ("Name (2)") */
-const libKey = d => JSON.stringify([d.ln, d.limit | 0, d.units]);
+const libKey = fleetKey;
 function libName(lib, nm){
   const taken = n => lib.saves.some(s => s.name === n);
   if(!taken(nm)) return nm;

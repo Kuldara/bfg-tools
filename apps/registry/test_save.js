@@ -600,6 +600,19 @@ const ASYNC = [];
   const a = saveOpenAs("Orks tournament");
   check("Save: into the library by name, with list and points", [libRead().saves.length, a.name, a.ln, a.units.length, a.pts > 0], [1, "Orks tournament", ORK, 2, true]);
   check("Save: the open fleet is now saved", openUnsaved(), false);
+  /* a fold opened on a ship is a view, not a change of the fleet: no unsaved
+     mark, and no question when another save is opened over it */
+  getS().units[0].upsOpen = 1; save();
+  check("opening a ship's upgrades is not a change", openUnsaved(), false);
+  check("... nor another fleet when it is added again", [libAdd(fleetDocument(ORK), "file").ids.length, libRead().saves.length], [0, 1]);
+  delete getS().units[0].upsOpen; save();
+  /* a document without the names, as another tool may write one: the same
+     fleet once it is opened, so nothing is unsaved */
+  { const plain = JSON.parse(makeSave(ORK, [["KROOZERS", /^Terror ship/]])), was = libRead().open[ORK];
+    plain.units.forEach(u => { delete u.sn; delete u.el; delete u.on; });
+    const id = libAdd(plain, "file").ids[0];
+    check("a fleet opened from a file as it came is saved", [libOpen(id), openUnsaved()], [true, false]);
+    libOpen(was); libDelete(id); }
   /* an edit: one ship removed -> unsaved; Save updates the same one */
   getS().units.pop(); save();
   check("a change after saving shows", openUnsaved(), true);

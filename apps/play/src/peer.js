@@ -198,7 +198,10 @@ function scrub(v, d, q){
 }
 export function takeSnapshot(m){
   const P = appState.P;
-  const G = m.G && typeof m.G === "object" && m.G.doc && Array.isArray(m.G.st) ? scrub(m.G, 0) : null;
+  /* a record without a state and a group for every card cannot be drawn or scored */
+  const whole = g => g && typeof g === "object" && g.doc && Array.isArray(g.st) && Array.isArray(g.grp) &&
+    g.grp.length === g.st.length && g.st.every(s => s && typeof s === "object" && !Array.isArray(s));
+  const G = whole(m.G) ? scrub(m.G, 0) : null;
   P.name = typeof m.n === "string" ? scrub(m.n, 0).slice(0, 24) : P.name;
   P.opt = m.opt && typeof m.opt === "object" ? scrub(m.opt, 0) : {};
   P.scr = m.scr === "setup" || m.scr === "roster" ? m.scr : "load";

@@ -1170,6 +1170,15 @@ function run(check){
     pg2.ctx.__snap0.G.doc.units = pg2.ctx.__snap0.G.doc.units.slice(0, 3); pg2.ctx.__snap0.G.st = pg2.ctx.__snap0.G.st.slice(0, 3); pg2.ctx.__snap0.G.grp = pg2.ctx.__snap0.G.grp.slice(0, 3);
     P2(`newGame(resolveFleet(__mine)); setLd(0, 8); act("start", null); takeSnapshot(__snap0); takeSnapshot(__snap); V.side = "peer";`);
     const their = P2(`renderPeerSide()`);
+    /* a broken record from the room (another program, a damaged message) must
+       not stop this player's own roster, whose bar shows both scores */
+    P2(`V.side = "me"`);
+    for (const [what, breakIt] of [["no groups", `delete s.G.grp`], ["groups of another length", `s.G.grp = s.G.grp.slice(1)`],
+                                   ["an empty state", `s.G.st[0] = null`], ["a state of the wrong shape", `s.G.st[1].members = 7; s.G.st[2] = []`]]) {
+      const own = P2(`(() => { const s = JSON.parse(JSON.stringify(__snap)); ${breakIt}; try{ takeSnapshot(s); return renderRoster(); }catch(e){ return "threw " + e.message; } })()`);
+      check("smoke: my own roster draws whatever the opponent's record holds: " + what, /Kill kroozer/i.test(strip(own)) && !/^threw/.test(own), strip(own).slice(0, 120));
+    }
+    P2(`takeSnapshot(__snap); V.side = "peer"`);
     check("smoke: the opponent's phone draws the free card the second snapshot added (G.doc fingerprint)", !/could not be drawn/.test(their) && P2(`P.U.length`) === 4 && /Free Grunt/i.test(strip(their)), strip(their).slice(0, 300));
   });
 

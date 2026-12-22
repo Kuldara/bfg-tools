@@ -9,7 +9,7 @@ import { appState } from "./state.js";
 import { render } from "./view.js";
 import { LISTS } from "../../../packages/ui/catalog.js";
 import { esc } from "../../../packages/ui/format.js";
-import { resolveSaved } from "../../../packages/ui/saved-fleet.js";
+import { fleetKey, resolveSaved } from "../../../packages/ui/saved-fleet.js";
 import DOMAIN from "../../../packages/rules/domain.js";
 
 /* ----------------------------------------------- named saved fleets ---- */
@@ -37,8 +37,23 @@ export function libWrite(lib){
 export const libToday = () => { const d = new Date(), p = n => (n < 10 ? "0" : "") + n; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); };
 export let LIB_SEQ = 0;
 export const libId = () => Date.now().toString(36) + "-" + (LIB_SEQ++).toString(36);
-/* Two documents are the same fleet when list, limit and ships are. */
-export const libKey = d => JSON.stringify([d.ln, d.limit | 0, d.units]);
+/* Two documents are the same fleet when list, limit and ships are: as
+   written, or once both are in this page's own shape (a file or a link from
+   elsewhere may lack the names or carry them in another order). */
+export const libKey = fleetKey;
+const NORMAL_KEY = new WeakMap();   /* by the units array: asked on every render */
+function normalKey(d){
+  let m = NORMAL_KEY.get(d.units);
+  if(!m || m.raw !== libKey(d)){
+    /* a fleet with a row this version does not know is like no other: its
+       normal form lacks that row */
+    const lost = [], n = libNormal(d, lost);
+    m = { raw: libKey(d), key: lost.length ? libKey(d) : libKey(n) };
+    NORMAL_KEY.set(d.units, m);
+  }
+  return m.key;
+}
+export const sameFleet = (a, b) => libKey(a) === libKey(b) || (a.ln === b.ln && normalKey(a) === normalKey(b));
 /* A name that is not taken yet: "Name", then "Name (2)" ... */
 export function libName(lib, nm, skip){
   const taken = n => lib.saves.some(s => s.name === n && s.id !== skip);
@@ -67,7 +82,7 @@ export function openSave(lib){
 export function openUnsaved(lib){
   if(!appState.S.units.length) return false;
   const s = openSave(lib);
-  return !s || libKey(s) !== libKey(openDoc());
+  return !s || !sameFleet(s, openDoc());
 }
 /* Save the open fleet: over the saved fleet it came from while the name is
    the same, else as a new one (user 28.10.2026: a changed name is always a
@@ -133,16 +148,15 @@ export function libAddText(text, how){
 /* A saved fleet's units as this page writes them (the shape openDoc gives),
    so a fleet that came in a file or a link compares equal to the same fleet
    once it is open. */
-export function libNormal(d){
+export function libNormal(d, lost){
   const Lx = LISTS.filter(x => x.nm === d.ln)[0];
   if(!Lx) return d;
-  return { ln: d.ln, limit: d.limit | 0, units: unitDocs(resolveSaved(JSON.parse(JSON.stringify(d.units)), Lx, []), Lx) };
+  return { ln: d.ln, limit: d.limit | 0, units: unitDocs(resolveSaved(JSON.parse(JSON.stringify(d.units)), Lx, lost || []), Lx) };
 }
 /* The saved fleet that is this document, as written or once normalised. */
 export function libFind(lib, doc){
   const k = libKey(doc);
-  return lib.saves.filter(s => libKey(s) === k)[0] ||
-         lib.saves.filter(s => s.ln === doc.ln && libKey(libNormal(s)) === k)[0] || null;
+  return lib.saves.filter(s => libKey(s) === k)[0] || lib.saves.filter(s => sameFleet(s, doc))[0] || null;
 }
 /* Open a saved fleet on its own list. The list's working fleet gives way
    only when nothing would be lost: it is empty, the same, or saved; other
@@ -155,7 +169,7 @@ export function libOpen(id){
   const open = li === appState.S.li;
   const cur = open ? openDoc() : stashDoc(s.ln);
   const curSave = lib.saves.filter(x => x.id === lib.open[s.ln])[0];
-  const lose = cur.units.length && libKey(cur) !== libKey(s) && !(curSave && libKey(curSave) === libKey(cur));
+  const lose = cur.units.length && !sameFleet(cur, s) && !(curSave && sameFleet(curSave, cur));
   if(lose && !confirm("The " + s.ln + " fleet on this list has changes that are not saved (" +
                       (open ? total() : (STASH_PTS[s.ln] || 0)) + " pts). Open " + s.name + " and drop them?")) return false;
   const lost = [], units = resolveSaved(JSON.parse(JSON.stringify(s.units)), LISTS[li], lost);

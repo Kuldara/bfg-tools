@@ -860,6 +860,10 @@ function runFleetCase(c) {
                       " (" + a.choices.join(", ") + ")");
     });
   }
+  /* the same fleet put away on its list, in a file or in a link is worth the
+     same (it was 20 more for a skwadron's shared clan until 22.12.2026) */
+  { const S = api.getS(), pts = api.fleetPoints(S.units, api.LISTS[S.li].nm);
+    if (pts !== api.total()) r.checks.push("points: the open fleet " + api.total() + ", the same fleet put away " + pts); }
   /* What one row resolves to inside its fleet (ruling T60: a Clanz tiddla's
      clan and Gubbins reach every row of its tag). entry = a row regex, nth =
      which of its rows; speed / turrets / shields / hits, upgrades [{match,

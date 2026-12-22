@@ -44,6 +44,8 @@ const MANIFEST = {
           { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }],
 };
 
+/* The builder's worker has its own copy on the same origin (caches named gfr-):
+   this one removes and reads only its own (gfp-). */
 const serviceWorker = cache => `/* Gothic Fleet Play: offline at the table (apps/play/build.js). The page
    is fetched from the network first - a fix shows at once - and the saved
    copy is used only when there is no network. */
@@ -53,7 +55,7 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.indexOf("gfp-") === 0 && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
@@ -62,7 +64,7 @@ self.addEventListener("fetch", e => {
   e.respondWith(fetch(req).then(r => {
     if(r.ok){ const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return r;
-  }).catch(() => caches.match(req, { ignoreSearch: true })));
+  }).catch(() => caches.open(CACHE).then(c => c.match(req, { ignoreSearch: true })).then(r => r || Response.error())));
 });
 `;
 
