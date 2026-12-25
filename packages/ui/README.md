@@ -18,6 +18,7 @@ Code and assets more than one app uses. Import it; never copy it.
 | `help.js`, `help.css` | in-page help: the panel of topics and steps, "Show me" (a strip and a ring on the real control) and the explain mode (a tap is read, not carried out); see below | every app but the mirror's front page |
 | `help-topics.js` | the help topics of the Registry and Play, as data: a step names its control by selector and quotes its label. The other apps keep theirs in `apps/<app>/src/help.js` (the Almanac in `apps/almanac/help.js`) | Registry, Play |
 | `tools-badge.html` | the BFG Tools menu that links the tools to each other; the build fills in `__HERE__` | every app |
+| `holiday.js`, `holiday.css` | the holiday touch: a string of lights along the top edge, an emblem on the badge and a line in its menu, by the visitor's own date (Finland, the USA, the UK; the calendar is a table in the file). `kit.badge()` brings it along; `?holiday=2027-07-04` shows another day, `?holiday=off` none | every app |
 
 ## In-page help (`help.js`)
 

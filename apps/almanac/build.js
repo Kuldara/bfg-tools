@@ -18,7 +18,8 @@
 
    The in-page help (packages/ui/help.js) is the one thing the build adds to
    the page: help.js here is bundled, and it goes into dist/almanac/index.html
-   with its styles and its "?" (addHelp below). The file in site/ is not
+   with its styles and its "?" (addHelp below), and with it the holiday
+   touch (kit.holiday), which the other apps get with their badge. The file in site/ is not
    touched, so the next release of the page is copied in as before.
 
    dist/almanac/   index.html, og.png, data/ (sqlite, xlsx, csv downloads), _headers */
@@ -68,7 +69,7 @@ async function addHelp(page) {
   const js = await kit.bundle({ entry: "apps/almanac/help.js", globalName: "ALMHELP" });
   const q = '<button type="button" class="bfgh-q" id="helpbtn" data-help-open="" aria-label="Help" aria-pressed="false" title="Help: how to read this page">?</button>';
   /* (functions as replacements: a "$" in the bundle is not a pattern) */
-  return page.replace(HEAD, () => "<style>\n" + css + "\n</style>\n" + HEAD).replace(BADGE, () => BADGE + q).replace(BODY, () => "<script>\n" + js + "\n</script>\n" + BODY);
+  return page.replace(HEAD, () => "<style>\n" + css + "\n</style>\n" + HEAD).replace(BADGE, () => BADGE + kit.holiday() + q).replace(BODY, () => "<script>\n" + js + "\n</script>\n" + BODY);
 }
 
 async function build() {

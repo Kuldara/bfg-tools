@@ -4,7 +4,7 @@
 const kit = require("../../tools/lib/kit.js");
 
 async function build() {
-  const page = kit.read("apps/home/index.html");
+  const page = kit.fill(kit.read("apps/home/index.html"), "holiday", kit.holiday());
   kit.guards.controlChars(page, "home");
   return { out: [kit.write("dist/index.html", page)] };
 }

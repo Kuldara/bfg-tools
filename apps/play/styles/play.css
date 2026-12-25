@@ -1061,6 +1061,8 @@ details.paste .roomjoin{margin-top:6px}
    screen only: at the table every row of the screen is the game's. */
 .fam{display:none;padding:max(8px,env(safe-area-inset-top)) 12px 0;background:var(--panel)}
 body[data-screen="load"] .fam{display:block}
+/* the holiday lights too: a game in progress is left alone */
+body:not([data-screen="load"]) .bfgt-edge{display:none}
 body[data-screen="load"] .top{padding-top:8px}
 .fam .bfgt>summary>i{display:inline}
 /* A ship is known at the table by its name, and on a 360 px phone the name

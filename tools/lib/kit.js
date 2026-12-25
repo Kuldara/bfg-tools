@@ -71,7 +71,15 @@ async function bundle({ entry, globalName, define = {}, pageGlobals = [] }) {
 function badge(here) {
   const html = read("packages/ui/tools-badge.html").replace(/\r\n/g, "\n").replace(/\n+$/, "");
   if (html.split("__HERE__").length !== 2) throw new Error("tools-badge.html: __HERE__ must appear once");
-  return "\n" + html.replace("__HERE__", here) + "\n";
+  return "\n" + html.replace("__HERE__", here) + "\n" + holiday() + "\n";
+}
+
+/* The holiday touch (packages/ui/holiday.js): its styles and its script. It
+   comes with the badge; a page whose badge is not made here adds it itself,
+   after the badge. */
+function holiday() {
+  const part = f => read("packages/ui/" + f).replace(/\r\n/g, "\n").replace(/\n+$/, "");
+  return "<style>\n" + part("holiday.css") + "\n</style>\n<script>\n" + part("holiday.js") + "\n</script>";
 }
 
 /* ---------------------------------------------------------------- guards */
@@ -198,4 +206,4 @@ const BEACON = { script: "https://static.cloudflareinsights.com", connect: "'sel
 const sha = s => crypto.createHash("sha256").update(s).digest("hex");
 const kB = n => (n / 1024).toFixed(0).padStart(6) + " kB";
 
-module.exports = { REPO, DIST, abs, read, readBytes, write, copy, expandIncludes, fill, bundle, badge, guards, zip, sha, kB, siteHeaders, BEACON };
+module.exports = { REPO, DIST, abs, read, readBytes, write, copy, expandIncludes, fill, bundle, badge, holiday, guards, zip, sha, kB, siteHeaders, BEACON };

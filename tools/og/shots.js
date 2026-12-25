@@ -90,7 +90,7 @@ async function takeAll(cd, ids) {
   for (const id of ids) {
     const s = SHOTS[id];
     await cd.send("Emulation.setDeviceMetricsOverride", { width: s.width, height: s.height, deviceScaleFactor: s.scale || 2, mobile: false });
-    const url = "file:///" + path.join(DIST, s.page).replace(/\\/g, "/").replace(/ /g, "%20") + (s.hash ? s.hash() : "");
+    const url = "file:///" + path.join(DIST, s.page).replace(/\\/g, "/").replace(/ /g, "%20") + "?holiday=off" + (s.hash ? s.hash() : "");
     /* through a blank page: a new #hash on the same page would not load it again */
     let loaded = cd.once("Page.loadEventFired");
     await cd.send("Page.navigate", { url: "about:blank" });
