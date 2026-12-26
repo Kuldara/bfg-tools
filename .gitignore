@@ -1,0 +1,4 @@
+desktop.ini
+__pycache__/
+*.pyc
+rl_data/

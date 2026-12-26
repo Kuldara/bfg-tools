@@ -1,0 +1,2833 @@
+{
+ "opponents": [
+  "opp_tyranids",
+  "fb_opp_tyranids"
+ ],
+ "scenario": "fleetengagement",
+ "gamesPerList": 2,
+ "lists": 70,
+ "games": 280,
+ "crashes": 0,
+ "unfinished": 0,
+ "turnLimit": 168,
+ "perOpponent": {
+  "opp_tyranids": {
+   "games": 140,
+   "crashes": 0,
+   "unfinished": 0,
+   "turnLimit": 84,
+   "squadrons": 0
+  },
+  "fb_opp_tyranids": {
+   "games": 140,
+   "crashes": 0,
+   "unfinished": 0,
+   "turnLimit": 84,
+   "squadrons": 4
+  }
+ },
+ "engineApprox": {},
+ "problems": [],
+ "perList": {
+  "ark_in_kantama_60": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     16
+    ],
+    "vp": [
+     [
+      906,
+      238
+     ],
+     [
+      1212,
+      345
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     16
+    ],
+    "vp": [
+     [
+      906,
+      238
+     ],
+     [
+      1212,
+      345
+     ]
+    ]
+   }
+  },
+  "ark_in_kantama_45": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     11,
+     20
+    ],
+    "vp": [
+     [
+      1114,
+      168
+     ],
+     [
+      533,
+      418
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     11,
+     20
+    ],
+    "vp": [
+     [
+      1114,
+      168
+     ],
+     [
+      533,
+      418
+     ]
+    ]
+   }
+  },
+  "ark_in_kantama_30": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      501,
+      718
+     ],
+     [
+      488,
+      853
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      501,
+      718
+     ],
+     [
+      488,
+      853
+     ]
+    ]
+   }
+  },
+  "ark_chaos_kantama_60": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     11,
+     19
+    ],
+    "vp": [
+     [
+      1114,
+      78
+     ],
+     [
+      1160,
+      150
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     11,
+     19
+    ],
+    "vp": [
+     [
+      1114,
+      78
+     ],
+     [
+      1160,
+      150
+     ]
+    ]
+   }
+  },
+  "ark_chaos_kantama_45": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      972,
+      169
+     ],
+     [
+      577,
+      385
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      972,
+      169
+     ],
+     [
+      577,
+      385
+     ]
+    ]
+   }
+  },
+  "ark_chaos_kantama_30": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     11,
+     14
+    ],
+    "vp": [
+     [
+      706,
+      372
+     ],
+     [
+      465,
+      433
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     11,
+     14
+    ],
+    "vp": [
+     [
+      706,
+      372
+     ],
+     [
+      465,
+      433
+     ]
+    ]
+   }
+  },
+  "ark_in_hangaari_0": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      502,
+      308
+     ],
+     [
+      590,
+      581
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      502,
+      308
+     ],
+     [
+      590,
+      581
+     ]
+    ]
+   }
+  },
+  "ark_in_hangaari_4": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     14,
+     20
+    ],
+    "vp": [
+     [
+      1042,
+      140
+     ],
+     [
+      497,
+      703
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     14,
+     20
+    ],
+    "vp": [
+     [
+      1042,
+      140
+     ],
+     [
+      497,
+      703
+     ]
+    ]
+   }
+  },
+  "ark_in_hangaari_8": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     19,
+     20
+    ],
+    "vp": [
+     [
+      725,
+      323
+     ],
+     [
+      508,
+      603
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     19,
+     20
+    ],
+    "vp": [
+     [
+      725,
+      323
+     ],
+     [
+      508,
+      603
+     ]
+    ]
+   }
+  },
+  "ark_in_hangaari_12": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     18,
+     14
+    ],
+    "vp": [
+     [
+      526,
+      110
+     ],
+     [
+      681,
+      335
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     18,
+     14
+    ],
+    "vp": [
+     [
+      526,
+      110
+     ],
+     [
+      681,
+      335
+     ]
+    ]
+   }
+  },
+  "ark_in_hangaari_16": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      508,
+      440
+     ],
+     [
+      526,
+      0
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      508,
+      440
+     ],
+     [
+      526,
+      0
+     ]
+    ]
+   }
+  },
+  "ark_in_hangaari_20": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      463,
+      540
+     ],
+     [
+      627,
+      77
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      463,
+      540
+     ],
+     [
+      627,
+      77
+     ]
+    ]
+   }
+  },
+  "ark_chaos_hangaari_0": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      620,
+      630
+     ],
+     [
+      597,
+      414
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      620,
+      630
+     ],
+     [
+      597,
+      414
+     ]
+    ]
+   }
+  },
+  "ark_chaos_hangaari_4": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     17,
+     15
+    ],
+    "vp": [
+     [
+      1613,
+      405
+     ],
+     [
+      609,
+      198
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     17,
+     15
+    ],
+    "vp": [
+     [
+      1613,
+      405
+     ],
+     [
+      609,
+      198
+     ]
+    ]
+   }
+  },
+  "ark_chaos_hangaari_8": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      998,
+      227
+     ],
+     [
+      520,
+      363
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      998,
+      227
+     ],
+     [
+      520,
+      363
+     ]
+    ]
+   }
+  },
+  "ark_chaos_hangaari_12": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      596,
+      246
+     ],
+     [
+      825,
+      348
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      596,
+      246
+     ],
+     [
+      825,
+      348
+     ]
+    ]
+   }
+  },
+  "ark_chaos_hangaari_16": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      980,
+      169
+     ],
+     [
+      551,
+      150
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      980,
+      169
+     ],
+     [
+      551,
+      150
+     ]
+    ]
+   }
+  },
+  "ark_chaos_hangaari_22": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     12,
+     20
+    ],
+    "vp": [
+     [
+      1114,
+      30
+     ],
+     [
+      484,
+      60
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     12,
+     20
+    ],
+    "vp": [
+     [
+      1114,
+      30
+     ],
+     [
+      484,
+      60
+     ]
+    ]
+   }
+  },
+  "ark_tau_hangaari_0": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      435,
+      939
+     ],
+     [
+      466,
+      593
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      435,
+      939
+     ],
+     [
+      466,
+      593
+     ]
+    ]
+   }
+  },
+  "ark_tau_hangaari_4": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      475,
+      876
+     ],
+     [
+      511,
+      567
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      475,
+      876
+     ],
+     [
+      511,
+      567
+     ]
+    ]
+   }
+  },
+  "ark_tau_hangaari_8": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      433,
+      1605
+     ],
+     [
+      465,
+      840
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      433,
+      1605
+     ],
+     [
+      465,
+      840
+     ]
+    ]
+   }
+  },
+  "ark_tau_hangaari_12": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      469,
+      904
+     ],
+     [
+      515,
+      799
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      469,
+      904
+     ],
+     [
+      515,
+      799
+     ]
+    ]
+   }
+  },
+  "ark_tau_hangaari_16": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     17,
+     20
+    ],
+    "vp": [
+     [
+      714,
+      400
+     ],
+     [
+      540,
+      208
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     17,
+     20
+    ],
+    "vp": [
+     [
+      714,
+      400
+     ],
+     [
+      540,
+      208
+     ]
+    ]
+   }
+  },
+  "ark_tau_hangaari_20": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      615,
+      468
+     ],
+     [
+      825,
+      768
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      615,
+      468
+     ],
+     [
+      825,
+      768
+     ]
+    ]
+   }
+  },
+  "ark_tau_hangaari_34": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      563,
+      209
+     ],
+     [
+      429,
+      206
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      563,
+      209
+     ],
+     [
+      429,
+      206
+     ]
+    ]
+   }
+  },
+  "ark_sm_hangaari_6": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     17
+    ],
+    "vp": [
+     [
+      591,
+      580
+     ],
+     [
+      1115,
+      145
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     17
+    ],
+    "vp": [
+     [
+      591,
+      580
+     ],
+     [
+      1115,
+      145
+     ]
+    ]
+   }
+  },
+  "ark_sm_hangaari_8": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     13,
+     20
+    ],
+    "vp": [
+     [
+      1188,
+      380
+     ],
+     [
+      865,
+      600
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     13,
+     20
+    ],
+    "vp": [
+     [
+      1188,
+      380
+     ],
+     [
+      865,
+      600
+     ]
+    ]
+   }
+  },
+  "ark_sm_hangaari_10": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      807,
+      725
+     ],
+     [
+      573,
+      182
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      807,
+      725
+     ],
+     [
+      573,
+      182
+     ]
+    ]
+   }
+  },
+  "ark_sm_hangaari_14": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     13,
+     16
+    ],
+    "vp": [
+     [
+      1024,
+      105
+     ],
+     [
+      1133,
+      205
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     13,
+     16
+    ],
+    "vp": [
+     [
+      1024,
+      105
+     ],
+     [
+      1133,
+      205
+     ]
+    ]
+   }
+  },
+  "ark_in_hp_isot": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      894,
+      270
+     ],
+     [
+      1056,
+      90
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      894,
+      270
+     ],
+     [
+      1056,
+      90
+     ]
+    ]
+   }
+  },
+  "ark_in_hp_max": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      540,
+      244
+     ],
+     [
+      446,
+      663
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      540,
+      244
+     ],
+     [
+      446,
+      663
+     ]
+    ]
+   }
+  },
+  "ark_chaos_hp_isot": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     16,
+     16
+    ],
+    "vp": [
+     [
+      1072,
+      90
+     ],
+     [
+      735,
+      256
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     16,
+     16
+    ],
+    "vp": [
+     [
+      1072,
+      90
+     ],
+     [
+      735,
+      256
+     ]
+    ]
+   }
+  },
+  "ark_chaos_hp_hulk": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     9,
+     15
+    ],
+    "vp": [
+     [
+      1114,
+      120
+     ],
+     [
+      1541,
+      137
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     9,
+     15
+    ],
+    "vp": [
+     [
+      1114,
+      120
+     ],
+     [
+      1541,
+      137
+     ]
+    ]
+   }
+  },
+  "ark_ork_hp_kk": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      456,
+      432
+     ],
+     [
+      535,
+      214
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      456,
+      432
+     ],
+     [
+      535,
+      214
+     ]
+    ]
+   }
+  },
+  "ark_ork_hp_hulk": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     12,
+     12
+    ],
+    "vp": [
+     [
+      645,
+      50
+     ],
+     [
+      1094,
+      269
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     12,
+     12
+    ],
+    "vp": [
+     [
+      645,
+      50
+     ],
+     [
+      1094,
+      269
+     ]
+    ]
+   }
+  },
+  "ark_ork_hp_rok": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      558,
+      745
+     ],
+     [
+      832,
+      442
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      558,
+      745
+     ],
+     [
+      832,
+      442
+     ]
+    ]
+   }
+  },
+  "ark_in_lahi_30": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      522,
+      560
+     ],
+     [
+      787,
+      459
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      522,
+      560
+     ],
+     [
+      787,
+      459
+     ]
+    ]
+   }
+  },
+  "ark_ork_lahi_30": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     16,
+     20
+    ],
+    "vp": [
+     [
+      705,
+      459
+     ],
+     [
+      895,
+      404
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     16,
+     20
+    ],
+    "vp": [
+     [
+      705,
+      459
+     ],
+     [
+      895,
+      404
+     ]
+    ]
+   }
+  },
+  "ark_in_escort_a_tykki": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     11
+    ],
+    "vp": [
+     [
+      1523,
+      665
+     ],
+     [
+      944,
+      630
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     11
+    ],
+    "vp": [
+     [
+      1523,
+      665
+     ],
+     [
+      944,
+      630
+     ]
+    ]
+   }
+  },
+  "ark_in_escort_a_torp": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     15
+    ],
+    "vp": [
+     [
+      415,
+      1000
+     ],
+     [
+      261,
+      1180
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     15
+    ],
+    "vp": [
+     [
+      415,
+      1000
+     ],
+     [
+      261,
+      1180
+     ]
+    ]
+   }
+  },
+  "ark_in_escort_b_tykki": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      362,
+      895
+     ],
+     [
+      504,
+      705
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      362,
+      895
+     ],
+     [
+      504,
+      705
+     ]
+    ]
+   }
+  },
+  "ark_in_escort_b_torp": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      571,
+      720
+     ],
+     [
+      504,
+      495
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      571,
+      720
+     ],
+     [
+      504,
+      495
+     ]
+    ]
+   }
+  },
+  "ark_in_escort_c": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      503,
+      703
+     ],
+     [
+      591,
+      405
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      503,
+      703
+     ],
+     [
+      591,
+      405
+     ]
+    ]
+   }
+  },
+  "ark_chaos_escort_a_tykki": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     18
+    ],
+    "vp": [
+     [
+      275,
+      1090
+     ],
+     [
+      292,
+      1180
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     18
+    ],
+    "vp": [
+     [
+      275,
+      1090
+     ],
+     [
+      292,
+      1180
+     ]
+    ]
+   }
+  },
+  "ark_chaos_escort_a_torp": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     18
+    ],
+    "vp": [
+     [
+      372,
+      1100
+     ],
+     [
+      233,
+      1180
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     18
+    ],
+    "vp": [
+     [
+      372,
+      1100
+     ],
+     [
+      233,
+      1180
+     ]
+    ]
+   }
+  },
+  "ark_chaos_escort_b_tykki": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     16,
+     20
+    ],
+    "vp": [
+     [
+      391,
+      883
+     ],
+     [
+      614,
+      496
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     16,
+     20
+    ],
+    "vp": [
+     [
+      391,
+      883
+     ],
+     [
+      614,
+      496
+     ]
+    ]
+   }
+  },
+  "ark_chaos_escort_b_torp": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      508,
+      608
+     ],
+     [
+      825,
+      520
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      508,
+      608
+     ],
+     [
+      825,
+      520
+     ]
+    ]
+   }
+  },
+  "ark_chaos_escort_c": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      500,
+      576
+     ],
+     [
+      558,
+      514
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      500,
+      576
+     ],
+     [
+      558,
+      514
+     ]
+    ]
+   }
+  },
+  "ark_eldar_escort_a_tykki": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     18,
+     19
+    ],
+    "vp": [
+     [
+      1056,
+      950
+     ],
+     [
+      503,
+      1170
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     18,
+     19
+    ],
+    "vp": [
+     [
+      1056,
+      950
+     ],
+     [
+      503,
+      1170
+     ]
+    ]
+   }
+  },
+  "ark_eldar_escort_a_torp": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     14,
+     13
+    ],
+    "vp": [
+     [
+      192,
+      1165
+     ],
+     [
+      267,
+      1165
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     14,
+     13
+    ],
+    "vp": [
+     [
+      192,
+      1165
+     ],
+     [
+      267,
+      1165
+     ]
+    ]
+   }
+  },
+  "ark_eldar_escort_b_tykki": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     13,
+     12
+    ],
+    "vp": [
+     [
+      279,
+      1508
+     ],
+     [
+      569,
+      1661
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     13,
+     12
+    ],
+    "vp": [
+     [
+      279,
+      1508
+     ],
+     [
+      569,
+      1661
+     ]
+    ]
+   }
+  },
+  "ark_eldar_escort_b_torp": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      368,
+      1155
+     ],
+     [
+      444,
+      1155
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      368,
+      1155
+     ],
+     [
+      444,
+      1155
+     ]
+    ]
+   }
+  },
+  "ark_eldar_escort_c": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     17,
+     7
+    ],
+    "vp": [
+     [
+      1492,
+      808
+     ],
+     [
+      240,
+      1763
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     17,
+     7
+    ],
+    "vp": [
+     [
+      1492,
+      808
+     ],
+     [
+      240,
+      1763
+     ]
+    ]
+   }
+  },
+  "ark_ork_escort_a_tykki": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     19
+    ],
+    "vp": [
+     [
+      654,
+      947
+     ],
+     [
+      571,
+      1048
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     19
+    ],
+    "vp": [
+     [
+      654,
+      947
+     ],
+     [
+      571,
+      1048
+     ]
+    ]
+   }
+  },
+  "ark_ork_escort_a_torp": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     14,
+     12
+    ],
+    "vp": [
+     [
+      233,
+      1108
+     ],
+     [
+      239,
+      1144
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     14,
+     12
+    ],
+    "vp": [
+     [
+      233,
+      1108
+     ],
+     [
+      239,
+      1144
+     ]
+    ]
+   }
+  },
+  "ark_ork_escort_b_tykki": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      273,
+      1054
+     ],
+     [
+      403,
+      721
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      273,
+      1054
+     ],
+     [
+      403,
+      721
+     ]
+    ]
+   }
+  },
+  "ark_ork_escort_b_torp": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      411,
+      810
+     ],
+     [
+      341,
+      913
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      411,
+      810
+     ],
+     [
+      341,
+      913
+     ]
+    ]
+   }
+  },
+  "ark_ork_escort_c": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     18
+    ],
+    "vp": [
+     [
+      464,
+      446
+     ],
+     [
+      601,
+      111
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     18
+    ],
+    "vp": [
+     [
+      464,
+      446
+     ],
+     [
+      601,
+      111
+     ]
+    ]
+   }
+  },
+  "ark_in_nova_1": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      691,
+      440
+     ],
+     [
+      805,
+      538
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      691,
+      440
+     ],
+     [
+      805,
+      538
+     ]
+    ]
+   }
+  },
+  "ark_in_nova_2": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     11,
+     20
+    ],
+    "vp": [
+     [
+      1042,
+      140
+     ],
+     [
+      424,
+      613
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     11,
+     20
+    ],
+    "vp": [
+     [
+      1042,
+      140
+     ],
+     [
+      424,
+      613
+     ]
+    ]
+   }
+  },
+  "ark_in_nova_3": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      479,
+      575
+     ],
+     [
+      497,
+      260
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      479,
+      575
+     ],
+     [
+      497,
+      260
+     ]
+    ]
+   }
+  },
+  "ark_in_nova_4": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      477,
+      885
+     ],
+     [
+      486,
+      805
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      477,
+      885
+     ],
+     [
+      486,
+      805
+     ]
+    ]
+   }
+  },
+  "ark_in_torpedo_max": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      531,
+      1008
+     ],
+     [
+      477,
+      920
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      531,
+      1008
+     ],
+     [
+      477,
+      920
+     ]
+    ]
+   }
+  },
+  "ark_in_torpedo_mid": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     19,
+     20
+    ],
+    "vp": [
+     [
+      364,
+      1513
+     ],
+     [
+      594,
+      1065
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     19,
+     20
+    ],
+    "vp": [
+     [
+      364,
+      1513
+     ],
+     [
+      594,
+      1065
+     ]
+    ]
+   }
+  },
+  "ark_in_torpedo_min": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      691,
+      865
+     ],
+     [
+      399,
+      738
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      691,
+      865
+     ],
+     [
+      399,
+      738
+     ]
+    ]
+   }
+  },
+  "ark_in_lanssi_lanssi": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     17,
+     20
+    ],
+    "vp": [
+     [
+      573,
+      178
+     ],
+     [
+      447,
+      368
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     17,
+     20
+    ],
+    "vp": [
+     [
+      573,
+      178
+     ],
+     [
+      447,
+      368
+     ]
+    ]
+   }
+  },
+  "ark_in_lanssi_seka": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     13,
+     15
+    ],
+    "vp": [
+     [
+      1042,
+      205
+     ],
+     [
+      384,
+      791
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     13,
+     15
+    ],
+    "vp": [
+     [
+      1042,
+      205
+     ],
+     [
+      384,
+      791
+     ]
+    ]
+   }
+  },
+  "ark_in_lanssi_patteri": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     17,
+     20
+    ],
+    "vp": [
+     [
+      592,
+      371
+     ],
+     [
+      472,
+      606
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     17,
+     20
+    ],
+    "vp": [
+     [
+      592,
+      371
+     ],
+     [
+      472,
+      606
+     ]
+    ]
+   }
+  },
+  "ark_chaos_lanssi_lanssi": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     16
+    ],
+    "vp": [
+     [
+      484,
+      126
+     ],
+     [
+      1163,
+      206
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     16
+    ],
+    "vp": [
+     [
+      484,
+      126
+     ],
+     [
+      1163,
+      206
+     ]
+    ]
+   }
+  },
+  "ark_chaos_lanssi_patteri": {
+   "opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      597,
+      94
+     ],
+     [
+      645,
+      282
+     ]
+    ]
+   },
+   "fb_opp_tyranids": {
+    "played": 2,
+    "crashed": 0,
+    "unfinished": 0,
+    "turns": [
+     20,
+     20
+    ],
+    "vp": [
+     [
+      597,
+      94
+     ],
+     [
+      645,
+      282
+     ]
+    ]
+   }
+  }
+ }
+}

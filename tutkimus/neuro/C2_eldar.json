@@ -1,0 +1,806 @@
+{
+ "rosters": [
+  "Eeldar_0020",
+  "Eeldar_0030",
+  "Eeldar_0021",
+  "Eeldar_0022",
+  "allr_eldar",
+  "allr_sm",
+  "allr_admech",
+  "allr_chaos",
+  "allr_orks",
+  "allr_bastion",
+  "allr_de",
+  "allr_tau",
+  "allr_necrons",
+  "opp_tyranids"
+ ],
+ "ctrl": "policy",
+ "weights": "rl_data/mestari/e4_it3109.bfgw",
+ "games": 300,
+ "metric": "points",
+ "scenario": "fleetengagement",
+ "doctrine": "v5",
+ "matrix": [
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   {
+    "mid": 77.0,
+    "low": 71.91,
+    "high": 81.4,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 77.33,
+    "low": 72.27,
+    "high": 81.71,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 65.5,
+    "low": 59.96,
+    "high": 70.65,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 87.83,
+    "low": 83.65,
+    "high": 91.06,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 91.5,
+    "low": 87.8,
+    "high": 94.15,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 100.0,
+    "low": 98.74,
+    "high": 100.0,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 83.83,
+    "low": 79.24,
+    "high": 87.57,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 56.67,
+    "low": 51.01,
+    "high": 62.15,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 90.33,
+    "low": 86.46,
+    "high": 93.18,
+    "games": 300,
+    "crashes": 0
+   }
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   {
+    "mid": 71.33,
+    "low": 65.97,
+    "high": 76.16,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 73.33,
+    "low": 68.06,
+    "high": 78.02,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 61.33,
+    "low": 55.71,
+    "high": 66.67,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 91.5,
+    "low": 87.8,
+    "high": 94.15,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 92.33,
+    "low": 88.76,
+    "high": 94.84,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 100.0,
+    "low": 98.74,
+    "high": 100.0,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 86.67,
+    "low": 82.35,
+    "high": 90.05,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 56.0,
+    "low": 50.34,
+    "high": 61.51,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 92.0,
+    "low": 88.37,
+    "high": 94.57,
+    "games": 300,
+    "crashes": 0
+   }
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   {
+    "mid": 72.33,
+    "low": 67.01,
+    "high": 77.09,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 74.83,
+    "low": 69.63,
+    "high": 79.41,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 63.5,
+    "low": 57.91,
+    "high": 68.75,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 85.83,
+    "low": 81.43,
+    "high": 89.33,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 92.5,
+    "low": 88.95,
+    "high": 94.97,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 100.0,
+    "low": 98.74,
+    "high": 100.0,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 85.5,
+    "low": 81.07,
+    "high": 89.04,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 48.83,
+    "low": 43.23,
+    "high": 54.47,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 90.0,
+    "low": 86.08,
+    "high": 92.91,
+    "games": 300,
+    "crashes": 0
+   }
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   {
+    "mid": 74.33,
+    "low": 69.1,
+    "high": 78.95,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 77.83,
+    "low": 72.8,
+    "high": 82.17,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 61.5,
+    "low": 55.88,
+    "high": 66.83,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 87.83,
+    "low": 83.65,
+    "high": 91.06,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 88.83,
+    "low": 84.77,
+    "high": 91.92,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 99.67,
+    "low": 98.14,
+    "high": 99.94,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 81.5,
+    "low": 76.72,
+    "high": 85.49,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 53.67,
+    "low": 48.01,
+    "high": 59.23,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 87.33,
+    "low": 83.09,
+    "high": 90.63,
+    "games": 300,
+    "crashes": 0
+   }
+  ],
+  [
+   null,
+   null,
+   null,
+   null,
+   null,
+   {
+    "mid": 67.0,
+    "low": 61.49,
+    "high": 72.08,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 74.0,
+    "low": 68.76,
+    "high": 78.64,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 62.0,
+    "low": 56.39,
+    "high": 67.31,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 87.5,
+    "low": 83.28,
+    "high": 90.77,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 87.33,
+    "low": 83.09,
+    "high": 90.63,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 100.0,
+    "low": 98.74,
+    "high": 100.0,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 84.0,
+    "low": 79.43,
+    "high": 87.71,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 54.5,
+    "low": 48.84,
+    "high": 60.04,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 84.5,
+    "low": 79.97,
+    "high": 88.16,
+    "games": 300,
+    "crashes": 0
+   }
+  ],
+  [
+   {
+    "mid": 23.0,
+    "low": 18.6,
+    "high": 28.09,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 28.67,
+    "low": 23.84,
+    "high": 34.03,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 27.67,
+    "low": 22.91,
+    "high": 32.99,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 25.67,
+    "low": 21.05,
+    "high": 30.9,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 33.0,
+    "low": 27.92,
+    "high": 38.51,
+    "games": 300,
+    "crashes": 0
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   {
+    "mid": 22.67,
+    "low": 18.29,
+    "high": 27.73,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 26.67,
+    "low": 21.98,
+    "high": 31.94,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 25.17,
+    "low": 20.59,
+    "high": 30.37,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 22.17,
+    "low": 17.83,
+    "high": 27.2,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 26.0,
+    "low": 21.36,
+    "high": 31.24,
+    "games": 300,
+    "crashes": 0
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   {
+    "mid": 34.5,
+    "low": 29.35,
+    "high": 40.04,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 38.67,
+    "low": 33.33,
+    "high": 44.29,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 36.5,
+    "low": 31.25,
+    "high": 42.09,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 38.5,
+    "low": 33.17,
+    "high": 44.12,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 38.0,
+    "low": 32.69,
+    "high": 43.61,
+    "games": 300,
+    "crashes": 0
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   {
+    "mid": 12.17,
+    "low": 8.94,
+    "high": 16.35,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 8.5,
+    "low": 5.85,
+    "high": 12.2,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 14.17,
+    "low": 10.67,
+    "high": 18.57,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 12.17,
+    "low": 8.94,
+    "high": 16.35,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 12.5,
+    "low": 9.23,
+    "high": 16.72,
+    "games": 300,
+    "crashes": 0
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   {
+    "mid": 8.5,
+    "low": 5.85,
+    "high": 12.2,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 7.67,
+    "low": 5.16,
+    "high": 11.24,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 7.5,
+    "low": 5.03,
+    "high": 11.05,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 11.17,
+    "low": 8.08,
+    "high": 15.23,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 12.67,
+    "low": 9.37,
+    "high": 16.91,
+    "games": 300,
+    "crashes": 0
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   {
+    "mid": 0.0,
+    "low": 0.0,
+    "high": 1.26,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 0.0,
+    "low": 0.0,
+    "high": 1.26,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 0.0,
+    "low": 0.0,
+    "high": 1.26,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 0.33,
+    "low": 0.06,
+    "high": 1.86,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 0.0,
+    "low": 0.0,
+    "high": 1.26,
+    "games": 300,
+    "crashes": 0
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   {
+    "mid": 16.17,
+    "low": 12.43,
+    "high": 20.76,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 13.33,
+    "low": 9.95,
+    "high": 17.65,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 14.5,
+    "low": 10.96,
+    "high": 18.93,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 18.5,
+    "low": 14.51,
+    "high": 23.28,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 16.0,
+    "low": 12.29,
+    "high": 20.57,
+    "games": 300,
+    "crashes": 0
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   {
+    "mid": 43.33,
+    "low": 37.85,
+    "high": 48.99,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 44.0,
+    "low": 38.49,
+    "high": 49.66,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 51.17,
+    "low": 45.53,
+    "high": 56.77,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 46.33,
+    "low": 40.77,
+    "high": 51.99,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 45.5,
+    "low": 39.96,
+    "high": 51.16,
+    "games": 300,
+    "crashes": 0
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  [
+   {
+    "mid": 9.67,
+    "low": 6.82,
+    "high": 13.54,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 8.0,
+    "low": 5.43,
+    "high": 11.63,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 10.0,
+    "low": 7.09,
+    "high": 13.92,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 12.67,
+    "low": 9.37,
+    "high": 16.91,
+    "games": 300,
+    "crashes": 0
+   },
+   {
+    "mid": 15.5,
+    "low": 11.84,
+    "high": 20.03,
+    "games": 300,
+    "crashes": 0
+   },
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ]
+ ],
+ "strength": {
+  "Eeldar_0020": 81.1,
+  "Eeldar_0030": 80.5,
+  "Eeldar_0021": 79.3,
+  "Eeldar_0022": 79.2,
+  "allr_eldar": 77.9,
+  "allr_sm": 27.6,
+  "allr_admech": 24.5,
+  "allr_chaos": 37.2,
+  "allr_orks": 11.9,
+  "allr_bastion": 9.5,
+  "allr_de": 0.1,
+  "allr_tau": 15.7,
+  "allr_necrons": 46.1,
+  "opp_tyranids": 11.2
+ }
+}

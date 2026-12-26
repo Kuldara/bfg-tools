@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battlefleet Gothic — play against the bot</title>
+<link rel="stylesheet" href="css/pelaa.css?v=16">
+</head>
+<body>
+
+<header id="top">
+  <div class="brand">
+    <span class="cog">⚙</span>
+    <div>
+      <h1><span id="hdrTitle">PLAY</span> — Battlefleet Gothic</h1>
+      <p id="hdrInfo">Human vs heuristic bot v3 or neural network · Rulebook v1.10 / Fleets WiP v0.36</p>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="btnUndo" title="Back to your previous decision (Z or Backspace). The decision list in the panel goes back further.">◀ Back</button>
+    <button id="btnSave" title="Save the game to a file (seed + setup + decision log)">💾 Save</button>
+    <button id="btnLoad" title="Load a saved game from a file">📂 Load</button>
+    <input type="file" id="fileLoad" accept=".json,application/json" hidden>
+    <span class="sep"></span>
+    <label class="sl">Speed <input type="range" id="speed" min="2" max="80" value="16"><span id="speedVal">16/s</span></label>
+    <button id="btnSkip" title="Jump to the next decision right away">⏩ Skip</button>
+    <label class="sl" title="How the events between your decisions are shown">Opponent
+      <select id="animMode"><option value="normal">animate</option><option value="fast">animate 2.5×</option><option value="instant">instant</option></select>
+    </label>
+    <label class="chk" title="Firing arcs and ranges of the selected ship"><input type="checkbox" id="arcs" checked> arcs</label>
+    <label class="chk" title="Show who fired at whom on the table, with the result (−damage, miss, shields)"><input type="checkbox" id="shotsChk" checked> shots</label>
+    <label class="chk" title="10 cm grid with cm numbers on the table edges"><input type="checkbox" id="gridChk"> grid</label>
+    <button id="btnRuler" title="Ruler (R): drag on the table to measure in cm. Starts and ends snap to ship centres; ship to ship lists the weapons in range and arc.">📏 Ruler</button>
+    <label class="chk" title="Pause after every phase so you can see what happened. Enter continues; Skip goes straight to your next decision."><input type="checkbox" id="phaseStep"> ⏸ phase by phase</label>
+    <span class="sep"></span>
+    <button id="btnSetup" class="primary">⚓ New game</button>
+    <a class="lnk" href="index.html" title="Viewer with timeline scrubbing">viewer</a>
+  </div>
+</header>
+
+<main id="main">
+  <section id="left">
+    <div id="tableWrap">
+      <canvas id="table"></canvas>
+      <div id="viewbtns"><button id="btnFit" title="Show the whole table">⤢ Fit</button><button id="btnFollow" title="Center on the ship you decide for (Fleet Engagement); off when you zoom or drag">🎯 Follow</button></div>
+      <div id="tableHint"></div>
+    </div>
+    <div id="logWrap">
+      <div id="logHead">
+        <span>BATTLE LOG</span>
+        <span id="logHint">highlighted lines happened after your last decision (engine log is in Finnish)</span>
+        <span class="logbtns">
+          <button id="logSmaller" title="smaller text">A−</button>
+          <button id="logBigger" title="larger text">A+</button>
+        </span>
+      </div>
+      <div id="log"></div>
+    </div>
+  </section>
+
+  <aside id="side">
+    <div id="status">
+      <div class="where"><span id="whereTurn">Turn –</span><span id="wherePhase"></span></div>
+      <div id="score">
+        <div class="sc sA"><div class="nm" id="nameA">A</div><div class="vp" id="vpA">0</div><div class="sub" id="subA"></div></div>
+        <div class="sc sB"><div class="nm" id="nameB">B</div><div class="vp" id="vpB">0</div><div class="sub" id="subB"></div></div>
+      </div>
+      <div id="autos" title="Selected decision types are resolved automatically with the AI suggestion (logged like your own decisions, can be undone)">
+        <span class="presets">
+          <button data-preset="full" title="You answer every decision">Full control</button>
+          <button data-preset="normal" title="AI answers Brace below 1 expected hit and squadron followers">Normal</button>
+          <button data-preset="fast" title="Normal + targets, torpedoes and attack craft">Fast</button>
+          <button data-preset="custom" disabled title="Your own mix of the boxes below">Custom</button>
+        </span>
+        <span class="seg" id="segTarget" title="Who picks the weapon targets of your ships">
+          <span>Targets:</span>
+          <button data-tmode="each" title="You pick the target for every weapon">each weapon</button>
+          <button data-tmode="ship" title="You pick once per ship and shooting phase; the ship's other weapons fire at the same target when it is legal for them">per ship</button>
+          <button data-tmode="ai" title="The AI picks the targets of your ships (each shot is listed under Shots)">AI</button>
+        </span>
+        <span>Let the AI decide:</span>
+        <label class="chk" title="Skip the Brace question with the AI suggestion when the expected damage is below 1 hit"><input type="checkbox" data-auto="braceLow"> brace &lt; 1</label>
+        <label class="chk" title="All Brace decisions"><input type="checkbox" data-auto="brace"> brace</label>
+        <label class="chk" title="Squadron followers: the order is already decided, the AI picks the formation move"><input type="checkbox" data-auto="forced"> followers</label>
+        <label class="chk"><input type="checkbox" data-auto="torpedo"> torpedoes</label>
+        <label class="chk"><input type="checkbox" data-auto="craft"> craft</label>
+        <label class="chk"><input type="checkbox" data-auto="board"> boarding</label>
+        <label class="chk"><input type="checkbox" data-auto="ram"> ramming</label>
+      </div>
+    </div>
+    <div id="decision" class="panel"></div>
+    <div id="shots" class="panel shots"></div>
+    <div id="fleets"></div>
+  </aside>
+</main>
+
+<!-- Setup view -->
+<div id="setup" class="modal">
+  <div class="box">
+    <h2>New game</h2>
+    <div class="quick" id="quick">
+      <span>Quick play:</span>
+      <label class="sl" title="Your faction in quick play (the opponent is random)">as <select id="quickFac"></select></label>
+      <button data-quick="500bot" title="Two random legal 500 pt fleets, Cruiser Clash, you vs the heuristic bot">⚡ 500 pts vs bot</button>
+      <button data-quick="1200nn" title="Two random research rosters, Fleet Engagement, you vs the neural network">⚡ 1200 pts vs neural net</button>
+      <button data-quick="watch" title="Two random research rosters, bot vs neural network, watch">👁 Watch bot vs neural net</button>
+      <span class="grow"></span>
+      <span class="fleetnote" id="quickNote"></span>
+    </div>
+    <p class="mcp">Play Battlefleet Gothic on the simulator's rules engine. You decide moves, special orders,
+      weapon targets, Brace for Impact, torpedoes, attack craft targets, boarding and ramming; the opponent is
+      the heuristic bot (v5) or the self-taught neural network. Both sides can also be humans (hot seat)
+      or bots (watch mode).</p>
+    <div class="form">
+      <label>Scenario <select id="suScenario"></select></label>
+      <label>Terrain <select id="suTerrain"></select></label>
+      <label>Seed <span class="seedrow"><input type="number" id="suSeed" min="1" step="1"><button id="suRand" title="random seed">🎲</button></span></label>
+    </div>
+    <div class="sides">
+      <section class="sidebox sA">
+        <h3>Side A</h3>
+        <label>Fleet <select id="suFleetA"></select></label>
+        <div class="autorow" data-side="A">
+          <select id="suAutoFacA" title="Faction for a random legal fleet"></select>
+          <select id="suAutoPtsA" title="Points limit"></select>
+          <button id="suAutoA" title="Random legal fleet from the Gothic Fleet Registry validator">🎲 Auto fleet</button>
+          <button id="suBuildA" class="primary" title="Pick ships row by row with the Registry rules">🛠 Build fleet</button>
+          <button id="suImportA" title="Paste or open a fleet exported from the Gothic Fleet Registry">📋 Import</button>
+        </div>
+        <label>Controller <select id="suCtrlA"></select></label>
+        <p class="pts" id="suPtsA"></p>
+      </section>
+      <section class="sidebox sB">
+        <h3>Side B</h3>
+        <label>Fleet <select id="suFleetB"></select></label>
+        <div class="autorow" data-side="B">
+          <select id="suAutoFacB" title="Faction for a random legal fleet"></select>
+          <select id="suAutoPtsB" title="Points limit"></select>
+          <button id="suAutoB" title="Random legal fleet from the Gothic Fleet Registry validator">🎲 Auto fleet</button>
+          <button id="suBuildB" class="primary" title="Pick ships row by row with the Registry rules">🛠 Build fleet</button>
+          <button id="suImportB" title="Paste or open a fleet exported from the Gothic Fleet Registry">📋 Import</button>
+        </div>
+        <label>Controller <select id="suCtrlB"></select></label>
+        <p class="pts" id="suPtsB"></p>
+      </section>
+    </div>
+    <p class="fleetnote" id="suNote"></p>
+    <p class="fleetnote" id="suFleetNote">Fleets: the research rosters, a faction's default fleet, a random legal <b>Auto fleet</b>
+      (built and validated with the Gothic Fleet Registry rules) or a fleet you built in the
+      <a class="lnk" href="../../fleet builder/Gothic Fleet Registry.html" target="_blank" rel="noopener">Gothic Fleet Registry</a>
+      (Saved fleets → Export, then Import here). There is no separate fleet builder on this page.</p>
+    <p class="fleetnote">In this version the AI still decides the move order (which ship moves first), the attack craft
+      mission and mix (strike / CAP / intercept) and Leadership re-rolls. The same seed and the same decisions always
+      produce the same game. Keys: Enter = AI suggestion, Z = undo. The battle log comes from the rules engine and is in Finnish.</p>
+    <div class="actions">
+      <button id="suResume" class="hidden">▶ Resume previous game</button>
+      <button id="suLoad">📂 Load from file</button>
+      <span class="grow"></span>
+      <button id="suCancel">Cancel</button>
+      <button id="suStart" class="primary">▶ Start</button>
+    </div>
+  </div>
+</div>
+
+<!-- Build fleet (Registry rules, row by row) -->
+<div id="builder" class="modal hidden">
+  <div class="box wide bbox">
+    <div class="bhead">
+      <h2>Build fleet — side <span id="bSide">A</span></h2>
+      <label class="binl">List <select id="bList"></select></label>
+      <label class="binl">Limit <select id="bLimit"></select><input type="number" id="bLimitCustom" class="hidden" min="100" max="5000" step="50" title="custom points limit"></label>
+      <span class="grow"></span>
+      <button id="bClose">Cancel <span class="kbd">Esc</span></button>
+      <button id="bUse" class="primary">✓ Use this fleet</button>
+      <button id="bUseStart" class="primary">▶ Use &amp; Start</button>
+    </div>
+    <div class="bgrid">
+      <div class="bcat" id="bRows"></div>
+      <div class="bfleet">
+        <div class="bbar"><div id="bBarFill"></div><span id="bBarText">0 / 1200 pts</span></div>
+        <div id="bStatus" class="bstatus">Pick ships with + on the left.</div>
+        <div id="bUnits" class="bunits"></div>
+        <div class="bactions">
+          <button id="bFill" title="gen_fleet keeps your rows and fills the rest legally">✨ Auto-fill remaining</button>
+          <button id="bClear">Clear</button>
+          <select id="bRoster" title="Load a research roster as the starting point (defaults for options)"><option value="">Load roster as base…</option></select>
+        </div>
+        <div class="bactions">
+          <select id="bPreset"><option value="">Load preset…</option></select>
+          <input id="bPresetName" placeholder="preset name" maxlength="40">
+          <button id="bSave" title="Save this list in this browser">💾 Save preset</button>
+          <button id="bPresetDel" title="Delete the selected preset">✕</button>
+        </div>
+        <div class="bactions">
+          <button id="bExport" title="Copy the Registry export to the clipboard and download it; then open the Registry and Import">📋 Open in Registry</button>
+          <button id="bImport">📥 Import</button>
+          <a class="lnk" href="../../fleet builder/Gothic Fleet Registry.html" target="_blank" rel="noopener">Gothic Fleet Registry ↗</a>
+        </div>
+        <p class="fleetnote">New ships start with the Registry defaults (required rows and the cheapest required weapon).
+          ⚙ on a card opens its options, upgrades and hull — the same rules and prices as the Registry; "points only" marks
+          choices the engine prices but does not model. Points and legality come from the Registry's own validator.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Registry import -->
+<div id="import" class="modal hidden">
+  <div class="box narrow">
+    <h2>Import a fleet from the Gothic Fleet Registry</h2>
+    <p class="mcp">In the Registry: <b>Saved fleets → Export</b> writes a <code>.json</code> file. Open that file here or paste its
+      contents. The list is resolved with the Registry's own validator; an illegal list can still be imported with a warning.</p>
+    <textarea id="imText" rows="8" spellcheck="false" placeholder='{"app":"Gothic Fleet Registry fleet", "ln":"Orks — Waaagh!", "limit":1500, "units":[…]}'></textarea>
+    <div class="actions">
+      <button id="imFile">📂 Open file</button>
+      <input type="file" id="imFileInput" accept=".json,application/json" hidden>
+      <span class="grow"></span>
+      <label class="chk" title="Import even if the Registry validator reports the list as illegal"><input type="checkbox" id="imAllow"> allow an illegal list</label>
+      <button id="imCancel">Cancel</button>
+      <button id="imDo" class="primary">Import to side <span id="imSide">A</span></button>
+    </div>
+    <pre id="imNote" class="imnote hidden"></pre>
+  </div>
+</div>
+
+<!-- End view -->
+<div id="end" class="modal hidden">
+  <div class="box narrow">
+    <h2 id="endTitle">Game over</h2>
+    <div id="endBody"></div>
+    <div class="actions">
+      <button id="endNew" class="primary">⚓ New game</button>
+      <button id="endRematch">🔁 Rematch, sides swapped</button>
+      <button id="endReview" title="Replay the whole game step by step; your decisions come from the log">▶ Review the game</button>
+    </div>
+    <div class="actions">
+      <button id="endSame">Same seed again</button>
+      <button id="endUndo">◀ Back to my last decision</button>
+      <span class="grow"></span>
+      <button id="endClose">Look at the table</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/profiles.generated.js?v=66"></script>
+<script src="js/builds.generated.js?v=57"></script>
+<script src="js/rules.js?v=64"></script>
+<script src="js/terrain.js?v=57"></script>
+<script src="js/engine.js?v=66"></script>
+<script src="js/ai.js?v=64"></script>
+<script src="js/rl_policy.generated.js?v=61"></script>
+<script src="js/fleet_tools.generated.js?v=6"></script>
+<script src="js/render.js?v=57"></script>
+<script src="js/pelaa-taistelu.js?v=1"></script>
+<script src="js/pelaa.js?v=8"></script>
+<script src="js/pelaa-ui.js?v=28"></script>
+</body>
+</html>

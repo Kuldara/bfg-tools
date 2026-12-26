@@ -1,0 +1,314 @@
+{
+ "source": "bfg_data.json",
+ "ships": "Battlefleet Gothic: Remastered — Fleets Book WiP v0.36 (28 Aug 2025) and Rulebook v1.10 (7 May 2024)",
+ "generated": 174,
+ "skipped": [
+  {
+   "pg": "334b",
+   "name": "HAVEN SPACE STATION",
+   "why": "avain jo varattu: eldar_haven_space_station"
+  },
+  {
+   "pg": "392d",
+   "name": "ROK",
+   "why": "avain jo varattu: ork_rok"
+  }
+ ],
+ "unsupported": {
+  "imperial_defiant_class_light_cruiser": [
+   {
+    "weapon": "Port launch bays",
+    "type": "bay",
+    "soft": true,
+    "why": "kirja ei nimeä konetyyppiä (\"30 cm\"), käytetään faktion omia: fury, starhawk"
+   },
+   {
+    "weapon": "Starboard launch bays",
+    "type": "bay",
+    "soft": true,
+    "why": "kirja ei nimeä konetyyppiä (\"30 cm\"), käytetään faktion omia: fury, starhawk"
+   }
+  ],
+  "chaos_the_planet_killer": [
+   {
+    "weapon": "Armageddon gun",
+    "type": "battery",
+    "why": "vahvuus on vapaata tekstiä: See rules"
+   }
+  ],
+  "eldar_void_stalker_class_battleship": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_eclipse_class_cruiser": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_shadow_class_cruiser": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_aurora_class_light_cruiser": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_solaris_class_light_cruiser": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_hellebore_class_frigate": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_aconite_class_frigate": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_hemlock_class_destroyer": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_nightshade_class_destroyer": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_flame_of_asuryan_yriels_flagship": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_dragonship": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_wraithship": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_shadowhunter": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_transport": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "eldar_haven_space_station": [
+   {
+    "weapon": "—",
+    "type": "holofields",
+    "why": "holofieldit (+1 sarakesiirto ja 2+ pelastus) — ei vielä toteutettu"
+   }
+  ],
+  "ork_zukovs_klaw_assault_kroozer": [
+   {
+    "weapon": "Port launch bays",
+    "type": "bay",
+    "why": "vahvuus on vapaata tekstiä: 2/Special"
+   },
+   {
+    "weapon": "Starboard launch bays",
+    "type": "bay",
+    "why": "vahvuus on vapaata tekstiä: 2/Special"
+   }
+  ],
+  "necron_cairn_class_tombship": [
+   {
+    "weapon": "Star pulse generator",
+    "type": "starpulse",
+    "why": "moottori ei tunne asetyyppiä starpulse"
+   },
+   {
+    "weapon": "—",
+    "type": "reactivehull",
+    "why": "reactive hull 4+ pelastus kilpien sijaan (Fleets s. 400) — ei vielä toteutettu"
+   }
+  ],
+  "necron_scythe_class_harvest_ship": [
+   {
+    "weapon": "Star pulse generator",
+    "type": "starpulse",
+    "why": "moottori ei tunne asetyyppiä starpulse"
+   },
+   {
+    "weapon": "—",
+    "type": "reactivehull",
+    "why": "reactive hull 5+ pelastus kilpien sijaan (Fleets s. 400) — ei vielä toteutettu"
+   }
+  ],
+  "necron_shroud_class_light_cruiser": [
+   {
+    "weapon": "—",
+    "type": "reactivehull",
+    "why": "reactive hull 5+ pelastus kilpien sijaan (Fleets s. 400) — ei vielä toteutettu"
+   }
+  ],
+  "necron_jackal_class_raider": [
+   {
+    "weapon": "—",
+    "type": "reactivehull",
+    "why": "reactive hull 6+ pelastus kilpien sijaan (Fleets s. 400) — ei vielä toteutettu"
+   }
+  ],
+  "necron_dirge_class_raider": [
+   {
+    "weapon": "—",
+    "type": "reactivehull",
+    "why": "reactive hull 6+ pelastus kilpien sijaan (Fleets s. 400) — ei vielä toteutettu"
+   }
+  ],
+  "demiurg_stronghold_commerce_vessel": [
+   {
+    "weapon": "Prow cutting beam",
+    "type": "battery",
+    "why": "vahvuus on vapaata tekstiä: Special (max. 8)"
+   }
+  ],
+  "demiurg_bastion_commerce_vessel": [
+   {
+    "weapon": "Prow cutting beam",
+    "type": "battery",
+    "why": "vahvuus on vapaata tekstiä: Special (max. 8)"
+   },
+   {
+    "weapon": "Dorsal launch bays",
+    "type": "bay",
+    "why": "vahvuus on vapaata tekstiä: 3 squadrons / 4"
+   }
+  ],
+  "demiurg_citadel_commerce_vessel": [
+   {
+    "weapon": "Prow cutting beam",
+    "type": "battery",
+    "why": "vahvuus on vapaata tekstiä: Special (max. 8)"
+   }
+  ]
+ },
+ "byFaction": {
+  "imperial": 34,
+  "spacemarines": 7,
+  "admech": 1,
+  "inquisition": 4,
+  "roguetraders": 12,
+  "chaos": 27,
+  "eldar": 15,
+  "darkeldar": 2,
+  "ork": 16,
+  "necron": 5,
+  "tyranid": 5,
+  "tau": 22,
+  "demiurg": 3,
+  "nicassar": 3,
+  "kroot": 1,
+  "defences": 13,
+  "additional": 4
+ },
+ "notes": [],
+ "handWrittenDiffs": [
+  {
+   "key": "transport",
+   "why": "ei vastinetta generoidussa datassa"
+  },
+  {
+   "key": "dictator",
+   "vastine": "imperial_dictator_class_cruiser",
+   "erot": [
+    "turrets: käsin 4 vs generoitu 3",
+    "points: käsin 265 vs generoitu 220"
+   ]
+  },
+  {
+   "key": "gothic",
+   "vastine": "imperial_gothic_class_cruiser",
+   "erot": [
+    "turrets: käsin 3 vs generoitu 2",
+    "points: käsin 235 vs generoitu 180"
+   ]
+  },
+  {
+   "key": "tyrant",
+   "vastine": "imperial_tyrant_class_cruiser",
+   "erot": [
+    "turrets: käsin 3 vs generoitu 2",
+    "points: käsin 220 vs generoitu 185"
+   ]
+  },
+  {
+   "key": "gothicTorp",
+   "vastine": "imperial_gothic_class_cruiser",
+   "erot": [
+    "turrets: käsin 3 vs generoitu 2",
+    "points: käsin 215 vs generoitu 180"
+   ]
+  },
+  {
+   "key": "lunar",
+   "vastine": "imperial_lunar_class_cruiser",
+   "erot": [
+    "turrets: käsin 3 vs generoitu 2",
+    "points: käsin 215 vs generoitu 180"
+   ]
+  },
+  {
+   "key": "oberon",
+   "vastine": "imperial_oberon_class_battleship",
+   "erot": [
+    "turrets: käsin 6 vs generoitu 5",
+    "points: käsin 370 vs generoitu 335"
+   ]
+  },
+  {
+   "key": "hammer",
+   "why": "ei vastinetta generoidussa datassa"
+  },
+  {
+   "key": "dethdeala",
+   "vastine": "ork_dethdeala_battleship",
+   "erot": [
+    "turrets: käsin 5 vs generoitu 3",
+    "points: käsin 295 vs generoitu 275"
+   ]
+  }
+ ]
+}

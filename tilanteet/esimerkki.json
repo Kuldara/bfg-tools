@@ -1,0 +1,52 @@
+{
+ "version": 1,
+ "name": "Vuoro 3 — orkit kääntyvät kylkeen",
+ "notes": "Gothic otti torpedoja keulaan ja on crippled. Dictator on ladannut bayt tyhjiksi. Orkit yrittävät saada heavy gunzit kantamaan ennen kuin AdMech pääsee ulos.",
+ "table": { "w": 90, "h": 60, "zone": 15 },
+ "turn": 3,
+ "first": "ork",
+ "active": "admech",
+ "phase": "move",
+ "maxTurns": 8,
+ "skills": { "admech": 100, "ork": 100 },
+ "seed": 1337,
+ "terrain": [
+  { "type": "asteroid", "name": "Asteroidikenttä", "x": 44, "y": 36, "rx": 10, "ry": 5, "angle": -0.2 },
+  { "type": "moon", "name": "Kuu", "x": 22, "y": 48, "rx": 3.5, "ry": 3.5, "angle": 0, "gravity": 4 }
+ ],
+ "blast": [
+  { "x": 37, "y": 21 },
+  { "x": 39, "y": 24 },
+  { "x": 35, "y": 24 }
+ ],
+ "ships": [
+  {
+   "key": "gothic", "fleet": "admech", "x": 34, "y": 20, "heading": 110,
+   "hits": 4, "ld": 8, "orders": "lock", "crits": ["fire"], "gift": "gyro",
+   "torpLoaded": true, "bayLoaded": true, "damage": { "admech": 0, "ork": 4 }
+  },
+  {
+   "key": "dictator", "fleet": "admech", "x": 28, "y": 33, "heading": 80,
+   "hits": 7, "ld": 9, "orders": null, "crits": [], "gift": "engines",
+   "torpLoaded": true, "bayLoaded": false, "damage": { "admech": 0, "ork": 1 }
+  },
+  {
+   "key": "kroozerGunz", "fleet": "ork", "x": 50, "y": 25, "heading": 250,
+   "hits": 6, "ld": 7, "orders": null, "crits": [],
+   "torpLoaded": true, "bayLoaded": true, "damage": { "admech": 4, "ork": 0 }
+  },
+  {
+   "key": "kroozerTorp", "fleet": "ork", "x": 56, "y": 41, "heading": 235,
+   "hits": 10, "ld": 6, "orders": null, "crits": [],
+   "torpLoaded": false, "bayLoaded": true, "damage": { "admech": 0, "ork": 0 }
+  },
+  {
+   "key": "terror", "fleet": "ork", "x": 60, "y": 26, "heading": 215,
+   "hits": 8, "ld": 8, "orders": null, "crits": [],
+   "torpLoaded": true, "bayLoaded": true, "damage": { "admech": 4, "ork": 0 }
+  }
+ ],
+ "ordnance": [
+  { "kind": "torp", "fleet": "ork", "owner": 3, "x": 46, "y": 39, "heading": 215, "speed": 30, "str": 6 }
+ ]
+}

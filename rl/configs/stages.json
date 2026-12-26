@@ -1,0 +1,126 @@
+{
+  "s1_duel": {
+    "kuvaus": "1 risteilija vs 1 risteilija, Cruiser Clash, 8 vuoroa. Opettaa asemoinnin, tulen ja peruskaskyt.",
+    "scenarioType": "cruiserclash",
+    "maxTurns": 8,
+    "terrain": "open",
+    "doctrine": "v3",
+    "pairs": [
+      { "A": { "faction": "admech", "ships": ["gothic"], "label": "AdMech Gothic" }, "B": { "faction": "ork", "ships": ["kroozerGunz"], "label": "Ork Kill Kroozer" } },
+      { "A": { "faction": "admech", "ships": ["dictator"], "label": "AdMech Dictator" }, "B": { "faction": "ork", "ships": ["kroozerTorp"], "label": "Ork Terror Ship" } },
+      { "A": { "faction": "admech", "ships": ["gothic"], "label": "AdMech Gothic" }, "B": { "faction": "admech", "ships": ["gothic"], "label": "AdMech Gothic" } },
+      { "A": { "faction": "ork", "ships": ["kroozerGunz"], "label": "Ork Kill Kroozer" }, "B": { "faction": "ork", "ships": ["kroozerGunz"], "label": "Ork Kill Kroozer" } }
+    ]
+  },
+  "s2_default": {
+    "kuvaus": "Simulaattorin oletuslaivastot (500 p), Cruiser Clash, AdMech vs Orkit.",
+    "scenarioType": "cruiserclash",
+    "maxTurns": 8,
+    "terrain": "open",
+    "doctrine": "v3",
+    "pairs": [
+      { "A": { "faction": "admech", "ships": ["dictator", "gothic"], "label": "AdMech 500" }, "B": { "faction": "ork", "ships": ["terror", "kroozerGunz", "kroozerTorp"], "label": "Orkit 495" } }
+    ]
+  },
+  "s3_subsets": {
+    "kuvaus": "Satunnaiset ~600 p osajoukot kaikista rostereista (kaikki faktiot, peilit sallittu), Cruiser Clash.",
+    "scenarioType": "cruiserclash",
+    "maxTurns": 8,
+    "terrain": "open",
+    "doctrine": "v3",
+    "rosters": "all",
+    "subsetPoints": 600
+  },
+  "s4_fe1200": {
+    "kuvaus": "Kokonaiset 1200 p rosterit, Fleet Engagement, laivueet ja re-rollit, preset v3 (tutkimusajojen asetus).",
+    "scenarioType": "fleetengagement",
+    "terrain": "open",
+    "doctrine": "v3",
+    "rosters": "all",
+    "squadrons": true,
+    "rerolls": true
+  },
+  "s4_fe1200_v4": {
+    "kuvaus": "Kuten s4_fe1200, mutta preset v4 (v3 + edgeSafe: ei vahingossa poydalta, 18.10.2026).",
+    "scenarioType": "fleetengagement",
+    "terrain": "open",
+    "doctrine": "v4",
+    "rosters": "all",
+    "squadrons": true,
+    "rerolls": true
+  },
+  "s4_fe1200_v5": {
+    "kuvaus": "Kuten s4_fe1200, mutta preset v5 (v3 + edgeSafe strict: reunasta pysytaan kauempana, 19.10.2026).",
+    "scenarioType": "fleetengagement",
+    "terrain": "open",
+    "doctrine": "v5",
+    "rosters": "all",
+    "squadrons": true,
+    "rerolls": true
+  },
+  "s4_fe1200_v5_maasto": {
+    "kuvaus": "Kuten s4_fe1200_v5, mutta satunnainen maasto (terrain random: asteroidit, kaasupilvet, planeetat, kuut, riftit) ja vain omat rosterit, 19.10.2026.",
+    "scenarioType": "fleetengagement",
+    "terrain": "random",
+    "doctrine": "v5",
+    "rosters": "home",
+    "squadrons": true,
+    "rerolls": true
+  },
+  "s4_fe1200_v5_koti": {
+    "kuvaus": "Kuten s4_fe1200_v5, mutta vain omat rosterit myos silloin, kun BFG_EXTRA_BUILDS on ladannut laajat listat (19.10.2026).",
+    "scenarioType": "fleetengagement",
+    "terrain": "open",
+    "doctrine": "v5",
+    "rosters": "home",
+    "squadrons": true,
+    "rerolls": true
+  },
+  "s4_fe1200_v5_laaja": {
+    "kuvaus": "Kuten s4_fe1200_v5, mutta kaikki ladatut rosterit: tarvitsee BFG_EXTRA_BUILDS=tutkimus/listat/satunnaiset_1200.builds.js (80 satunnaista laillista 1200 p listaa + 11 omaa), 19.10.2026.",
+    "scenarioType": "fleetengagement",
+    "terrain": "open",
+    "doctrine": "v5",
+    "rosters": "all",
+    "minRosters": 50,
+    "squadrons": true,
+    "rerolls": true
+  },
+  "s5_yleinen_v5": {
+    "kuvaus": "Yleistysvaihe (19.10.2026): 35 % omat rosterit avoimella pöydällä, 35 % omat rosterit satunnaisella maastolla, 30 % laajat listat (BFG_EXTRA_BUILDS).",
+    "mix": [["s4_fe1200_v5_koti", 0.35], ["s4_fe1200_v5_maasto", 0.35], ["s4_fe1200_v5_laaja", 0.3]]
+  },
+  "s4_fe1200_v5_orkit": {
+    "kuvaus": "Orkkitutkimuksen parhaat 1200 p buildit (O1200_0128: Warlord hulkilla + 6 Rokia; BASE_w_1200: 2 Warlordia, hulk, 5 Rokia, 3 Brute) omia rostereita vastaan, 22.10.2026. Tarvitsee BFG_EXTRA_BUILDS=rl/configs/orkit_paras.builds.js (rl/tee_orkit_paras.js).",
+    "scenarioType": "fleetengagement",
+    "terrain": "open",
+    "doctrine": "v5",
+    "rostersA": ["O1200_0128", "BASE_w_1200"],
+    "rostersB": "home",
+    "squadrons": true,
+    "rerolls": true
+  },
+  "s4_fe1200_v5_haetut": {
+    "kuvaus": "Neurotutkimus (handoff/15, 29.10.2026): vanhan listahaun parhaat listat (allr_*) + Hive A, avoin pöytä. Tarvitsee BFG_EXTRA_BUILDS = arkkityypit + own_lists + raportti_listat.",
+    "scenarioType": "fleetengagement",
+    "terrain": "open",
+    "doctrine": "v5",
+    "rosters": ["allr_sm", "allr_admech", "allr_chaos", "allr_orks", "allr_eldar", "allr_bastion", "allr_de", "allr_tau", "allr_necrons", "opp_tyranids"],
+    "squadrons": true,
+    "rerolls": true
+  },
+  "s5_yleinen_v5b": {
+    "kuvaus": "Kuten s5_yleinen_v5, mutta mukana orkkien parhaat buildit (22.10.2026, kayttaja: 'paras ork build ... ota mukaan'): 30 % omat avoin, 30 % omat maasto, 25 % laajat listat, 15 % orkkien parhaat vs omat. BFG_EXTRA_BUILDS = satunnaiset_1200 + orkit_paras.",
+    "mix": [["s4_fe1200_v5_koti", 0.3], ["s4_fe1200_v5_maasto", 0.3], ["s4_fe1200_v5_laaja", 0.25], ["s4_fe1200_v5_orkit", 0.15]]
+  },
+  "s4_fe1200_admech_orks": {
+    "kuvaus": "AdMech vs Orkit 1200 p Fleet Engagement (ensimmainen tutkimusmatchup).",
+    "scenarioType": "fleetengagement",
+    "terrain": "open",
+    "doctrine": "v3",
+    "rosters": ["own_admech", "own_orks"],
+    "mirror": false,
+    "squadrons": true,
+    "rerolls": true
+  }
+}

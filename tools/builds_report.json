@@ -1,0 +1,135 @@
+{
+ "fleets": {
+  "opp_tyranids": {
+   "name": "Hive Fleet A (1200)",
+   "faction": "tyranid",
+   "ships": 25,
+   "points": 1200,
+   "expected": 1200,
+   "ok": true,
+   "notes": [
+    "Hive Ship Ld9: Ld9 +40, Hive Mind Influence re-roll +30"
+   ]
+  },
+  "own_tyranids": {
+   "name": "Hive Fleet B (1170)",
+   "faction": "tyranid",
+   "ships": 24,
+   "points": 1170,
+   "expected": 1170,
+   "ok": true,
+   "notes": [
+    "Hive Ship: Hive Mind Influence re-roll +30 kummallekin (yhteensä 60)"
+   ]
+  },
+  "own_spacemarines": {
+   "name": "Space Marines Crusade",
+   "faction": "spacemarines",
+   "ships": 6,
+   "points": 1195,
+   "expected": 1195,
+   "ok": true,
+   "notes": [
+    "First Covenant (Venerable Battle Barge): Venerable refit: hangaarit puolitettu Thunderhawkeiksi, keula Str 6 torpedoiksi. Master of the Fleet Ld10 +50 ja 2 fleet re-rollia +50."
+   ]
+  },
+  "own_admech": {
+   "name": "Adeptus Mechanicus",
+   "faction": "admech",
+   "ships": 13,
+   "points": 1180,
+   "expected": 1180,
+   "ok": true,
+   "notes": [
+    "Dictator: Archmagos Explorator Ld8 +50 ja 1 re-roll +50.",
+    "Endeavour: Plasma-boosted batteries +10: patterit 45 cm."
+   ]
+  },
+  "own_chaos": {
+   "name": "Chaos World Eaters",
+   "faction": "chaos",
+   "ships": 6,
+   "points": 1200,
+   "expected": 1200,
+   "ok": true,
+   "notes": [
+    "Despoiler: Warmaster +100, Mark of Khorne +20, Chosen Terminators +10."
+   ]
+  },
+  "own_orks": {
+   "name": "Orks",
+   "faction": "ork",
+   "ships": 17,
+   "points": 1200,
+   "expected": 1200,
+   "ok": true,
+   "notes": [
+    "Dethdeala: Warlord +40, Extra Power Fields +25 (+1 kilpi), Dakka Dakka +20 (+2 turrettia), 2 re-rollia +40.",
+    "Terror Ship: Torpedokeula (ilmainen vaihto): heavy gunz pois."
+   ]
+  },
+  "own_eldar": {
+   "name": "Eldar Corsairs",
+   "faction": "eldar",
+   "ships": 14,
+   "points": 1200,
+   "expected": 1200,
+   "ok": true,
+   "notes": [
+    "Bright Star: Pirate Prince +100 (+2 Ld, max 10) ja 1 re-roll +25."
+   ]
+  },
+  "own_bastion": {
+   "name": "IN Bastion Fleet",
+   "faction": "imperial",
+   "ships": 12,
+   "points": 1200,
+   "expected": 1200,
+   "ok": true,
+   "notes": [
+    "Exorcist · Admiral: Admiral (Ld 9) 100 p, sisältää yhden re-rollin (Fleets s. 36)."
+   ]
+  },
+  "own_darkeldar": {
+   "name": "Dark Eldar Pirates",
+   "faction": "darkeldar",
+   "ships": 11,
+   "points": 1185,
+   "expected": 1185,
+   "ok": true,
+   "notes": [
+    "Torture · Dread Archon: 210 + hangaarit 40 + Mimic 20; Dread Archon 100 (+2 Ld, max 10) + 2 re-rollia 50 (Fleets s. 351).",
+    "Torture: 210 + hangaarit 40 + Mimic 20.",
+    "Corsair WB: FP2 + valittu FP3-patteri (oletusvaihtoehto) = FP5/alus, kaikki kohteet closing (Fleets s. 345).",
+    "Corsair Impaler: Perus-patteri FP2 + Impaler assault module (Fleets s. 346, 353)."
+   ]
+  },
+  "own_tau": {
+   "name": "Tau Commerce Protection",
+   "faction": "tau",
+   "ships": 13,
+   "points": 1200,
+   "expected": 1200,
+   "ok": true,
+   "notes": [
+    "Custodian · Kor'O'Mesme: 330 + Improved Logic Engines 10; Kor'O'Mesme 110 (Ld 9, 2 re-rollia, Excellent Pilots; Fleets s. 453).",
+    "Explorer A: Vash'ya Mk XXIII: 8 hangaaria; Kor'vattra-boarding puolitettu (Fleets s. 450).",
+    "Warden: Kor'or'vesh: normaali boarding; itsenäinen laivue omalla Ld:llä (Fleets s. 475).",
+    "Orca (Explorer A): Kor'vattra: boarding puolitettu; laivue Explorer A:n Ld:llä (Fleets s. 455).",
+    "Messenger: Tracking System 10 cm (Fleets s. 465)."
+   ]
+  },
+  "own_necrons": {
+   "name": "Necrons Harvest Fleet",
+   "faction": "necron",
+   "ships": 5,
+   "points": 1200,
+   "expected": 1200,
+   "ok": true,
+   "notes": [
+    "Cairn + Sepulchre: Sepulchre +50: automaattinen Ld10 ja 20 cm:n sisällä oleva ordnance tuhoutuu 4+."
+   ]
+  }
+ },
+ "problems": []
+}

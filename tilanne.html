@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tilannepöytä — Battlefleet Gothic</title>
+<link rel="stylesheet" href="css/style.css?v=44">
+<link rel="stylesheet" href="css/tilanne.css?v=44">
+</head>
+<body>
+
+<header id="top">
+  <div class="brand">
+    <span class="cog">⌖</span>
+    <div>
+      <h1>TILANNEPÖYTÄ — pelitilanteen replikointi</h1>
+      <p id="tilanneInfo">Aseta oikea pelitilanne pöydälle, analysoi se, simuloi loppuun tai anna kielimallin lukea.</p>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="btnUusi">Tyhjä pöytä</button>
+    <button id="btnEsimerkki">Esimerkkitilanne</button>
+    <button id="btnAvaa">📂 Avaa</button>
+    <input type="file" id="tiedosto" accept=".json,application/json" hidden>
+    <button id="btnLiita" title="Liitä tilanne JSONina leikepöydältä">📋 Liitä</button>
+    <button id="btnTallenna">💾 Tallenna</button>
+    <button id="btnKopioi" title="Kopioi tilanne JSONina leikepöydälle">⧉ Kopioi</button>
+    <span class="sep"></span>
+    <label class="sl">Vuoro <input type="number" id="vuoro" min="1" max="20" value="1"></label>
+    <label class="sl">Vaihe
+      <select id="vaihe">
+        <option value="move">liikkuminen</option>
+        <option value="shoot">ampuminen</option>
+        <option value="ordnance">ordnance</option>
+        <option value="end">loppuvaihe</option>
+      </select>
+    </label>
+    <label class="sl">Vuorossa
+      <select id="aktiivinen">
+        <option value="A">Puoli A</option>
+        <option value="B">Puoli B</option>
+      </select>
+    </label>
+    <label class="sl">Siemen <input type="number" id="siemen" value="1337" step="1"></label>
+  </div>
+</header>
+
+<main>
+  <section id="left">
+    <div id="tyokalurivi">
+      <div class="ryhma">
+        <button id="tValitse" class="aktiivi" title="Raahaa alusta siirtääksesi. Shift + raahaus kääntää.">✥ Valitse</button>
+        <button id="tBlast" title="Klikkaa lisätäksesi blast marker, klikkaa markeria poistaaksesi.">◍ Blast</button>
+        <button id="tMaasto" title="Klikkaa lisätäksesi valitun maastokappaleen.">🪐 Maasto</button>
+      </div>
+      <select id="maastoTyyppi" title="Lisättävä maastokappale">
+        <option value="asteroid">Asteroidikenttä</option>
+        <option value="gas">Kaasupilvi</option>
+        <option value="planet">Planeetta</option>
+        <option value="moon">Kuu</option>
+        <option value="rift">Warp rift</option>
+      </select>
+      <span class="sep"></span>
+      <label class="sl">Maastopohja
+        <select id="maastoPohja">
+          <option value="">— säilytä —</option>
+          <option value="open">Avoin pöytä</option>
+          <option value="training">Harjoitus: asteroidit + kuu</option>
+          <option value="phase1">Phase 1: täysi maasto</option>
+          <option value="random">Arvo Method 2:lla</option>
+        </select>
+      </label>
+      <label class="sl" title="Kuinka lähelle pöydän reunaa maastokappaleen reuna saa tulla. 0 = saa koskettaa reunaa.">Reunaväli
+        <input type="number" id="reunavali" min="0" max="30" step="1" value="1"> cm
+      </label>
+      <span class="sep"></span>
+      <label class="sl">Pöytä
+        <input type="number" id="poytaW" min="30" max="400" value="90" title="leveys cm">
+        ×
+        <input type="number" id="poytaH" min="30" max="400" value="60" title="korkeus cm">
+      </label>
+      <span class="sep"></span>
+      <label class="chk"><input type="checkbox" id="arcs" checked> kaaret</label>
+      <label class="chk"><input type="checkbox" id="mitat"> mitat valitusta</label>
+    </div>
+    <div id="tableWrap"><canvas id="table"></canvas></div>
+    <div id="statusrivi">Lisää aluksia oikean paneelin luettelosta.</div>
+  </section>
+
+  <aside id="right">
+    <nav id="valilehdet">
+      <button data-p="pAlukset" class="aktiivi">Alukset</button>
+      <button data-p="pAnalyysi">Analyysi</button>
+      <button data-p="pSim">Simulointi</button>
+      <button data-p="pPelaa">Pelaa</button>
+      <button data-p="pLlm">LLM</button>
+    </nav>
+
+    <!-- ------------------------------------------------------- ALUKSET -->
+    <div class="paneeli nakyy" id="pAlukset">
+      <h3>Lisää alus</h3>
+      <div class="rivi">
+        <select id="lisaaFleet">
+          <option value="A">Puoli A</option>
+          <option value="B">Puoli B</option>
+        </select>
+        <select id="lisaaAlus" style="flex:1"></select>
+        <button id="btnLisaaAlus" class="primary">Lisää</button>
+      </div>
+      <p class="ohje">Uusi alus ilmestyy pöydän keskelle. Raahaa se paikalleen; Shift&nbsp;+&nbsp;raahaus kääntää.</p>
+
+      <h3>Pöydällä</h3>
+      <div class="aluslista" id="aluslista"></div>
+
+      <div id="alusMuokkaus"></div>
+    </div>
+
+    <!-- ------------------------------------------------------ ANALYYSI -->
+    <div class="paneeli" id="pAnalyysi">
+      <p class="ohje">Odotusarvot tälle ampumavaiheelle: gunnery table, sarakesiirrot, panssarifasetti, kilvet ja voimassa olevat käskyt mukaan luettuina. Ei nopanheittoja — analyysi ei muuta pelitilaa.</p>
+      <div id="analyysiSisalto"></div>
+    </div>
+
+    <!-- ---------------------------------------------------- SIMULOINTI -->
+    <div class="paneeli" id="pSim">
+      <p class="ohje">Ajaa tilanteen loppuun uudestaan ja uudestaan eri nopanheitoilla ja kertoo miten se yleensä päättyy. Tekoäly pelaa molempia puolia.</p>
+      <div class="rivi">
+        <label>Ajoja <input type="number" id="simMaara" min="10" max="5000" step="10" value="200"></label>
+        <label>Vuoroon asti <input type="number" id="simVuorot" min="1" max="20" value="8"></label>
+        <button id="btnSim" class="primary">Aja</button>
+      </div>
+      <div class="rivi">
+        <label>AdMech-taito <input type="number" id="simTaitoA" min="0" max="100" step="5" value="100"></label>
+        <label>Ork-taito <input type="number" id="simTaitoO" min="0" max="100" step="5" value="100"></label>
+      </div>
+      <div id="simTulos"></div>
+    </div>
+
+    <!-- --------------------------------------------------------- PELAA -->
+    <div class="paneeli" id="pPelaa">
+      <p class="ohje">Pelaa tilannetta eteenpäin tekoälyn ohjaamana ja katso mitä tapahtuu. Pöytä päivittyy, ja lopputila voidaan ottaa uudeksi tilanteeksi.</p>
+      <div class="rivi">
+        <button id="btnVaihe" class="primary">▶ Yksi vaihe</button>
+        <button id="btnVuoro">▶▶ Laivaston vuoro</button>
+        <button id="btnKierros">⏭ Koko kierros</button>
+      </div>
+      <div class="rivi">
+        <button id="btnLoppuun">⏩ Loppuun asti</button>
+        <button id="btnPeruuta">↺ Palauta alkutilaan</button>
+        <button id="btnOtaTilaksi">✔ Ota uudeksi tilanteeksi</button>
+      </div>
+      <div class="varoitus" id="pelaaVaroitus" style="display:none"></div>
+      <h3>Tapahtumaloki</h3>
+      <div id="pelaaLoki"></div>
+    </div>
+
+    <!-- ----------------------------------------------------------- LLM -->
+    <div class="paneeli" id="pLlm">
+      <p class="ohje">Tilanne sanoiksi purettuna. Kopioi teksti kielimallille ja kysy mitä haluat — teksti sisältää myös sen <i>miksi</i> jokin ase ei kanna, jotta vastaanottajan ei tarvitse arvailla.</p>
+      <h3>Valmis kysymys</h3>
+      <div class="promptit" id="promptit"></div>
+      <div class="rivi">
+        <label><input type="checkbox" id="llmJson"> liitä mukaan JSON-tilanne</label>
+        <button id="btnLlmKopioi" class="primary">📋 Kopioi leikepöydälle</button>
+        <button id="btnLlmTallenna">💾 Tallenna .md</button>
+      </div>
+      <textarea id="llmTeksti" spellcheck="false"></textarea>
+      <div class="vinkki">Kielimallin vastaus on ehdotus, ei sääntötulkinta. Tarkista säännöt kirjasta ja simuloi ehdotus Pelaa-välilehdellä ennen kuin luotat siihen.</div>
+    </div>
+  </aside>
+</main>
+
+<script src="js/profiles.generated.js?v=66"></script>
+<script src="js/builds.generated.js?v=61"></script>
+<script src="js/rules.js?v=64"></script>
+<script src="js/terrain.js?v=61"></script>
+<script src="js/engine.js?v=66"></script>
+<script src="js/ai.js?v=64"></script>
+<script src="js/analysis.js?v=61"></script>
+<script src="js/render.js?v=61"></script>
+<script src="js/tilanne.js?v=61"></script>
+<script src="js/tilanne-ui.js?v=61"></script>
+</body>
+</html>

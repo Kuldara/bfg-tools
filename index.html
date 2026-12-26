@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battlefleet Gothic — laivastosimulaattori</title>
+<link rel="stylesheet" href="css/style.css?v=44">
+</head>
+<body>
+
+<header id="top">
+  <div class="brand">
+    <span class="cog">⚙</span>
+    <div>
+      <h1><span id="battleTitle">CRUISER CLASH</span> — laivastosimulaattori</h1>
+      <p id="matchInfo">Adeptus Mechanicus 500 p vs. Orks 495 p · Rulebook v1.10 / Fleets WiP v0.36 · 90 × 60 cm · 8 vuoroa</p>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="btnPlay" class="primary">▶ Toista</button>
+    <button id="btnStep">⏭ Askel</button>
+    <button id="btnFast">⏩ Loppuun</button>
+    <label class="sl">Nopeus <input type="range" id="speed" min="1" max="60" value="12"><span id="speedVal">12/s</span></label>
+    <span class="sep"></span>
+    <label class="sl">Maasto
+      <select id="terrainMode">
+        <option value="open">Avoin pöytä</option>
+        <option value="random">RNG: Primary Biosphere</option>
+        <option value="training">Harjoitus: asteroidit + kuu</option>
+        <option value="phase1">Phase 1: täysi maasto</option>
+      </select>
+    </label>
+    <label class="sl">Siemen <input type="number" id="seed" value="1337" step="1"></label>
+    <button id="btnNew">🔄 Uusi taistelu</button>
+    <button id="btnRand">🎲 Satunnainen</button>
+    <button id="btnArrange">✥ Sijoittele</button>
+    <span class="sep"></span>
+    <button id="btnFleet">⚓ Laivastot 500 / 495 p</button>
+    <button id="btnMc">📊 Monte Carlo</button>
+    <button id="btnTerrain">🌌 Maasto</button>
+    <button id="btnAnalysis">🔬 Analyysi</button>
+    <label class="chk"><input type="checkbox" id="arcs" checked> kaaret</label>
+  </div>
+</header>
+
+<div id="skillbar" aria-label="Tekoälyn taitotasot">
+  <label class="skillctl sA"><span class="sideLabelA">AdMech</span>-taito
+    <input type="range" id="skillA" min="0" max="100" step="5" value="100">
+    <span id="skillAVal" class="skillval">100 · nykyinen AI</span>
+  </label>
+  <label class="skillctl sB"><span class="sideLabelB">Ork</span>-taito
+    <input type="range" id="skillO" min="0" max="100" step="5" value="100">
+    <span id="skillOVal" class="skillval">100 · nykyinen AI</span>
+  </label>
+  <label class="chk" title="AI-turnauksen lopullinen mestari (17.10.2026): faktion taktiikka, arvopohjainen maalinvalinta, pisteperusteinen vetäytyminen, älykäs brace, ei torpedoja omien läpi; v4 (18.10.2026): reunasuoja, alus ei aja vahingossa pöydältä; v5 (19.10.2026): tiukka reunasuoja, reunasta pysytään kauempana"><input type="checkbox" id="aiV2" checked> parannettu AI (v5)</label>
+  <label class="chk" id="rlALabel" title="Kokeellinen: vahvistusoppimisella opetettu neuroverkko (rl/LUEMINUT.md) valitsee liikkeet, aseiden kohteet ja Bracen puolelle A; muut päätökset heuristiikan. Deterministinen (argmax)."><input type="checkbox" id="rlA"> neuroverkko <span class="sideLabelA">A</span></label>
+  <label class="chk" id="rlBLabel" title="Kokeellinen: sama neuroverkko puolelle B."><input type="checkbox" id="rlB"> neuroverkko <span class="sideLabelB">B</span></label>
+  <span id="skillHelp">Taito muuttaa päätösten laatua, ei sääntöjä eikä nopan todennäköisyyksiä.</span>
+</div>
+
+<main>
+  <section id="left">
+    <div id="tableWrap">
+      <canvas id="table"></canvas>
+    </div>
+    <div id="placementBar" class="hidden" role="toolbar" aria-label="Alusten sijoittelu">
+      <span id="placementStatus" aria-live="polite">Raahaa alusta. Käännä hiiren rullalla tai Q/E.</span>
+      <button id="placementLeft" title="käännä 15 astetta vasemmalle">↶ 15°</button>
+      <button id="placementRight" title="käännä 15 astetta oikealle">↷ 15°</button>
+      <button id="placementCancel">Peru muutokset</button>
+      <button id="placementDone" class="primary">✓ Valmis</button>
+    </div>
+    <div id="timeline">
+      <button id="btnPrevTurn" title="edellisen vuoropuoliskon alkuun">⏮</button>
+      <button id="btnBack" title="askel taaksepäin (nuoli vasemmalle)">◀</button>
+      <div id="scrubWrap">
+        <div id="ticks"></div>
+        <input type="range" id="scrub" min="0" max="1" value="0" step="1">
+      </div>
+      <button id="btnFwd" title="askel eteenpäin (nuoli oikealle)">▶</button>
+      <button id="btnNextTurn" title="seuraavan vuoropuoliskon alkuun">⏭</button>
+      <span id="beatLabel">0 / 0</span>
+    </div>
+    <div id="logWrap">
+      <div id="logResize" title="raahaa korkeutta · tuplaklikkaus suurentaa"></div>
+      <div id="logHead">
+        <span>TAISTELULOKI</span>
+        <span id="logHint">klikkaa alusta pöydällä → ampumakaaret ja kantamat</span>
+        <span class="logbtns">
+          <button id="logSmaller" title="pienempi teksti">A−</button>
+          <button id="logBigger" title="isompi teksti">A+</button>
+          <button id="logMax" title="suurenna / palauta">⤢</button>
+        </span>
+      </div>
+      <div id="log"></div>
+    </div>
+  </section>
+
+  <aside id="side">
+    <div id="score">
+      <div class="sc sA">
+        <div class="nm sideLabelA">ADEPTUS MECHANICUS</div>
+        <div class="vp" id="vpA">0</div>
+        <div class="sub" id="subA">0 vauriota · 0 crippled · 0 tuhottu</div>
+      </div>
+      <div class="sc sB">
+        <div class="nm sideLabelB">ORKIT</div>
+        <div class="vp" id="vpO">0</div>
+        <div class="sub" id="subO">0 vauriota · 0 crippled · 0 tuhottu</div>
+      </div>
+    </div>
+    <div id="banner" class="hidden"></div>
+    <div id="fleets"></div>
+    <div id="setupInfo"></div>
+  </aside>
+</main>
+
+<div id="fleetModal" class="hidden">
+  <div class="fleetbox">
+    <h2>Laivastorakentaja — projektin Phase 1–3 -alukset</h2>
+    <p class="mcp">Valitse alukset ja määrät. Pisteet päivittyvät heti; kokoonpanoa käytetään sekä
+      animoidussa taistelussa että Monte Carlossa.</p>
+    <div class="presetrow">
+      <span>Skenaario:</span>
+      <select id="scenarioSel"></select>
+      <span>Rodut:</span>
+      <select id="factionSelA"></select>
+      <select id="factionSelB"></select>
+    </div>
+    <div class="presetrow">
+      <span>Valmis lista:</span>
+      <select id="rosterSelA"></select>
+      <select id="rosterSelB"></select>
+      <button id="rosterLoad">Lataa molemmat</button>
+    </div>
+    <div class="presetrow">
+      <span>Esiasetukset:</span>
+      <button data-fleet-preset="phase1">Phase 1 · 500/495</button>
+      <button data-fleet-preset="phase2">Kaikki Phase 1–2 -mallit</button>
+      <button data-fleet-preset="phase3">Kaikki Phase 1–3 -mallit</button>
+    </div>
+    <div class="fleetgrid">
+      <section class="fleetcol sA">
+        <h3><span class="sideLabelA">ADEPTUS MECHANICUS</span> <b id="fleetTotalA">0 p</b></h3>
+        <div id="fleetRowsA"></div>
+      </section>
+      <section class="fleetcol sB">
+        <h3><span class="sideLabelB">ORKIT</span> <b id="fleetTotalO">0 p</b></h3>
+        <div id="fleetRowsO"></div>
+      </section>
+    </div>
+    <div id="fleetValidation" class="fleetnote"></div>
+    <p class="fleetnote">Rakentaja on sandbox: se näyttää pisteet mutta ei pakota komentajia,
+      2–6 escortin squadroneita tai battleship-suhteita. Yli 1 000 pisteen laivastot ovat
+      90 × 60 cm Cruiser Clash -pöydällä tavallista ahtaampia.</p>
+    <div class="fleetactions">
+      <button id="fleetApply" class="primary">Käytä laivastoja</button>
+      <button id="fleetCancel">Peruuta</button>
+    </div>
+  </div>
+</div>
+
+<div id="mc" class="hidden">
+  <div class="mcbox">
+    <h2>Monte Carlo — sama moottori ilman grafiikkaa</h2>
+    <p class="mcp">Ajaa N kokonaista taistelua peräkkäin ja kerää tilastot. Jokainen peli on täysi
+       sääntösimulaatio: liike, ampumakaaret, gunnery table, kriittiset, ordnance, boarding.</p>
+    <div class="mcrow">
+      <label>Pelejä <input type="number" id="mcN" value="200" min="10" max="5000" step="10"></label>
+      <button id="mcRun" class="primary">Aja</button>
+      <button id="mcClose">Sulje</button>
+    </div>
+    <p class="mcp" id="mcSkillInfo"></p>
+    <div id="mcProg"><div id="mcBar"></div></div>
+    <div id="mcOut"></div>
+  </div>
+</div>
+
+<div id="terrainModal" class="hidden">
+  <div class="mcbox wide">
+    <h2>Maastogeneraattori — Celestial Phenomena, Method 2</h2>
+    <p class="mcp">Rulebook v1.10 s. 104: <i>"Divide the table into 60cm square areas. Next roll a D6
+      for each area. On a 4 or more the area contains celestial phenomena which is determined using
+      the appropriate battlezone generator."</i> Kumpikaan pelaaja ei päätä maastosta mitään.</p>
+
+    <div class="tgrid">
+      <div class="tcol">
+        <h3>Asetukset</h3>
+        <label>Pöytä <select id="tTable"></select></label>
+        <label>Battlezone <select id="tZone"></select></label>
+        <label>Sektorin koko <input type="number" id="tSector" value="60" min="20" max="120" step="10"> cm</label>
+        <label>Kynnys <select id="tThreshold">
+          <option value="2">2+ (hyvin tiheä)</option>
+          <option value="3">3+ (tiheä)</option>
+          <option value="4" selected>4+ (RAW)</option>
+          <option value="5">5+ (harva)</option>
+          <option value="6">6+ (hyvin harva)</option>
+        </select></label>
+        <label>Tiheyskerroin <input type="number" id="tDensity" value="1" min="0.25" max="4" step="0.25"></label>
+        <label>Planeettoja enintään <input type="number" id="tPlanets" value="1" min="0" max="4" step="1"></label>
+        <label title="Kuinka lähelle pöydän reunaa maastokappaleen reuna saa tulla. 0 = saa koskettaa reunaa.">Reunaväli <input type="number" id="tEdge" value="1" min="0" max="30" step="1"> cm</label>
+        <label class="chk"><input type="checkbox" id="tRandom" checked> arvo myös sijainti (talon sääntö)</label>
+        <label class="chk"><input type="checkbox" id="tMoons" checked> kuut</label>
+        <label class="chk"><input type="checkbox" id="tRings" checked> renkaat suurelle planeetalle</label>
+        <label>Siemen <input type="number" id="tSeed" value="1337" step="1"></label>
+        <div class="trow">
+          <button id="tGen" class="primary">🎲 Generoi</button>
+          <button id="tGenRand">Uusi siemen</button>
+        </div>
+        <p id="tZoneDesc" class="fleetnote"></p>
+      </div>
+
+      <div class="tcol tprev">
+        <h3>Esikatselu <span id="tCount" class="mcnote"></span></h3>
+        <canvas id="tCanvas"></canvas>
+        <div id="tList"></div>
+        <div class="trow">
+          <button id="tAdd" data-kind="asteroid">+ asteroidikenttä</button>
+          <button id="tAdd2" data-kind="gas">+ kaasupilvi</button>
+          <button id="tAdd3" data-kind="planet">+ planeetta</button>
+          <button id="tAdd4" data-kind="moon">+ kuu</button>
+          <button id="tAdd5" data-kind="rift">+ warp rift</button>
+          <button id="tClear">Tyhjennä</button>
+        </div>
+      </div>
+
+      <div class="tcol">
+        <h3>Heittoloki</h3>
+        <div id="tLog"></div>
+      </div>
+    </div>
+
+    <div class="fleetactions">
+      <button id="tApply" class="primary">Käytä tätä maastoa simulaatiossa</button>
+      <button id="tClose">Sulje</button>
+    </div>
+  </div>
+</div>
+
+<div id="analysis" class="hidden">
+  <div class="mcbox">
+    <h2>Analyysi — ilman tekoälyä</h2>
+    <p class="mcp">Molemmat työkalut poistavat liikepäätökset yhtälöstä, joten tulos kertoo
+      asejärjestelmistä eikä siitä miten hyvin tekoäly osaa lentää. Käyttävät nykyisiä laivastoja.</p>
+
+    <div class="anatabs">
+      <button id="tabDuel" class="anatab active">Tuliduelli</button>
+      <button id="tabPoints" class="anatab">Pisteteho</button>
+    </div>
+
+    <section id="paneDuel">
+      <p class="mcp">Alukset asetetaan kiinteälle etäisyydelle valittuun asentoon eivätkä ne liiku.
+        Ne ampuvat sääntöjen mukaan kunnes toinen puoli kaatuu. Vain Lock On, Reload Ordnance ja
+        Brace ovat käytössä — liikekäskyillä ei ole duellissa merkitystä. Ei maastoa.</p>
+      <div class="mcrow">
+        <label>Pelejä / ruutu <input type="number" id="duelN" value="120" min="20" max="1000" step="20"></label>
+        <button id="duelRun" class="primary">Aja matriisi</button>
+        <span id="duelStatus" class="mcnote"></span>
+      </div>
+      <div id="duelProg"><div id="duelBar"></div></div>
+      <div id="duelOut"></div>
+    </section>
+
+    <section id="panePoints" class="hidden">
+      <p class="mcp">Suljetun muodon todennäköisyyslaskenta: ei noppia, ei pelejä, ei tekoälyä.
+        Odotettu vaurio ampumavaiheessa gunnery tablesta, panssarifasetista, kilvistä ja turreteista.
+        Kilvet vähennetään kerran koko laivaston tulta vastaan, kuten säännöissä.</p>
+      <div class="mcrow">
+        <label>Etäisyys
+          <select id="ptsRange"></select>
+        </label>
+        <label><span class="sideLabelA">AdMech</span> näyttää
+          <select id="ptsAspA"><option value="beam">kylki</option><option value="bow">keula</option><option value="stern">perä</option></select>
+        </label>
+        <label><span class="sideLabelB">Orkit</span> näyttää
+          <select id="ptsAspO"><option value="bow">keula</option><option value="beam">kylki</option><option value="stern">perä</option></select>
+        </label>
+      </div>
+      <div id="ptsOut"></div>
+    </section>
+
+    <div class="fleetactions"><button id="analysisClose">Sulje</button></div>
+  </div>
+</div>
+
+<script src="js/profiles.generated.js?v=66"></script>
+<script src="js/builds.generated.js?v=61"></script>
+<script src="js/rules.js?v=64"></script>
+<script src="js/terrain.js?v=61"></script>
+<script src="js/engine.js?v=66"></script>
+<script src="js/ai.js?v=64"></script>
+<script src="js/rl_policy.generated.js?v=62"></script>
+<script src="js/analysis.js?v=61"></script>
+<script src="js/render.js?v=61"></script>
+<script src="js/ui.js?v=61"></script>
+</body>
+</html>
