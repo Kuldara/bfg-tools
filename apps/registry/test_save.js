@@ -34,6 +34,9 @@ const store = {};
 global.localStorage = { getItem: k => (k in store ? store[k] : null),
                         setItem: (k, v) => { store[k] = v; },
                         removeItem: k => { delete store[k]; } };
+/* Node 25+ ships a global sessionStorage; tabGet() prefers it, so without this
+   stub the real one shadows whatever the test put in localStorage above. */
+global.sessionStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 global.alert = () => {}; global.confirm = () => false;
 
 /* The app's modules, loaded under the stubs above (test-support.js). */

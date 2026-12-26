@@ -56,6 +56,10 @@ global.localStorage = {
   setItem: (k, v) => { store[k] = String(v); },
   removeItem: k => { delete store[k]; },
 };
+/* Node 25+ ships a global sessionStorage; the app's tabGet() prefers it over
+   localStorage, so the real one would shadow the mutated document above.
+   An empty stub reproduces the Node <=24 behaviour (typeof undefined -> null). */
+global.sessionStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 /* The app's modules, loaded under the stubs above (test-support.js). */
 const api = require(require("path").join(__dirname, "./test-support.js")).loadApp();
 const { LISTS, load, save, setS, getS, KEY, getNote, setNote, entOf, unitPts } = api;
