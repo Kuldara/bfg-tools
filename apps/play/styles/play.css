@@ -1,0 +1,1085 @@
+/* ======================================================= PLAY LAYER ===== */
+/* Card identity tokens: the printed card is paper-coloured in both themes;
+   the phone card goes dark at a night table, so its surfaces are tokens. */
+:root{
+  --card:#FBF9F4; --card-ink:#211F20; --card-mute:#6B6769; --card-rule:#D8D3CB;
+  --acc:#D1792A; --cr:#F4E5E6; --cr-ink:#8F585B; --brace:#2F6B48; --brace-wash:#DDEBE2;
+  --tap:44px; --big:56px;
+  /* squadron colours (user 30.9.2026): every squadron its own, strong
+     enough for a frame on either card colour and white tag text */
+  --sq1:#A56810; --sq2:#2A7ABC; --sq3:#8A4FC4; --sq4:#2C845A; --sq5:#C4492F; --sq6:#B8407E;
+  /* text on the brass of the set-up's marks (T63); --on-acc is the theme's */
+  --on-brass:#FFFFFF;
+  /* the faction's colour as TEXT on the card: --km is made for white letters
+     on it, so the text takes this share of it and the rest of --kt-to */
+  --kt:85%; --kt-to:#000000;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --card:#1B232C; --card-ink:#E4EAF0; --card-mute:#8F9CA9; --card-rule:#2C3945;
+    --acc:#E0955A; --cr:#3A2224; --cr-ink:#E5A2A6; --brace:#6FBF8E; --brace-wash:#162C21;
+    --on-brass:#1A1405;
+    --kt:35%; --kt-to:#E4EAF0;
+  }
+}
+:root[data-theme="dark"]{
+  --card:#1B232C; --card-ink:#E4EAF0; --card-mute:#8F9CA9; --card-rule:#2C3945;
+  --acc:#E0955A; --cr:#3A2224; --cr-ink:#E5A2A6; --brace:#6FBF8E; --brace-wash:#162C21;
+  --on-brass:#1A1405;
+  --kt:35%; --kt-to:#E4EAF0;
+}
+
+*{box-sizing:border-box}
+html{overscroll-behavior-y:none}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.4 var(--sans);-webkit-font-smoothing:antialiased;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;margin:0;text-align:inherit;cursor:pointer;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Tap and click feedback (user 30.9.2026): every control answers the press
+   where the finger is - a short press-in and a darker fill. Only transform
+   and filter change, never the size, so nothing around the control moves.
+   Hover tints only on devices that really hover; the keyboard keeps the
+   focus ring; reduced motion keeps the tint and drops the movement. */
+:where(button,a.btn,a.tool,[role=button],[data-act]:not(.menu),summary){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:where(button,a.btn,a.tool,[role=button],[data-act]:not(.menu):not(span)){transition:transform .09s ease-out,filter .12s ease-out,background-color .15s,border-color .15s,color .15s}
+:where(button,a.btn,a.tool,[role=button],[data-act]:not(.menu):not(span)):not([disabled]):active{transform:scale(.96);filter:brightness(.82)}
+:where(summary):active{filter:brightness(.88)}
+@media (hover:hover){:where(button,a.btn,a.tool,[role=button]):not([disabled]):hover{filter:brightness(1.12)}}
+@media (prefers-reduced-motion:reduce){:where(button,a.btn,a.tool,[role=button],[data-act]):active{transform:none}}
+textarea,select{font-size:16px}
+h1,h2,h3{font-family:var(--disp);letter-spacing:.02em;margin:0}
+.mono{font-family:var(--mono)}
+small{font-size:12px}
+
+/* --- shell ------------------------------------------------------------ */
+.app{min-height:100vh;display:flex;flex-direction:column}
+@supports (min-height:100dvh){.app{min-height:100dvh}}
+.top{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);
+  padding:max(8px,env(safe-area-inset-top)) 12px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.top h1{font-size:17px;text-transform:uppercase;flex:1 1 100%;white-space:nowrap;display:flex;align-items:baseline;gap:8px}
+.top h1 .lock{font:700 12px var(--mono);color:var(--bad);letter-spacing:.04em}
+.top h1 small{display:block;font:12px/1.2 var(--mono);color:var(--ink-3);text-transform:none;letter-spacing:0;white-space:normal}
+.pill{display:inline-flex;align-items:center;gap:4px;min-height:var(--tap);padding:0 9px;border-radius:8px;
+  border:1px solid var(--line);background:var(--sunk);font:600 12px/1 var(--sans);letter-spacing:.02em;color:var(--ink-2)}
+.pill.on{background:var(--accent-wash);border-color:var(--accent);color:var(--accent-ink)}
+.pill.bad{background:var(--bad-wash);border-color:var(--bad);color:var(--bad)}
+.pill.warn{background:var(--warn-wash);border-color:var(--warn);color:var(--warn)}
+.pill b{font-size:15px}
+.ico{min-width:var(--tap);min-height:var(--tap);display:inline-flex;align-items:center;justify-content:center;
+  border-radius:8px;border:1px solid var(--line);background:var(--sunk);font:600 12px var(--mono)}
+/* The top bar's own buttons (user 30.9.2026: they looked hand-drawn): one
+   family - a group of equal buttons, each an outline icon over nothing but
+   its word, the same ink; the state (Info on) is the only colour. */
+.tools{display:flex;gap:4px;margin-left:auto}
+.tool{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 10px;
+  border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink-2);
+  font:600 12px/1 var(--sans);letter-spacing:.02em;text-decoration:none;cursor:pointer}
+.tool svg{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool:hover{background:var(--sunk);color:var(--ink)}
+.tool.on{background:var(--accent-wash);border-color:var(--accent);color:var(--accent-ink)}
+.tool[disabled]{opacity:.35;cursor:default}
+.tool[disabled]:hover{background:transparent;color:var(--ink-2)}
+@media (max-width:420px){ .tool{padding:0 8px;gap:4px} .tool span{font-size:11px} }
+/* J235: four tools in the game's top bar - on a phone the word goes under
+   the icon, so the turn keeps its room */
+@media (max-width:480px){ .top.one .tool{flex-direction:column;gap:1px;min-width:46px;padding:3px 5px} .top.one .tool span{font-size:11px;line-height:1} .top.one .tools{gap:3px} }
+.main{flex:1;padding:8px 8px 96px}
+.bottom{position:sticky;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);
+  padding:8px 12px max(8px,env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center}
+.bottom .turnbtn{flex:1;min-height:var(--big);border-radius:10px;background:var(--accent);color:var(--on-acc);
+  font:700 16px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.bottom .turnbtn.enemy{background:var(--ink-2)}
+.bottom .vp{font:12px/1.3 var(--mono);color:var(--ink-3);text-align:right;white-space:nowrap}
+.bottom .vp b{display:block;font-size:16px;color:var(--ink)}
+.note{margin:0 0 8px;padding:8px 12px;border-radius:8px;background:var(--warn-wash);color:var(--warn);font-size:13px}
+.note.bad{background:var(--bad-wash);color:var(--bad)}
+
+/* --- load & setup ----------------------------------------------------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.card h2{font-size:18px;text-transform:uppercase;margin-bottom:6px}
+.card p{margin:4px 0;color:var(--ink-2);font-size:14px}
+.card ul{margin:6px 0;padding-left:18px;font-size:13px;color:var(--ink-2)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--big);padding:8px 14px;border-radius:10px;
+  background:var(--accent);color:var(--on-acc);font:700 15px/1.2 var(--disp);letter-spacing:.05em;text-transform:uppercase;width:100%;margin-top:8px}
+.btn.sec{background:var(--sunk);color:var(--ink);border:1px solid var(--line)}
+.btn.warn{background:var(--warn-wash);color:var(--warn);border:1px solid var(--warn)}
+.btn[disabled]{opacity:.45}
+.btn small{font:12px var(--mono);text-transform:none;letter-spacing:0}
+textarea{width:100%;min-height:120px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);padding:10px;color:var(--ink);font-family:var(--mono)}
+.setrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line-soft)}
+.setrow .who{flex:1 1 140px;min-width:0}
+.setrow .who b{display:block;font-family:var(--disp);font-size:16px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.setrow .who small{color:var(--ink-3)}
+/* the ship's name, to type over (16 px: a smaller field zooms the page on iOS) */
+.setrow .who input.nm{display:block;width:100%;min-width:0;box-sizing:border-box;min-height:38px;padding:4px 2px;margin:0 0 2px;
+  font-family:var(--disp);font-size:16px;text-transform:uppercase;color:var(--ink);background:transparent;
+  border:0;border-bottom:1px dashed var(--ink-3);border-radius:0}
+.setrow .who input.nm::placeholder{color:var(--ink-3)}
+.setrow .who input.nm:focus{outline:none;border-bottom:2px solid var(--accent);background:var(--sunk)}
+.seg{display:flex;gap:4px}
+.seg button{min-width:var(--tap);min-height:var(--tap);border-radius:8px;border:1px solid var(--line);background:var(--sunk);
+  font:700 18px var(--mono);display:flex;align-items:center;justify-content:center}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:var(--on-acc)}
+.seg button.sq{font-size:14px;min-width:52px}
+/* J235: the squadron switch is no Ld tile - a pill of its own under the name */
+.setrow .sqb{display:inline-flex;align-items:center;min-height:32px;margin-top:5px;padding:0 13px;border-radius:999px;border:1.5px dashed var(--sq2);background:none;color:color-mix(in srgb,var(--sq2) 70%,var(--ink));font:700 12px/1 var(--mono);letter-spacing:.04em}
+.setrow small + .sqb{margin-left:6px}
+.setrow .sqb.on{border-style:solid;background:var(--sqc);border-color:var(--sqc);color:#fff}
+/* a ship still without its Ld, and why Start is grey */
+.setrow.need{box-shadow:inset 3px 0 0 var(--warn);padding-left:9px}
+.setrow.need .seg.ld button{border-color:var(--warn)}
+.setrow .needs{color:var(--warn);font-weight:600}
+.why{margin:8px 0 0;font:500 13px/1.45 var(--sans);color:var(--warn)}
+.why button{border:0;background:none;padding:0;color:var(--warn);font:600 13px/1.45 var(--sans);text-decoration:underline;cursor:pointer}
+/* six Ld tiles and SQN on one line of a phone: the tiles give way, not the row */
+.setrow .ctl{display:flex;gap:8px;flex:0 1 auto;min-width:0;max-width:100%}
+.seg.ld{flex:0 1 auto;min-width:0}
+.seg.ld button{flex:0 1 auto;width:var(--tap);min-width:30px}
+select{min-height:var(--tap);border-radius:8px;border:1px solid var(--line);background:var(--sunk);padding:0 8px;max-width:100%}
+
+/* --- roster rows ------------------------------------------------------ */
+.row{background:var(--card);color:var(--card-ink);border:1px solid var(--line);border-left:6px solid var(--kd);border-radius:10px;
+  margin:0 0 6px;padding:6px 8px 6px 10px;box-shadow:var(--shadow)}
+.row.pl2{opacity:.62}
+/* A wreck (p. 71): the name, what it is now and the table button stay
+   readable; the hit boxes go, the stats and weapons are not rendered. */
+.row.dead{border-left-color:var(--ink-3);background:var(--sunk)}
+.row.dead .r1 .name b{text-decoration:line-through;text-decoration-color:var(--ink-3)}
+.row.dead .r3 .hits{display:none}
+.row.dead .r4 button{min-height:40px;color:var(--ink-2)}
+.row.dead .r4 button small{color:var(--ink-3)}
+.row.dead.gone{opacity:.55}
+.row.ingrp{margin-left:10px}
+.r1{display:flex;align-items:center;gap:8px}
+.tag{flex:0 0 auto;min-width:34px;padding:3px 6px;border-radius:5px;background:var(--km);color:#fff;font:700 12px/1 var(--mono);text-align:center;letter-spacing:.04em}
+.tag.grp{background:var(--sq)}
+.tag.sq{background:var(--sq);min-width:26px}
+/* a squadron's number of ships, right after its kind (user 6.11.2026) */
+.r1 .cnt{flex:0 0 auto;font:700 20px/1 var(--mono);color:var(--ink)}
+.setrow .who small .cnt{display:inline;font:700 17px/1 var(--mono);color:var(--ink)}
+/* a Clanz ship's Warlord (J233): whose re-rolls it may use */
+.tag.wl{background:var(--wl);min-width:26px}
+/* A squadron - capital ships under one header, or an escort squadron on
+   one card - is framed in its own colour: header, members and escort card
+   alike, so which ship flies with which reads at a glance. */
+.row.sqd{border-color:var(--sq);border-left-color:var(--sq);box-shadow:inset 0 0 0 1px var(--sq)}
+.row.ingrp{border-top:4px solid var(--sq)}
+.row.esc.sqd .tag:first-child{background:var(--sq)}
+.name{flex:1 1 auto;min-width:0;min-height:var(--tap);display:flex;flex-direction:column;justify-content:center}
+.name b{font:700 17px/1.1 var(--disp);text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.name small{font:12px/1.2 var(--sans);color:var(--card-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ldt{flex:0 0 auto;min-width:58px;min-height:var(--tap);border-radius:8px;border:1px solid var(--card-rule);background:var(--panel);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px 6px;color:var(--ink)}
+.ldt b{font:700 20px/1 var(--mono)}
+.ldt small{font:600 12px/1.2 var(--mono);color:var(--ink-3);white-space:nowrap}
+.ldt.na b{color:var(--ink-3)}
+.played{flex:0 0 auto;min-width:66px;min-height:var(--tap);border-radius:8px;border:1px solid var(--card-rule);
+  font:700 12px/1.1 var(--mono);text-align:center;color:var(--card-mute);background:var(--panel)}
+.played.p1{background:var(--warn-wash);border-color:var(--warn);color:var(--warn)}
+.played.p2{background:var(--ok-wash);border-color:var(--ok);color:var(--ok)}
+.r2{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:6px 0 0;font:600 13px/1.3 var(--mono)}
+.r2 .ac{white-space:nowrap}
+.r2 .ac s{opacity:.55}
+.r2 .ac em{font-style:normal;font-weight:400;color:var(--card-mute)}
+.w-wb{color:var(--w-wb)} .w-lan{color:var(--w-lan)} .w-nov{color:var(--w-nov)} .w-tor{color:var(--w-tor)}
+.w-bay{color:var(--w-bay)} .w-min{color:var(--w-min)} .w-pul{color:var(--w-pul)} .w-ram{color:var(--w-ram)} .w-hook{color:var(--w-hook)}
+.chip{display:inline-flex;align-items:center;min-height:24px;padding:0 7px;border-radius:12px;font:600 12px/1 var(--mono);
+  border:1px solid var(--card-rule);color:var(--card-mute);background:var(--panel)}
+.chip.crip{background:var(--cr);color:var(--cr-ink);border-color:var(--cr-ink)}
+.chip.br{background:var(--brace-wash);color:var(--brace);border-color:var(--brace)}
+.chip.ord{background:var(--accent-wash);color:var(--accent-ink);border-color:var(--accent)}
+.chip.crit{background:var(--bad-wash);color:var(--bad);border-color:var(--bad)}
+.chip.crit.fire{min-height:32px;padding:0 10px;cursor:pointer}
+.chip.lock{background:var(--warn-wash);color:var(--warn);border-color:var(--warn)}
+.r3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:6px 0 0}
+/* the track fills its line: the boxes shrink to fit one line on a narrow
+   phone (360 px) rather than wrap a twelfth box onto a line of its own */
+.hits{display:flex;flex-wrap:wrap;gap:3px;flex:1 1 100%;min-width:0}
+.hits b{flex:1 1 0;min-width:18px;max-width:30px;height:44px;border:1px solid var(--card-mute);border-radius:4px;background:var(--panel);position:relative;
+  font:600 12px/42px var(--mono);text-align:center;color:var(--card-mute)}
+.hits.many b{max-width:22px;font-size:0}
+.hits b.cr{background:var(--cr);border-color:var(--cr-ink);color:var(--cr-ink)}
+.hits b.on{background:var(--card-ink);color:var(--card);border-color:var(--card-ink)}
+.hits b.on.cr{background:var(--cr-ink);border-color:var(--cr-ink);color:var(--card)}
+.hits b.first{border-left-width:3px}
+.stat{min-height:var(--tap);display:inline-flex;align-items:center;gap:4px;padding:0 8px;border-radius:6px;border:1px solid var(--card-rule);
+  background:var(--panel);font:600 12px/1 var(--mono);color:var(--card-mute)}
+.stat b{font-size:15px;color:var(--card-ink)}
+.stat.off b{color:var(--bad)}
+.stat.pill2{border-radius:22px}
+.stat.on{background:var(--ok-wash);border-color:var(--ok);color:var(--ok)}
+.stat.on b{color:var(--ok)}
+.stat.spent{opacity:.55;text-decoration:line-through}
+.mem{display:flex;flex-wrap:wrap;gap:6px}
+.mem button{min-width:var(--tap);min-height:var(--tap);border-radius:22px;border:2px solid var(--card-ink);background:var(--panel);
+  font:700 13px var(--mono);color:var(--card-ink)}
+.mem button.dead{background:var(--card-mute);border-color:var(--card-mute);color:var(--card);text-decoration:line-through}
+.r4{display:flex;gap:6px;margin:6px 0 0}
+.r4 button{flex:1 1 0;min-height:48px;border-radius:9px;border:1px solid var(--line);background:var(--sunk);
+  font:700 13px/1.1 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.r4 button small{font:12px/1.1 var(--mono);text-transform:none;letter-spacing:0;color:var(--ink-3)}
+.r4 button.hit{background:var(--bad-wash);border-color:var(--bad);color:var(--bad)}
+.r4 button.brace{background:var(--brace-wash);border-color:var(--brace);color:var(--brace)}
+.r4 button.brace.on{background:var(--brace);color:var(--card)}
+.r4 button.order.on{background:var(--accent-wash);border-color:var(--accent);color:var(--accent-ink)}
+.r4 button[disabled]{opacity:.4}
+.row .grpline{font:600 12px var(--mono);color:var(--acc);margin-top:4px}
+
+/* spec line and weapons table on the row */
+.wt{width:100%;border-collapse:collapse;margin:6px 0 0;font-size:13px;table-layout:auto}
+.wt th{font:700 12px/1.2 var(--mono);color:var(--card-mute);text-align:left;padding:0 3px 2px;letter-spacing:.03em}
+.wt th.st,.wt th.hf{text-align:right}
+.wt th.rg{white-space:nowrap}
+.wt th.hf small{display:block;font-size:12px;font-weight:600;text-transform:none}
+.wt td{padding:3px 3px;border-top:1px solid var(--card-rule);vertical-align:middle}
+.row .wt .arcg{width:20px;height:20px}
+.wt td.bd{width:1%;white-space:nowrap;padding-left:0}
+.wt .bg{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 2px;box-sizing:border-box;text-align:center;border-radius:4px;background:var(--bd);color:#fff;font:700 11px var(--mono);letter-spacing:.02em}
+.wt td.nm{font-size:13.5px;line-height:1.2}
+.wt td.nm small{display:block;font-size:12px;color:var(--bad)}
+.wt td.rg{white-space:nowrap;font:12px var(--mono);color:var(--card-mute)}
+.wt td.st,.wt td.hf{text-align:right;font:700 16px/1.1 var(--mono);white-space:nowrap}
+.wt td.st small{display:block;font:600 12px var(--mono);color:var(--card-mute)}
+.wt td.hf{color:var(--card-mute)}
+.wt.crippled tr:not(.nohalf) td.st{color:var(--card-mute);text-decoration:line-through;font-weight:600}
+.wt td.st.txt,.wt td.hf.txt{font:600 12px/1.2 var(--mono);white-space:normal;color:var(--card-mute);text-align:right}
+.wt td.nm{min-width:110px}
+.wt.crippled td.hf,.wt.crippled th.hf{color:var(--cr-ink)}
+.wt tr.silent td.nm,.wt tr.silent td.st,.wt tr.silent td.hf{text-decoration:line-through;color:var(--card-mute)}
+.wt tr.silent td.nm small{text-decoration:none}
+.wt td.ar{width:26px;text-align:right;padding-right:0}
+.sheet .wt{font-size:14px}
+.sheet .wt td.nm{font-size:14.5px}
+.hits.mem b.on{background:var(--card-mute);border-color:var(--card-mute);color:var(--card);text-decoration:line-through}
+.hits.mem{flex:0 1 auto}
+.hits.mem b{flex:0 0 36px;max-width:none}
+/* A star fort's four quadrants (Fleets p. 501): one is selected - its hit
+   track, shields, turrets and weapons are the ones the card shows, and the
+   next hit or critical goes to it. Each button carries its own hits left;
+   a crippled one is in the crippled colour, one at 0 is struck through. */
+.quads{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0 0}
+.quads button{min-height:var(--tap);border-radius:8px;border:1px solid var(--card-rule);background:var(--panel);color:var(--card-ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px 4px}
+.quads button b{font:700 14px/1 var(--mono)}
+.quads button small{font:600 11px/1.1 var(--mono);color:var(--card-mute);white-space:nowrap}
+.quads button.cr{background:var(--cr);border-color:var(--cr-ink)}
+.quads button.cr small{color:var(--cr-ink)}
+.quads button.gone{background:var(--sunk)}
+.quads button.gone b{text-decoration:line-through;color:var(--card-mute)}
+.quads button.on{border:2px solid var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.sheet .quads{margin:0 0 10px}
+/* the weapons table of a star fort: one heading per group (the selected
+   quadrant's own rows, the Basilica's); a Basilica row is not halved by
+   the quadrant's crippling, so it keeps its weight in a crippled table */
+.wt tr.zn td{padding:5px 3px 1px;font:700 11px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--card-mute)}
+.wt.crippled tr.keep td.st{color:inherit;text-decoration:none;font-weight:700}
+.wt.crippled tr.keep td.hf{color:var(--card-mute)}
+/* a rule card (orbital mines, minefields, fire ships): what it is in one
+   line, then its steps - a heading and a sentence each */
+.lead{margin:4px 0 0;font:13px/1.35 var(--sans);color:var(--card-ink)}
+.steps{margin:6px 0 0;padding:0;list-style:none;font:13px/1.35 var(--sans);color:var(--card-ink)}
+.steps li{margin:0 0 4px}
+.steps li b{font:700 11px/1.2 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--card-ink);color:color-mix(in srgb,var(--km) var(--kt),var(--kt-to));margin-right:6px}
+.noarm{margin:6px 0 0;font:600 12px/1.3 var(--mono);color:var(--card-mute)}
+
+/* the wreck and the commander on the card */
+.chip.hulk{gap:4px;padding-left:5px}
+.chip.hulk svg{width:14px;height:14px;fill:currentColor}
+.chip.hulk.blazing{background:var(--bad-wash);color:var(--bad);border-color:var(--bad)}
+.chip.hulk.drifting{background:var(--sunk);color:var(--ink-2);border-color:var(--ink-3)}
+.chip.hulk.gone{background:var(--cr);color:var(--cr-ink);border-color:var(--cr-ink)}
+.hulkl{display:flex;align-items:flex-start;gap:6px;margin:6px 0 0;padding:6px 8px;border-radius:6px;background:var(--sunk);color:var(--ink-2);font:12.5px/1.35 var(--sans)}
+.hulkl svg{flex:0 0 auto;width:20px;height:20px;fill:currentColor;margin-top:1px}
+.hulkl b{font:700 12px var(--mono);letter-spacing:.04em;margin-right:4px}
+.hulkl.blazing{background:var(--bad-wash);color:var(--bad)}
+.hulkl.gone{background:var(--cr);color:var(--cr-ink)}
+.row.dead .hulkl{opacity:1}
+.hulkl small{display:block;font:11.5px/1.3 var(--sans);color:var(--card-mute)}
+.band .hulkl{margin:0;background:none;padding:0;color:inherit}
+/* Re-roll boxes (user 5.10.2026): one per re-roll, tapped when it is used
+   and tapped again if that was a slip. The colour says where it came from
+   and the word under it says the same: with the price, bought, an open
+   option taken into use, or added on the counter. A dashed one is an open
+   option of the list - tap it if it was bought. */
+.rrb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 2px}
+.rrx{position:relative;min-width:56px;min-height:var(--tap);padding:3px 5px;border-radius:8px;border:2px solid var(--rrc);
+  background:color-mix(in srgb,var(--rrc) 16%,var(--panel));color:var(--card-ink);
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.rrx b{font:700 14px/1 var(--mono)}
+.rrx small{font:600 11px/1 var(--sans);letter-spacing:0;color:var(--card-ink)}
+.rrx.included{--rrc:var(--brace)} .rrx.bought{--rrc:var(--acc)}
+.rrx.optional{--rrc:var(--sq2)} .rrx.added{--rrc:var(--sq3)}
+.rrx.open{--rrc:var(--card-mute);border-style:dashed;background:none}
+/* the Clanz Warlord's once-per-game +2 boarding (J233, Fleets p. 372) */
+.rrx.b2{--rrc:var(--sq3)}
+/* used: the colour stays as a faint frame so the kind still reads, the
+   cross says the rest */
+.rrx.used{background:var(--sunk);border-color:color-mix(in srgb,var(--rrc) 40%,var(--card-rule))}
+.rrx.used b,.rrx.used small{color:var(--card-mute);opacity:.55}
+.rrx.used::after{content:"";position:absolute;inset:6px;pointer-events:none;
+  background:
+    linear-gradient(to top right,transparent calc(50% - 1.25px),var(--card-mute) calc(50% - 1.25px),var(--card-mute) calc(50% + 1.25px),transparent calc(50% + 1.25px)),
+    linear-gradient(to bottom right,transparent calc(50% - 1.25px),var(--card-mute) calc(50% - 1.25px),var(--card-mute) calc(50% + 1.25px),transparent calc(50% + 1.25px))}
+.rrn{font:600 12px/1.25 var(--mono);color:var(--card-mute);flex:1 1 90px;min-width:0}
+.cmdl{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:4px 0 0;font:600 12px/1.2 var(--sans);color:var(--card-ink)}
+.cmdl b{white-space:nowrap}
+.cmdl .tag{min-width:30px}
+.cmdl small{color:var(--card-mute);font:500 11px/1.2 var(--sans)}
+.pop.cata .tiles button{min-height:64px;align-items:flex-start;text-align:left}
+.pop.cata .tiles button small{white-space:normal}
+.pop.cata .hr{margin:10px 0 2px}
+.pop.cata ul.hulkrules{margin:0;padding-left:18px;font:12px/1.4 var(--sans);color:var(--ink-2)}
+.pop.cata ul.hulkrules li{margin:3px 0}
+.hulkl span{flex:1 1 auto;min-width:0}
+
+/* group header */
+.grp-hd{background:var(--panel);background:color-mix(in srgb,var(--sq) 12%,var(--panel));border:2px solid var(--sq);border-radius:10px;margin:0 0 6px;padding:8px 10px}
+.grp-hd .r1 .name b{color:var(--sq)}
+.grp-hd .r4 button{min-height:44px}
+/* the members line: a ship out of action is struck through with the
+   reason, a crippled one is marked (its values are already halved) */
+.grp-hd .name small{white-space:normal;overflow:visible;text-overflow:clip;font-size:11px}
+.grp-hd .name small s{color:var(--ink-3)}
+.grp-hd .name small i{font:600 11px/1 var(--mono);font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--bad)}
+.grp-hd .name small i.cr{color:var(--ink-2)}
+.grp-hd .wt .nm small s{color:var(--bad)}
+
+/* --- popover (inline under the row) ---------------------------------- */
+.pop{margin:8px -8px -8px -10px;padding:10px;border-top:1px solid var(--line);background:var(--panel);border-radius:0 0 10px 10px;color:var(--ink)}
+.pop h4{margin:0 0 6px;font:700 12px/1.2 var(--mono);color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase}
+.pop p{margin:4px 0 8px;font-size:13px;color:var(--ink-2)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tiles.c2{grid-template-columns:repeat(2,1fr)}
+.tiles.c4{grid-template-columns:repeat(4,1fr)}
+.tiles.c6{grid-template-columns:repeat(6,1fr)}
+.tiles button{min-height:52px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);padding:4px 6px;
+  font:700 13px/1.15 var(--disp);letter-spacing:.03em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tiles button small{font:11px/1.2 var(--mono);text-transform:none;letter-spacing:0;color:var(--ink-3)}
+.tiles button.on{background:var(--accent-wash);border-color:var(--accent);color:var(--accent-ink)}
+.tiles button.bad{background:var(--bad-wash);border-color:var(--bad);color:var(--bad)}
+.tiles button.warn{background:var(--warn-wash);border-color:var(--warn);color:var(--warn)}
+.tiles button.ok{background:var(--ok-wash);border-color:var(--ok);color:var(--ok)}
+.tiles button[disabled]{opacity:.4}
+.tiles button{position:relative}
+.tiles button .n{position:absolute;top:3px;right:4px;min-width:18px;padding:1px 4px;border-radius:9px;
+  background:var(--accent);color:var(--on-acc);font:700 11px/1.2 var(--mono);font-style:normal}
+/* A critical result is a pair (user 30.9.2026): the minus right beside the
+   plus. The minus takes a mis-tapped count off; with nothing to take off it
+   is plainly disabled - dashed, faded, not tappable. */
+.tiles .cp{display:flex;min-height:52px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);overflow:hidden}
+.tiles .cp.has{border-color:var(--accent)}
+.tiles .cp>button{border:0;border-radius:0;min-height:52px;background:transparent}
+.tiles .cp>button.plus{flex:1 1 auto;min-width:0;padding-right:13px}
+.tiles .cp>button.minus{flex:0 0 34px;border-right:1px solid var(--line);font:700 20px/1 var(--mono);color:var(--ink);padding:0}
+.tiles .cp>button.minus[disabled]{opacity:1;color:var(--ink-3);background:repeating-linear-gradient(135deg,transparent 0 4px,var(--line-soft) 4px 5px);cursor:default}
+.tiles .cp>button.plus::after{content:"+";position:absolute;right:4px;bottom:3px;font:700 13px/1 var(--mono);color:var(--ink-3)}
+.tiles .cp.warn{background:var(--warn-wash);border-color:var(--warn)}
+.tiles .cp.warn>button.plus{color:var(--warn)}
+.tiles .cp.on{background:var(--accent-wash);border-color:var(--accent)}
+.tiles button.has{border-color:var(--accent)}
+.tiles button.just{animation:just .9s ease-out}
+@keyframes just{0%{background:var(--accent);color:var(--on-acc);box-shadow:0 0 0 3px var(--accent-wash)}100%{box-shadow:0 0 0 0 transparent}}
+.pop .last{min-height:2.6em;margin:0 0 8px;padding:6px 8px;border-radius:6px;background:var(--sunk);font:600 13px/1.35 var(--sans);color:var(--ink-3)}
+.pop .last.fresh{color:var(--ink);background:var(--accent-wash)}
+.pop .xrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 0;padding:8px;border-radius:8px;
+  border:1px solid var(--warn);background:var(--warn-wash);font:600 13px var(--sans);color:var(--ink)}
+.pop .xrow span{flex:1 1 100%}
+.pop .xrow button{min-width:56px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel);font:700 14px var(--mono);color:var(--ink)}
+.pop .xrow button.cx{font:600 12px var(--sans);color:var(--ink-3)}
+.tiles button b{font:700 16px var(--mono)}
+.steprow{display:flex;align-items:center;gap:8px}
+.steprow button{min-width:var(--big);min-height:48px;text-align:center;border-radius:8px;border:1px solid var(--line);background:var(--sunk);font:700 20px var(--mono)}
+.steprow .val{flex:1;text-align:center;font:700 22px var(--mono)}
+.steprow .val small{display:block;font:12px var(--mono);color:var(--ink-3)}
+.pop .close{margin-top:8px;width:100%;min-height:40px;border-radius:8px;border:1px solid var(--line);font:600 12px var(--mono);color:var(--ink-3)}
+
+/* --- sheet (the card) ------------------------------------------------- */
+.sheet{position:fixed;inset:0;z-index:20;background:var(--card);color:var(--card-ink);overflow:auto;overscroll-behavior:contain;
+  padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.sh-hd{position:sticky;top:0;z-index:2;background:var(--kd);color:#fff;padding:max(10px,env(safe-area-inset-top)) 12px 10px;display:flex;gap:10px;align-items:center}
+.sh-hd .t{flex:1;min-width:0}
+.sh-hd h2{font-size:20px;line-height:1.1;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sh-hd p{margin:2px 0 0;font-size:12px;opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* the close buttons (card and menu): a drawn cross in the middle of the square */
+.sh-hd .x,.menu .x{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.sh-hd .x svg,.menu .x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.sh-hd .x{min-width:var(--tap);min-height:var(--tap);border-radius:8px;border:1px solid rgba(255,255,255,.45);color:#fff}
+.sh-hd .ldt{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4);color:#fff}
+.sh-hd .ldt small{color:rgba(255,255,255,.8)}
+.sh-body{padding:10px 12px}
+.band{padding:8px 10px;border-radius:8px;margin:0 0 10px;font-size:13px;font-weight:600}
+.band.crip{background:var(--cr);color:var(--cr-ink)}
+.band.br{background:var(--brace-wash);color:var(--brace)}
+.band.dead{background:var(--sunk);color:var(--ink-2)}
+.band.lock{background:var(--warn-wash);color:var(--warn)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.stats div{background:var(--panel);border:1px solid var(--card-rule);border-radius:8px;padding:6px 8px;min-height:56px}
+.stats span{display:block;font:700 12px/1 var(--mono);color:var(--card-ink);color:color-mix(in srgb,var(--km) var(--kt),var(--kt-to));letter-spacing:.05em}
+.stats b{display:block;font:700 19px/1.2 var(--mono);color:var(--card-ink);white-space:nowrap}
+.stats b s{font-size:12px;color:var(--card-mute);margin-left:4px}
+.stats b i{display:block;font:600 12px/1.2 var(--mono);color:var(--bad);font-style:normal;white-space:normal}
+.stats div.tapp{border-color:var(--accent)}
+.stats button{width:100%;text-align:left}
+.sec{margin:0 0 12px}
+.sec h3{font:700 12px/1.2 var(--mono);color:var(--card-ink);color:color-mix(in srgb,var(--km) var(--kt),var(--kt-to));letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px;padding-bottom:3px;border-bottom:1px solid var(--card-rule)}
+.sec h3 em{font-style:normal;font-weight:400;color:var(--card-mute);text-transform:none;letter-spacing:0;margin-left:6px}
+.arm{width:100%;border-collapse:collapse;font-size:13px}
+.arm td{padding:6px 4px;border-bottom:1px solid var(--card-rule);vertical-align:middle}
+.arm td.nm{width:auto}
+.arm td.rg{color:var(--card-mute);font-family:var(--mono);font-size:12px;overflow-wrap:anywhere}
+.arm td.st{white-space:nowrap;font:700 18px var(--mono);text-align:right}
+.arm td.st s{font-size:12px;color:var(--card-mute);margin-left:3px}
+.arm td.ar{width:30px;text-align:right}
+.arm tr.silent td.nm,.arm tr.silent td.st{text-decoration:line-through;color:var(--card-mute)}
+.arm tr.silent td.nm small{text-decoration:none;color:var(--bad)}
+.arm .bg{display:inline-block;min-width:20px;height:20px;line-height:20px;padding:0 2px;box-sizing:border-box;text-align:center;border-radius:4px;background:var(--bd);color:#fff;font:700 11px var(--mono);letter-spacing:.02em;margin-right:6px;vertical-align:middle}
+.arm td.nm small{display:block;font-size:12px;color:var(--card-mute);margin-left:26px}
+.arcg{width:24px;height:24px;vertical-align:middle}
+.arcg path{fill:var(--panel);stroke:var(--card-mute);stroke-width:.5}
+.arcg path.on{fill:var(--card-ink)}
+.arcg path.pick{fill:var(--card-ink)}
+.arcg circle{fill:none;stroke:var(--card-mute);stroke-width:.5}
+.noarc{color:var(--card-mute)}
+.sheet .hits b{max-width:36px;height:44px;font-size:13px;line-height:42px}
+.sheet .hits.many b{max-width:26px;font-size:11px}
+.crline{font:600 12px var(--mono);color:var(--cr-ink);margin:6px 0 0}
+.rules{margin:0;padding-left:18px;font-size:13px;color:var(--card-ink)}
+.rules li{margin:0 0 4px}
+.rules li b.ast{font-style:normal;color:var(--ast);margin-right:3px}
+.crtab{width:100%;border-collapse:collapse;font-size:12.5px}
+.crtab td{padding:3px 4px;border-bottom:1px solid var(--card-rule)}
+.crtab td:first-child{font:700 13px var(--mono);width:30px}
+.crtab td:last-child{color:var(--card-mute)}
+.foot{font-size:12px;color:var(--card-mute);margin:4px 0 0}
+.sheet .r4{margin:10px 0}
+.sheet .tiles{margin-top:6px}
+.flags{display:flex;flex-wrap:wrap;gap:6px}
+.flags button{min-height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--card-rule);background:var(--panel);font:600 12px var(--mono);color:var(--card-mute)}
+.flags button.on{background:var(--ok-wash);border-color:var(--ok);color:var(--ok)}
+.flags button.bad.on{background:var(--bad-wash);border-color:var(--bad);color:var(--bad)}
+.ordtab{width:100%;border-collapse:collapse;font-size:12.5px}
+.ordtab td{padding:4px;border-bottom:1px solid var(--card-rule);vertical-align:top}
+.ordtab td:first-child{font:700 12px var(--mono);white-space:nowrap}
+
+/* --- menu ------------------------------------------------------------- */
+.menu{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+.menu .box{width:100%;background:var(--panel);border-radius:14px 14px 0 0;padding:14px 14px max(14px,env(safe-area-inset-bottom));max-height:85vh;overflow:auto}
+/* J239 (the user 25.10.2026: the Play menu is stretched on a PC and could
+   stay as a box at the edge): on a wide screen the menu and the End Phase are a
+   panel at the right edge, the phone keeps its sheet from below */
+@media (min-width:720px){
+  .menu{justify-content:flex-end;align-items:stretch}
+  .menu .box{width:420px;max-width:100%;max-height:none;height:100%;border-radius:14px 0 0 14px;padding:16px 18px;box-shadow:-8px 0 24px rgba(0,0,0,.25)}
+}
+.menu h2{font-size:17px;text-transform:uppercase;margin-bottom:8px}
+.menu .btn{margin-top:8px}
+.menu table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+.menu td{padding:4px 0;border-bottom:1px solid var(--line-soft)}
+.menu td:last-child{text-align:right;font-family:var(--mono)}
+
+/* --- tracking toggles ------------------------------------------------- */
+.togs{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}
+.togs button{min-height:var(--tap);display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);font:600 13px/1.2 var(--mono);text-align:left}
+.togs button i{font-style:normal;font:700 12px var(--mono);color:var(--ink-3);text-transform:uppercase}
+.togs button small{grid-column:1 / -1;font:12px/1.3 var(--sans);color:var(--ink-3)}
+.togs button.on{background:var(--accent-wash);border-color:var(--accent);color:var(--accent-ink)}
+.togs button.on i{color:var(--accent-ink)}
+
+/* --- one-line top bar, bottom strip, End Phase (19.10.2026) ----------- */
+.top.one{flex-wrap:wrap}
+.top.one h1{flex:1 1 0;min-width:0;display:block;overflow:hidden}
+.top.one h1 small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top.one .tools{flex:0 0 auto}
+.bottom{flex-direction:column;align-items:stretch;gap:6px;padding-top:6px}
+.brow{display:flex;gap:8px;align-items:center}
+.bottom .turnbtn{min-height:48px}
+.endbtn{flex:0 1 auto;min-height:48px;min-width:96px;padding:2px 10px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);
+  font:700 13px/1.1 var(--disp);letter-spacing:.04em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.endbtn small{font:600 11px/1.15 var(--mono);text-transform:none;letter-spacing:0;color:var(--warn)}
+.endbtn[disabled]{opacity:1;color:var(--ink-3)}
+.endbtn[disabled] small{color:var(--ink-3)}
+.jump{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+.jump::-webkit-scrollbar{display:none}
+.jump button{flex:0 0 auto;min-height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--card-ink);
+  font:700 12px/1 var(--mono);white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
+.jump button small{font:600 11px var(--mono);color:var(--card-mute)}
+.jump button small.cnt{font:700 14px var(--mono);color:var(--card-ink);margin-left:3px}
+.jump button.cr{background:var(--cr);color:var(--cr-ink);border-color:var(--cr-ink)}
+.jump button.dead{color:var(--ink-3);text-decoration:line-through;background:var(--sunk)}
+.jump button.done{opacity:.55}
+/* the P+S badge on a merged port / starboard row */
+/* v1.2 card style (J183, J188): a port / starboard pair shares one tall
+   badge, one range and one strength "each" (two rows high); no line between
+   the pair's own rows, so it reads as one weapon; the range in a frame of
+   its band's colour */
+.wt .rp{display:inline-block;min-width:2.1em;text-align:center;border:2px solid var(--rb);border-radius:6px;padding:0 4px;margin:-2px 0;
+  background:var(--panel);color:var(--card-ink);font:700 14px/18px var(--mono)}
+.wt .rp.l{font-size:12px}
+/* the compact rows: CRIT in the name line, no weapons table */
+.r1 .cmini{flex:0 0 auto;min-width:58px;min-height:var(--tap);border-radius:8px;border:1px solid var(--bad);background:var(--bad-wash);color:var(--bad);
+  font:700 13px/1.05 var(--disp);letter-spacing:.04em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.r1 .cmini small{font:600 11px/1.1 var(--mono);text-transform:none;letter-spacing:0;color:var(--bad)}
+.r1 .cmini[disabled]{opacity:.4}
+.main.compact .r1{gap:6px}
+.main.compact .r1 .played{min-width:50px;padding:0 3px;font-size:11px}
+.main.compact .r1 .ldt{min-width:44px;padding:2px 4px}
+.main.compact .r1 .ldt small{font-size:11px;max-width:58px;overflow:hidden;text-overflow:ellipsis}
+.main.compact .r1 .cmini{min-width:50px}
+.main.compact .cmdl small,.main.compact .rrn{display:none}
+.main.compact .rrb{margin:4px 0 0}
+.main.compact .row{padding-top:4px;padding-bottom:4px}
+.main.compact .r3{margin-top:4px}
+/* the End Phase panel */
+.endp .eprow{border-left:5px solid var(--kd);border-radius:8px;background:var(--sunk);padding:8px 10px;margin:0 0 8px}
+.endp .ephd b{font:700 15px/1.1 var(--disp);text-transform:uppercase}
+.endp .ephd small{display:block;font:12px/1.3 var(--mono);color:var(--ink-3)}
+.endp .eprep{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.endp .eprep button{min-height:var(--tap);padding:4px 10px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);font:600 13px/1.15 var(--sans);text-align:left}
+.endp .eprep button b{font:700 13px var(--mono)}
+.endp .eprep button small{display:block;font:11px var(--mono);color:var(--ink-3)}
+.endp .perm{font:600 12px/1.3 var(--mono);color:var(--ink-3);padding:6px 0}
+.endp .fireb{width:100%;margin-top:6px;min-height:var(--tap);border-radius:8px;border:1px solid var(--bad);background:var(--bad-wash);color:var(--bad);font:700 13px/1.15 var(--sans);text-align:left;padding:6px 10px}
+.endp .fireb small{display:block;font:11px var(--mono);color:var(--bad);opacity:.85}
+.endp .fireb.done{border-style:dashed}
+/* load screen: a fleet and its side button; the phone panel */
+.fl{display:flex;gap:6px;align-items:stretch}
+.fl .btn{flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left}
+.fl .side{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.fl .side .mini{margin-top:0;min-height:44px;flex:1 1 auto}
+.card > .btn.on{box-shadow:0 0 0 2px var(--accent)}
+.fl.fresh .btn{box-shadow:0 0 0 3px var(--accent-wash)}
+.mini{flex:0 0 auto;margin-top:8px;min-width:64px;min-height:var(--big);padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);
+  font:600 12px/1.15 var(--mono);color:var(--ink-2);text-align:center}
+.mini.on{background:var(--accent-wash);border-color:var(--accent);color:var(--accent-ink)}
+.phone{margin:8px 0 4px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
+.phone .qr{background:#fff;border-radius:8px;padding:8px;max-width:min(520px,100%);margin:0 auto;cursor:zoom-in}
+.phone .qrsvg{display:block;width:100%;height:auto}
+.phone .link{width:100%;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink-2);font:12px var(--mono);padding:0 8px}
+.phone .r4 button{min-height:44px}
+label.btn{cursor:pointer}
+details.paste{margin-top:10px}
+details.paste summary{min-height:var(--tap);display:flex;align-items:center;font:600 13px var(--sans);color:var(--ink-2);cursor:pointer}
+/* the menu on one screen (J235): a close button, folds that keep their state */
+.menu .mhd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.menu .mhd h2{margin:0}
+.menu .x{min-width:var(--tap);min-height:var(--tap);border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--ink)}
+.menu details{margin:6px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.menu details>summary{min-height:var(--tap);display:flex;align-items:center;gap:8px;padding:6px 12px;cursor:pointer;font:600 13px/1.2 var(--mono);list-style:none}
+.menu details>summary::-webkit-details-marker{display:none}
+.menu details>summary::before{content:"+";width:12px;color:var(--ink-3)}
+.menu details[open]>summary::before{content:"\2212"}
+.menu details>summary b{margin-left:auto;font-size:15px}
+.menu details table{width:calc(100% - 24px);margin:0 12px 8px}
+.menu details .togs{margin:0 8px 8px}
+
+/* --- toast ------------------------------------------------------------ */
+#toast{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#toast div{background:var(--ink);color:var(--ground);padding:10px 12px;border-radius:8px;font-size:13px;box-shadow:var(--shadow);animation:fade 4s forwards}
+#toast div.crip{background:var(--cr-ink);color:var(--card)}
+@keyframes fade{0%{opacity:0;transform:translateY(6px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+
+@media (hover:hover) and (pointer:fine){
+  button:hover{filter:brightness(1.06)}
+}
+.pager{display:flex;align-items:center;gap:6px}
+.pager b{font:700 13px var(--mono);min-width:44px;text-align:center}
+.pager.hide{display:none}
+.offpage{display:none}
+/* laptop: the fleet as a grid, pages instead of a scroll */
+@media (min-width:900px){
+  .main{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:10px;align-items:start;padding:10px 16px 90px}
+  .row{margin:0}
+  .row.ingrp{margin-left:0}
+  .top{padding-left:20px;padding-right:20px}
+  .top h1{flex:0 1 auto;margin-right:auto}
+  .bottom{padding-left:20px;padding-right:20px}
+  .bottom .turnbtn{flex:0 0 260px}
+  .sheet{left:50%;right:auto;width:min(680px,100vw);transform:translateX(-50%);border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .card{max-width:720px;margin-left:auto;margin-right:auto}
+  /* a card in the grid fills its column: with auto margins alone it takes the
+     width of its text (up to 720 px) and runs under the next column's card
+     (the set-up's Leadership under Fleet facts, user 4.11.2026) */
+  .main>.card{width:100%;min-width:0}
+  /* mouse density: the 44 px tap targets are a phone need; a laptop fits
+     two rows of cards when the row is tighter */
+  .row{padding:6px 8px 6px 10px}
+  .r1 .name b{font-size:15px}
+  .ldt,.played{min-height:38px}
+  .wt{margin-top:4px}
+  .wt td{padding:2px 3px}
+  .wt td.nm{font-size:13px}
+  .wt td.st,.wt td.hf{font-size:14px}
+  .wt .bg{min-width:18px;height:18px;line-height:18px}
+  .arcg{width:20px;height:20px}
+  .hits b{height:32px;line-height:30px}
+  .hits.mem b{width:32px}
+  .r3,.r4{margin-top:4px}
+  .r4 button{min-height:38px}
+  /* the whole fleet is on the screen (and the pager pages it): no strip */
+  .jump{display:none}
+}
+@media (max-width:360px){
+  .r4 button{font-size:12px}
+  .ldt{min-width:52px}
+}
+
+/* ---- Rolling before the game (T44) ---- */
+.rollbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.rollbar .btn{flex:1 1 140px;flex-direction:column;gap:2px}
+details.ldguide{margin:4px 0 8px;border:1px solid var(--line);border-radius:10px;background:var(--sunk)}
+details.ldguide>summary{min-height:var(--tap);display:flex;align-items:center;padding:0 12px;font:600 13px/1.3 var(--sans);color:var(--ink-2);cursor:pointer}
+details.ldguide[open]>summary{border-bottom:1px solid var(--line-soft)}
+details.ldguide ul{margin:8px 0;padding:0 12px 0 28px}
+details.ldguide li{margin:0 0 6px;font:13px/1.45 var(--sans)}
+details.ldguide li small{color:var(--ink-3)}
+details.ldguide p{margin:6px 12px;font:13px/1.45 var(--sans);color:var(--ink-2)}
+details.ldguide h4{margin:12px 12px 4px;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3)}
+.pg-tab{margin:6px 12px 10px;padding:8px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line-soft)}
+.pg-tab h5{margin:0 0 4px;font:700 13px var(--sans)}
+.pg-tab h5 span,.pg-t h6 span{font:400 11px var(--mono);color:var(--ink-3)}
+.pg-tab p{margin:0 0 4px}
+.pg-tab ol{margin:0 0 4px;padding-left:22px;font:12.5px/1.45 var(--sans)}
+.pg-tab small{color:var(--ink-3);font-size:12px}
+.pg-t h6{margin:6px 0 2px;font:700 12px var(--sans)}
+.setrow .dice{color:var(--accent-ink);font-weight:600}
+.setrow .pres{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.setrow .pre{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:12px/1.3 var(--sans);color:var(--ink-2)}
+.setrow .pre span{min-width:120px}
+.setrow .pre span i{font-style:normal;color:var(--ink-3)}
+.setrow .pre.open span i{color:var(--warn)}
+.setrow .pre select{min-height:34px;max-width:100%;flex:1 1 160px;font:13px var(--sans);border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);padding:0 6px}
+.setrow .pre em{font-style:normal;font-size:12px}
+.setrow .pre .predesc b{color:var(--ink);font:600 12px/1.35 var(--sans);text-transform:none;letter-spacing:0}
+.setrow .pre .predesc{flex:1 0 100%;margin:0;font:12px/1.35 var(--sans);color:var(--ink-2)}
+.preline{margin:8px 0 0;font:12.5px/1.5 var(--sans);color:var(--ink-2)}
+
+/* ---- Young Gunz, Mob Rule and the Ld swaps at the set-up (T63) ---- */
+/* the owner's design 4.11.2026: Apply under Roll Ld, one column, so neither
+   moves when the other's text changes */
+.rollbar.yg{flex-direction:column;align-items:stretch;margin:8px 0 12px}
+.rollbar.yg .btn{flex:0 0 auto;margin:0}
+/* both grey buttons alike (the owner's prototype); "done" below overrides */
+.rollbar.yg .btn[disabled]{opacity:1;background:var(--sunk);color:var(--ink-3);border:1px solid var(--line)}
+.btn.ygbtn.done[disabled]{background:var(--ok-wash);color:var(--ok);border-color:var(--ok)}
+/* a changed Ld: the old value striped, the value it plays at ringed */
+.seg.ld button.was{background:var(--sunk);background:repeating-linear-gradient(135deg,var(--sunk) 0 5px,color-mix(in srgb,var(--accent) 34%,var(--sunk)) 5px 8px);
+  border:1.5px dashed var(--accent);color:var(--ink-2)}
+.seg.ld button.on.chg{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+.setrow .full{flex:1 0 100%;min-width:0}
+.setrow .full > :first-child{margin-top:0}
+.marks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 2px}
+.mark{display:inline-flex;align-items:center;min-height:30px;padding:0 11px;border-radius:999px;background:var(--accent);color:var(--on-acc);font:700 13px/1 var(--sans)}
+.mark.mob{background:var(--brass);color:var(--on-brass)}
+.mark.off{background:var(--sunk);color:var(--ink-2);border:1px solid var(--line)}
+.marks select.mini{width:auto;max-width:100%;min-height:32px;font:13px var(--sans);padding:0 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.marks .marksub{font:12px/1.3 var(--sans);color:var(--ink-3)}
+p.marksub{margin:2px 0 4px;font:12px/1.35 var(--sans);color:var(--ink-3)}
+.chgwhy{margin:4px 0 0;font:600 13px/1.4 var(--sans);color:var(--accent-ink)}
+.setrow .needs.chg{margin:4px 0 0;font:600 12.5px/1.35 var(--sans)}
+.setrow.ask{box-shadow:inset 3px 0 0 var(--warn);padding-left:9px}
+.setrow .pres.swap{margin-top:2px}
+.setrow .pres.swap select:disabled{opacity:.7}
+.why.q{color:var(--ink-3)}
+.why.q button{color:var(--ink-2)}
+/* the free escort in the game: its box dashed (Fleets p. 372) */
+.hits.mem b.free{border-style:dashed;border-width:2px;border-color:var(--accent)}
+.hits.mem b.free.on{border-style:dashed}
+
+/* ===================================================== OPPONENT'S FLEET ===== */
+/* (src/peer.js) The two sides - my fleet, theirs - as tabs under the top
+   bar, a tab at the screen's edge and the swipe between them. */
+.sides{position:relative;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-bottom:1px solid var(--line)}
+.sides button{min-height:44px;padding:6px 10px;border:0;background:transparent;color:var(--ink-3);font:700 13px/1.15 var(--disp);
+  letter-spacing:.05em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.sides button small{font:11px/1 var(--mono);text-transform:none;letter-spacing:0;color:var(--ink-3);flex-basis:100%;text-align:center}
+.sides button.on{color:var(--ink)}
+.sides .ind{position:absolute;left:0;bottom:-1px;width:50%;height:3px;border-radius:2px;background:var(--accent);transition:transform .28s cubic-bezier(.3,.7,.2,1)}
+.sides.at-peer .ind{transform:translateX(100%)}
+.sides .swipe-cue{display:inline-block;font:700 11px/1 var(--mono);color:var(--accent);letter-spacing:.06em;text-transform:uppercase;
+  animation:cue 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes cue{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(-5px);opacity:1}}
+.sides.at-peer .swipe-cue{animation-name:cue-r}
+@keyframes cue-r{0%,100%{transform:translateX(0);opacity:.55}50%{transform:translateX(5px);opacity:1}}
+.sides.fresh button:not(.on) .pdot{animation:blink .9s ease-out 2}
+@keyframes blink{0%{box-shadow:0 0 0 0 var(--ok)}100%{box-shadow:0 0 0 8px transparent}}
+.pdot{margin-right:2px;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:0 0 auto}
+.pdot.on{background:var(--ok);box-shadow:0 0 0 2px var(--ok-wash)}
+.sides ~ .main{touch-action:pan-y pinch-zoom}
+/* the edge tab: the other side's name standing up at the edge */
+.edge{position:fixed;top:46%;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;
+  border:1px solid var(--accent);background:var(--accent-wash);color:var(--accent-ink);font:700 11px/1 var(--disp);letter-spacing:.08em;
+  box-shadow:var(--shadow);max-height:46vh;overflow:hidden;opacity:.92}
+.edge.r{right:0;border-right:0;border-radius:10px 0 0 10px}
+.edge.l{left:0;border-left:0;border-radius:0 10px 10px 0}
+.edge b{font-size:18px;line-height:.8}
+.edge span{writing-mode:vertical-rl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edge.l span{transform:rotate(180deg)}
+.edge.cue.r{animation:edge-r 2.4s ease-in-out 3}
+.edge.cue.l{animation:edge-l 2.4s ease-in-out 3}
+.edge.pulse{animation:edge-r .7s ease-in-out 3}
+@keyframes edge-r{0%,60%,100%{transform:none}75%{transform:translateX(-7px)}}
+@keyframes edge-l{0%,60%,100%{transform:none}75%{transform:translateX(7px)}}
+@media (min-width:900px){ .edge{top:40%} }
+/* the cards slide: by themselves at first (peek), and in from the side */
+.main{transition:transform .22s ease-out,opacity .22s ease-out}
+.main.peek{animation:peek 1.5s ease-in-out .35s 1}
+@keyframes peek{0%,100%{transform:none}22%{transform:translateX(-46px)}44%{transform:none}64%{transform:translateX(-22px)}82%{transform:none}}
+.main.in-r{animation:in-r .3s cubic-bezier(.2,.7,.2,1)}
+.main.in-l{animation:in-l .3s cubic-bezier(.2,.7,.2,1)}
+@keyframes in-r{from{transform:translateX(38%);opacity:.2}to{transform:none;opacity:1}}
+@keyframes in-l{from{transform:translateX(-38%);opacity:.2}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){ .main.peek,.main.in-r,.main.in-l,.edge.cue,.edge.pulse,.sides .swipe-cue{animation:none} }
+/* their side: the same cards, to look at */
+.peer-top{border-top:4px solid var(--kd)}
+.peer-top h1{align-items:center}
+.peerview button,.peerview [data-act]{pointer-events:none}
+.peerview .row{box-shadow:none}
+.note.stale{margin:8px 8px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.note.stale .mini{margin:0;min-height:36px}
+.note.ok{background:var(--ok-wash);color:var(--ok)}
+.peerbar .psum{flex:1;font:12px/1.3 var(--mono);color:var(--ink-2)}
+.peerbar .psum b{display:block;font:700 15px/1.2 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.peerbar .psum small{display:block;color:var(--ink-3)}
+/* the link panel */
+.peercode .step{margin:4px 0 0;font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.peercode .lead{margin:2px 0 8px;font-size:14px;color:var(--ink-2)}
+.nmrow{display:flex;flex-direction:column;gap:4px;margin:10px 0 2px;font:600 12px var(--mono);color:var(--ink-3)}
+.nmrow input{min-height:var(--tap);border-radius:8px;border:1px solid var(--line);background:var(--sunk);padding:0 10px;color:var(--ink);font:15px var(--sans)}
+/* the room: create one, or join with the other's code */
+.roomjoin{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.roomjoin .btn{margin-top:0}
+.roomjoin .btn small{display:block;font:12px/1.2 var(--mono);text-transform:none;letter-spacing:0;color:inherit;margin-top:2px}
+.jn{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center}
+.jn > span{grid-column:1 / -1;font:600 12px/1.3 var(--sans);color:var(--ink-3)}
+.jn > span:empty{display:none}
+.jn input{min-width:0;min-height:var(--big);border-radius:10px;border:1px solid var(--line);background:var(--sunk);
+  color:var(--ink);font:700 26px/1 var(--mono);letter-spacing:.4em;text-align:center;text-transform:uppercase;padding:0 0 0 .4em}
+.jn input::placeholder{color:var(--ink-3);opacity:.5}
+.jn .btn{width:auto;margin:0;padding:0 22px;min-height:var(--big)}
+.roomcode{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:8px 0 10px;padding:12px;border-radius:12px;
+  background:var(--accent-wash);border:1px solid var(--accent);color:var(--accent-ink)}
+.roomcode span{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.roomcode b{font:700 48px/1 var(--mono);letter-spacing:.25em;margin-right:-.25em}
+.peercard .lead{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.menu .lead{margin:0 0 6px;font-size:15px;color:var(--ink)}
+.card h2 em{font:600 11px var(--mono);font-style:normal;color:var(--ink-3);letter-spacing:.06em;margin-left:6px;text-transform:uppercase}
+.peercard.in{border-color:var(--accent)}
+.peercard.in h2 em{color:var(--accent-ink)}
+.linkbtn{border:0;background:none;padding:0;color:var(--accent-ink);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.pdot.wait{background:var(--warn);animation:blink 1.4s ease-out infinite}
+.pstat{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.pstat.on{color:var(--ink);font-weight:600}
+details.paste .roomjoin{margin-top:6px}
+
+/* Boarding Actions over the page (board.js) */
+.boardframe{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:90;background:#0b0c0f}
+.boardnote{display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:var(--accent-wash);color:var(--ink);font:13px/1.35 inherit}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.bchip{min-height:40px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--sunk);color:var(--ink)}
+.bchip.on{background:var(--accent-wash);border-color:var(--accent);color:var(--accent-ink)}
+.peerview .board{display:none}
+
+/* Repair with one tap (repair.js) */
+.repb{min-height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--accent);background:var(--accent-wash);color:var(--accent-ink);font:600 12.5px/1 var(--mono)}
+.repb{display:inline-flex;align-items:center;gap:5px}
+.repb svg{width:14px;height:14px;flex:none;fill:currentColor}
+.repb b{font-weight:700}
+.repb.bm{border-color:var(--warn);background:none;color:var(--warn)}
+.repb[disabled]{opacity:.55;border-color:var(--line);background:none;color:var(--ink-3)}
+.repnote{margin:6px 0 0;font:12.5px/1.35 var(--mono);color:var(--ink-2)}
+.reppick{margin:6px 0 0}
+.repcount{margin:0 0 6px;font:14px/1.3 var(--sans);color:var(--ink-2)}
+.repcount b{color:var(--ink);font-weight:700}
+.repchoices{display:flex;flex-wrap:wrap;gap:6px}
+.reppick button{min-height:var(--tap);padding:0 10px;border-radius:8px;border:1px solid var(--accent);background:var(--panel);color:var(--ink);font:600 13px/1.1 var(--sans)}
+.peerview .repb,.peerview .reppick{display:none}
+.endp .repb{margin-top:6px}
+.peerview .actb{display:none}
+
+/* A ship's Actions (ship-actions.js) */
+.actb{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:50px;min-height:var(--tap);padding:0 2px;border-radius:8px;border:1px solid var(--card-rule);background:var(--panel);color:var(--card-ink)}
+.actb svg{width:18px;height:18px;fill:currentColor}
+.actb small{font:600 11px/1 var(--mono);color:var(--card-mute)}
+.main.compact .actb{min-width:36px}
+.main.compact .r1 .cmini small{font-size:11px}
+.main.compact .actb small{display:none}
+.acts .btn{margin-bottom:8px}
+.acts .aclab{margin:10px 0 4px;font:600 13px/1.25 var(--sans);color:var(--ink-2)}
+.acts .acgap{margin-top:10px}
+.acts .actotal{margin:12px 0 8px;font:14px/1.35 var(--mono)}
+.acts .acres,.pop .acres{margin:10px 0;padding:8px 10px;border-radius:8px;background:var(--sunk);font:14px/1.4 var(--sans)}
+.acts .acres.ok,.pop .acres.ok{border-left:4px solid var(--ok)}
+.acts .acres.bad,.pop .acres.bad{border-left:4px solid var(--bad)}
+.acts select.acsel{display:block;width:100%;min-height:40px;margin:0 0 10px;padding:0 8px;font:14px var(--sans);border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink)}
+.firewarn button.done{opacity:.55;border-color:var(--line);background:none;color:var(--ink-3)}
+.acts .acchk{margin:8px 0;padding-left:18px;font:14px/1.5 var(--sans)}
+.acts .r4{margin-bottom:8px}
+/* What a ship carries, under its name */
+.upl{margin:3px 0 0;font:11.5px/1.3 var(--sans);color:var(--card-mute);opacity:.85}
+.main.compact .upl{display:none}
+.reppanel{margin:8px 0}
+.reppanel .r3{margin:0}
+.blastb{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:var(--tap);border-radius:8px;border:1px solid var(--card-rule);background:var(--panel);color:var(--card-mute)}
+.blastb svg{width:18px;height:18px;fill:currentColor}
+.blastb.on{border-color:var(--warn);background:var(--warn);color:#111}
+.peerview .reppanel{display:none}
+.repwhy{margin:0 0 6px;font:12.5px/1.35 var(--sans);color:var(--ink-2)}
+.repopts{display:flex;gap:6px}
+.repopt{flex:1 1 0;display:flex;align-items:center;gap:8px;min-height:52px;padding:6px 10px;border-radius:9px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);text-align:left}
+.repopt svg{width:18px;height:18px;flex:none;fill:currentColor}
+.repopt b{display:block;font:700 13px/1.15 var(--mono)}
+.repopt small{display:block;font:11.5px/1.2 var(--sans);color:var(--ink-3)}
+.repopt.rec{border-color:var(--accent);background:var(--accent-wash);color:var(--accent-ink)}
+.firewarn{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:600 12.5px/1.25 var(--sans);color:var(--bad)}
+.firewarn button{min-height:32px;padding:0 9px;border-radius:8px;border:1px solid var(--bad);background:var(--bad-wash);color:var(--bad);font:600 12.5px/1 var(--sans)}
+.firewarn .x{margin-left:auto;border-color:var(--line);background:none;color:var(--ink-3)}
+
+/* The cards in the player's order (reorder.js); the name on a ship's card */
+.main .r1 > .tag:first-child{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.main section.row[data-u] .r1 > .tag:first-child::before,.main section.row[data-g] .r1 > .tag:first-child::before{content:"\22EE\22EE";margin-right:3px;letter-spacing:-2px;opacity:.65}
+.row.dragging{opacity:.45}
+.dropline{position:fixed;height:4px;border-radius:2px;background:var(--accent);z-index:80;pointer-events:none}
+.peerview .r1 > .tag::before{display:none}
+.shnm{display:block;width:100%;box-sizing:border-box;padding:2px 0;border:0;border-bottom:1px dashed rgba(255,255,255,.5);background:none;color:inherit;font:700 20px/1.1 var(--disp);text-transform:uppercase}
+.shnm:focus{outline:none;border-bottom:2px solid #fff}
+.reppick .repdone{border-color:var(--line);background:none;color:var(--ink-2)}
+/* the page's roll is the option after the player's own dice: quieter, never first */
+.pop .aclab{margin:10px 0 4px;font:600 13px/1.25 var(--sans);color:var(--ink-2)}
+.r4 button.rollb,.bchip.rollb,.btn.rollb{border-style:dashed}
+
+
+/* ---- the card at a glance (user 2.11.2026: what is big and easy to see) -- */
+/* the armament table: the numbers first, the name last and small */
+.wt.glance td.st{font-size:21px;padding-left:4px}
+.wt.glance td.st.was{font-size:13px;font-weight:600;color:var(--card-mute);text-decoration:line-through}
+.wt.glance td.hf.now{font-size:21px;font-weight:700;color:var(--cr-ink)}
+.wt.glance td.st,.wt.glance th.st{text-align:left}
+.wt.glance td.hf,.wt.glance th.hf{text-align:left;font-size:15px}
+.wt.glance td.nm{min-width:0;width:100%;font:12px/1.2 var(--sans);color:var(--card-mute)}
+.wt.glance td.nm small{display:block}
+.wt.glance td.nm small s{color:var(--bad)}
+.wt.glance td.ar{width:30px;text-align:left}
+.wt.glance .arcg{width:24px;height:24px}
+.wt.glance.crippled tr:not(.silent) td.st:not(.was){color:inherit;text-decoration:none}
+.wt.glance tr.silent td.st{text-decoration:line-through;color:var(--card-mute)}
+.wt.glance th{font-size:11px;letter-spacing:0;padding-left:2px;padding-right:2px}
+
+/* ===================================================== VICTORY POINTS ===== */
+/* The VP button, the score sheet, the ladder on a card and the disengaged
+   card (user 4.11.2026, prototypes 2, 4, 7 and B; src/vp.js). The score's
+   two sides: mine in the accent, theirs in a red that is not a crit's. */
+:root{--vp-me:var(--accent);--vp-them:#C2574D;--vp-then:#C98A3A;--dis:#8A96A3}
+.bottom .vpbtn{position:relative;min-width:92px;min-height:var(--big);padding:4px 8px 4px 20px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);cursor:pointer}
+.bottom .vpbtn .chev{position:absolute;left:7px;top:50%;transform:translateY(-50%);font:700 18px/1 var(--sans);color:var(--accent)}
+.bottom .vpbtn .was{font-size:12px;color:var(--ink-3)}
+.bottom .vpbtn .then,.vpbox .then{color:var(--vp-then)}
+.bottom .vpbtn.duo{min-width:112px;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px}
+.bottom .vpbtn.duo .sc{display:flex;align-items:baseline;gap:4px;font:700 17px/1 var(--mono)}
+.bottom .vpbtn.duo .sc b{display:inline;font-size:17px}
+.bottom .vpbtn.duo .sc i{font-style:normal;color:var(--ink-3)}
+.bottom .vpbtn .me,.vpbox .me{color:var(--vp-me)}
+.bottom .vpbtn .them,.vpbox .them{color:var(--vp-them)}
+.bottom .vpbtn .tug{display:block;width:100%;height:4px;border-radius:2px;background:var(--vp-them);overflow:hidden}
+.bottom .vpbtn .tug i{display:block;height:100%;background:var(--vp-me)}
+.bottom .vpbtn small{font:11px/1 var(--mono);color:var(--ink-3)}
+.vpbox .mhd .vpclr{margin-left:auto;min-height:var(--tap);padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:600 13px var(--sans)}
+.vps{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:end;text-align:center;margin:10px 0 6px}
+.vps.one{grid-template-columns:1fr}
+.vps small{display:block;font:11px/1.3 var(--mono);color:var(--ink-3)}
+.vps .n{font:800 30px/1.1 var(--mono)}
+.vps .n .was{font-size:15px;font-weight:400;color:var(--ink-3)}
+.vps .vs{font:12px var(--mono);color:var(--ink-3);padding-bottom:8px}
+.vpbox .tug.big{position:relative;height:10px;border-radius:5px;background:var(--vp-them);overflow:visible}
+.vpbox .tug.big i{position:absolute;left:0;top:0;bottom:0;border-radius:5px 0 0 5px;background:var(--vp-me)}
+.vpbox .tug.big b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--vp-then)}
+.vplead{text-align:center;font:600 13px var(--mono);color:var(--ink-2);margin:8px 0 4px}
+.vpq-h{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;font:600 11px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.vpq-h small{letter-spacing:0;text-transform:none;font:11px var(--mono)}
+.vpq{display:block;width:100%;text-align:left;min-height:var(--tap);margin:0 0 7px;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--sunk);color:var(--ink);font:14px/1.35 var(--sans);cursor:pointer}
+.vpq small{display:block;margin-top:2px;font:12px var(--mono);color:var(--ink-3)}
+.vpq.on{border-color:var(--vp-then);box-shadow:inset 3px 0 0 var(--vp-then)}
+/* the ladder on a card: what the enemy gets in each state */
+.vpl{display:flex;gap:4px;align-items:stretch;margin:6px 0 2px}
+.vpl-h{align-self:center;font:600 11px/1 var(--mono);color:var(--card-mute);letter-spacing:.06em;width:20px}
+.vpl button{flex:1;min-width:0;min-height:40px;padding:3px 2px;border-radius:7px;border:1px solid var(--card-rule);background:transparent;color:var(--card-mute);font:11px/1.15 var(--mono);cursor:pointer}
+.vpl button b{display:block;font-size:13px;color:var(--card-ink)}
+.vpl button.cur{border-color:var(--accent)}
+.vpl button.on{border-color:var(--vp-then);background:rgba(201,138,58,.14)}
+.vpl button.on b{color:var(--vp-then)}
+/* card B: a disengaged card - grey frame, greyed content, a band (it is
+   off the table, not destroyed: no strike-through) */
+.row.dis{border:2px solid var(--dis);border-left:6px solid var(--dis)}
+.row.dis>*:not(.disband):not(.pop){filter:grayscale(1);opacity:.62}
+.row.dis .disband{margin:4px -8px 6px -10px;padding:4px 10px;background:var(--dis);color:#10161B;font:700 11px/1.3 var(--mono);letter-spacing:.06em}
+
+/* ===================================================== THE ARC MAP ===== */
+/* The card at a glance (user 6.11.2026, prototype B): the armament as the
+   ship seen from above - PORT | PROW | STBD - a weapon a cell over the
+   sectors it covers, the rear arc and the arcless rows (bays, hooks) on
+   lines under the map; the spec line in two groups; the hits left big
+   beside the track. The compact view is the same, smaller. */
+.amap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row dense;gap:4px;margin:6px 0 2px}
+.amap .ah{font:700 11px/1 var(--mono);letter-spacing:.06em;color:var(--card-mute);text-align:center;padding:1px 0 2px;border-bottom:2px solid var(--card-rule)}
+.amap .ah:first-child{text-align:left}
+.amap .ah:nth-child(3){text-align:right}
+/* a weapon: the badge, the value in force (the printed one struck when
+   halved), the range in its band's frame; a cell too narrow for all three
+   drops the range under the value; a span's name small, cut if it must */
+.wx{display:inline-flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-width:0;padding:3px 7px 3px 3px;border:1px solid var(--card-rule);border-radius:7px;background:var(--panel);color:var(--card-ink);overflow:hidden}
+.wx .bg{flex:0 0 auto;display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 2px;box-sizing:border-box;text-align:center;border-radius:5px;background:var(--bd);color:#fff;font:700 11px var(--mono);letter-spacing:.02em;font-style:normal}
+.wx b{font:700 19px/1 var(--mono);white-space:nowrap}
+/* a dice strength reads as a number; words wrap rather than cut */
+.wx b.d{font-size:17px}
+.wx b.t{font-size:12px;line-height:1.1;white-space:normal;min-width:0;overflow-wrap:anywhere}
+.wx .hm{font:700 12px/1 var(--mono);color:var(--cr-ink);margin-right:-3px}
+.wx s{font:600 12px/1 var(--mono);color:var(--card-mute)}
+.wx small{font:600 11px/1 var(--mono);color:var(--card-mute);margin-left:-3px}
+.wx .rp{display:inline-block;flex:0 0 auto;border:1.5px solid var(--rb);border-radius:5px;padding:0 4px;font:700 12px/17px var(--mono);color:var(--card-ink)}
+.wx .rp.l{font-size:11px}
+.wx em{flex:1 1 auto;min-width:0;font:600 11px/1.1 var(--sans);font-style:normal;color:var(--card-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wx.half{background:var(--cr);border-color:var(--cr-ink)}
+.wx.half b{color:var(--cr-ink)}
+.wx.off{opacity:.5}
+.wx.off b{text-decoration:line-through}
+.wx.twin{border-style:dashed;border-color:var(--card-mute)}
+.amap .wx.span{background:linear-gradient(90deg,var(--panel),var(--sunk) 50%,var(--panel))}
+.amap .wx.span.half{background:var(--cr)}
+/* the rear arc and the ordnance without an arc: a line each */
+.aline{display:flex;align-items:center;gap:6px;padding:3px 0 0;margin-top:3px;border-top:1px dashed var(--card-rule)}
+.aline .al{flex:0 0 auto;font:700 12px/1 var(--mono);color:var(--card-mute);white-space:nowrap}
+.aline .al b{color:var(--card-ink);font-size:12px;letter-spacing:.04em}
+.aline .ai{display:flex;flex-wrap:wrap;gap:4px;min-width:0;flex:1 1 auto}
+/* the spec line: the move on the left, the defence on the right */
+.spec{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px;margin:6px 0 0;padding-top:4px;border-top:1px solid var(--card-rule);font-family:var(--mono)}
+.spec .g{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.spec b{font:700 19px/1.1 var(--mono);color:var(--card-ink)}
+.spec b.w{font-size:14px}
+.spec b.mod{color:var(--cr-ink)}
+.spec small{font:700 11px/1 var(--mono);letter-spacing:.06em;color:var(--card-mute)}
+.spec .mv b+small+b{margin-left:4px}
+/* the damage: the hits left, big, and the track beside it */
+.hp{display:flex;align-items:center;gap:8px;margin:6px 0 0}
+.hp .ro{flex:0 0 auto;min-width:52px;display:flex;align-items:baseline;gap:2px}
+.hp .ro b{font:800 26px/1 var(--mono);color:var(--card-ink)}
+.hp .ro small{font:600 12px/1 var(--mono);color:var(--card-mute)}
+.hp .ro.cr b{color:var(--cr-ink)}
+.hp .hits{flex:1 1 0;min-width:0}
+.hp .hits b{min-width:12px}
+.hp .hits.mem{flex:1 1 auto}
+/* compact: the same map smaller, the headings glyphs alone, no numbers in the boxes */
+.main.compact .amap{gap:3px;margin-top:4px}
+.main.compact .amap .ah{font-size:11px;padding:0 0 1px;line-height:11px;border-bottom-width:1px}
+.main.compact .wx{padding:2px 5px 2px 2px;gap:2px 4px}
+.main.compact .wx .bg{width:19px;height:19px;line-height:19px;font-size:11px}
+.main.compact .wx b{font-size:16px}
+.main.compact .wx b.d{font-size:15px}
+.main.compact .wx b.t{font-size:11px}
+.main.compact .wx .rp{font-size:11px;line-height:15px}
+.main.compact .aline{padding-top:2px;margin-top:2px}
+.main.compact .aline .al{font-size:13px}
+.main.compact .spec{margin-top:4px;padding-top:2px}
+.main.compact .spec b{font-size:15px}
+.main.compact .hp{margin-top:4px}
+.main.compact .hp .ro{min-width:44px}
+.main.compact .hp .ro b{font-size:20px}
+.main.compact .hp .hits b{height:28px;line-height:26px;font-size:0}
+/* a text value (Holofields, Shadowfields) fits its cell at 360 px */
+.stats b.txt{font-size:13px;white-space:normal;overflow-wrap:anywhere}
+
+/* a capital ship's own Ld in a squadron: to read, dashed (the squadron's is
+   in the header, p. 95); the commander's ship in an escort squadron: a
+   crown on its box (Fleets p. 374), and his line when it is gone */
+.ldt.own{border-style:dashed;background:transparent;cursor:default}
+.ldt.own small{color:var(--card-mute)}
+.hits.mem b.crown{position:relative;border-color:var(--acc);border-width:2px}
+.hits.mem b .crn{position:absolute;top:-10px;right:-7px;width:19px;height:19px;fill:var(--acc);stroke:var(--card);stroke-width:1.5}
+.hits.mem b.on .crn{fill:var(--card-mute)}
+.cmdl.gone b{text-decoration:line-through;color:var(--card-mute)}
+.cmdl .cmdgone{color:var(--bad);font:600 11px/1.2 var(--sans)}
+
+
+/* the launch bays as one cell of the map, the whole width (user 8.11.2026,
+   prototype F): the bay's badge, the sum, a critical's loss struck, the
+   craft speeds right; the hooks a quiet sum under the map (normal view) */
+.amap.solo{grid-template-rows:auto}
+.amap .wx.bays{align-items:baseline;row-gap:3px}
+.amap .wx.bays .bg{align-self:baseline}
+.wx.bays .bt{display:inline-flex;align-items:baseline;gap:3px;color:var(--card-ink)}
+.wx.bays .bt i{font-style:normal;font-weight:600;font-size:15px;color:var(--card-mute)}
+.wx.bays .bt .tx{font-size:12px;font-weight:600}
+.wx.bays .bt.half{color:var(--cr-ink)}
+.wx.bays s.bl{font:700 12px/1 var(--mono);color:var(--bad)}
+.wx.bays .bc{flex:1 1 auto;margin-left:auto;font:600 11px/1.2 var(--mono);color:var(--card-mute);text-align:right}
+.wx.bays .bc b{font:700 12px/1.2 var(--mono);color:var(--card-ink)}
+.hookl{display:flex;align-items:center;gap:6px;margin:4px 0 0;font:700 12px/1.2 var(--mono);color:var(--card-ink)}
+.hookl .bg{display:inline-block;min-width:19px;height:19px;line-height:19px;padding:0 2px;box-sizing:border-box;text-align:center;border-radius:5px;background:var(--bd);color:#fff;font:700 11px var(--mono);letter-spacing:.02em;font-style:normal}
+.hookl small{font:600 11px/1.2 var(--sans);color:var(--card-mute)}
+/* what the bays' sum is made of: after it, dimmer */
+.wx.bays .bof{font:600 12px/1.2 var(--mono);color:var(--card-mute);white-space:nowrap}
+
+/* a set-up Ld tile this ship's own table cannot give (user 8.11.2026):
+   greyed, still a tap - a rule the page does not know may give it */
+/* greyed with a colour that still reads 4.5:1 (it was the whole tile at a third of its opacity, 2.0:1) */
+.seg.ld button.imp{border-style:dashed;background:none;color:var(--ink-3);font-weight:400}
+.seg.ld button.imp:hover{color:var(--ink)}
+/* a commander's value on his ship's set-up row: ringed as a change */
+.setrow .ctl .pill.on.chg{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent)}
+
+/* the first screen (8.12.2026): what is in progress in Play's own colour,
+   with its mark, as the builder shows it; then one row a fleet - a tap is
+   its set-up */
+.pmark{width:1em;height:1em;flex:0 0 auto;vertical-align:-.12em;margin-right:.35em}
+.top h1 .pmark{align-self:center;margin-right:0;color:var(--play)}
+.gamec{border-color:var(--play);box-shadow:inset 4px 0 0 var(--play),var(--shadow)}
+.gamec h2{color:var(--play-ink)}
+.gamec .btn:not(.sec){background:var(--play);color:var(--on-play)}
+.gamec.past{border-color:var(--line);box-shadow:var(--shadow)}
+.gamec.past h2{color:var(--ink-2)}
+.frows{margin:8px -6px -6px}
+.frow{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--big);padding:9px 8px;text-align:left;border-top:1px solid var(--line-soft);background:none;color:var(--ink)}
+.frow .fw{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.frow b{font:700 16px/1.2 var(--sans);overflow-wrap:anywhere}
+.frow small{font:12px/1.3 var(--mono);color:var(--ink-3)}
+.frow i{font:600 12px/1.3 var(--mono);font-style:normal;color:var(--accent-ink)}
+.frow em{flex:0 0 auto;font:400 24px/1 var(--sans);font-style:normal;color:var(--ink-3)}
+.frow.fresh{box-shadow:inset 3px 0 0 var(--accent)}
+.frow[disabled] b{color:var(--ink-3)}
+.frow[disabled] small{color:var(--bad)}
+.frow[disabled] em{visibility:hidden}
+@media (hover:hover){.frow:not([disabled]):hover{background:var(--sunk)}}
+/* the VP ladder's preview of disengage offers the mark itself */
+.vpmark{display:block;width:100%;min-height:44px;margin:4px 0 2px;padding:5px 8px;border-radius:8px;border:1px solid var(--vp-then);background:rgba(201,138,58,.14);color:var(--card-ink);font:700 13px/1.2 var(--mono);cursor:pointer}
+.vpmark small{display:block;font:600 11px/1.2 var(--mono);color:var(--card-mute)}
+/* what the book adds to a ship's Leadership roll, on its set-up row */
+.setrow .who .ldinc{display:block;margin:2px 0;color:var(--accent-ink);font:700 12px/1.3 var(--sans);text-transform:none;letter-spacing:0;white-space:normal;overflow:visible;text-overflow:clip}
+
+/* --- the UX review 7.12.2026 ------------------------------------------- */
+/* The BFG Tools badge (packages/ui/tools-badge.html) stands over the first
+   screen only: at the table every row of the screen is the game's. */
+.fam{display:none;padding:max(8px,env(safe-area-inset-top)) 12px 0;background:var(--panel)}
+body[data-screen="load"] .fam{display:block}
+/* the holiday lights too: a game in progress is left alone */
+body:not([data-screen="load"]) .bfgt-edge{display:none}
+body[data-screen="load"] .top{padding-top:8px}
+.fam .bfgt>summary>i{display:inline}
+/* A ship is known at the table by its name, and on a 360 px phone the name
+   had 56 px ("DAUNTL"): To play gives up its width - the two words stand one
+   over the other - and a name too long for one line breaks rather than
+   losing its end. */
+@media (max-width:420px){
+  .r1{gap:6px}
+  .played{min-width:0;width:46px;padding:0 2px}
+  .r1 .name b{font-size:16px;overflow-wrap:anywhere}
+}
+
+/* ================================================================ HELP ===
+   src/help.js. The "?" is a tool of the top bars. The game's bar has no
+   room for a fifth tool on a phone (at 360 px its title has 119 px and
+   "Turn 3 - enemy" takes 116): there the way in is the menu's first row. */
+.tool.helpt[aria-pressed=true]{background:var(--accent-wash);border-color:var(--accent);color:var(--accent-ink)}
+.top.one .helpt{display:none}
+@media (min-width:600px){ .top.one .helpt{display:inline-flex} }
+.menu .helprow{margin:4px 0 10px;border-color:var(--accent)}

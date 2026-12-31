@@ -1,0 +1,32 @@
+{
+ "style": "bleed",
+ "sha": "bf1e277c72dffabbaa458837ceca212b1663d1e699522bdcd218bc8cacc14127",
+ "shows": {
+  "head": [
+   "BOARDING",
+   "ACTIONS"
+  ],
+  "tagline": "The whole End Phase boarding action, resolved by the book",
+  "stats": [
+   {
+    "n": 247,
+    "label": "ships"
+   },
+   {
+    "n": 20,
+    "label": "fleets"
+   },
+   {
+    "n": "1",
+    "label": "tap to resolve"
+   }
+  ],
+  "bullets": [
+   "the app rolls or you do",
+   "every modifier shown",
+   "criticals and all",
+   "works offline"
+  ],
+  "books": "Fleets v0.40 · Rulebook v1.11"
+ }
+}

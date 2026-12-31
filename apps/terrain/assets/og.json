@@ -1,0 +1,28 @@
+{
+ "style": "bleed",
+ "sha": "434c58de66c57354534fba455b094234056e4c8dce77f9fd7edc7d800312b53e",
+ "shows": {
+  "head": [
+   "BATTLEZONE",
+   "GENERATOR"
+  ],
+  "tagline": "Celestial phenomena rolled by the book",
+  "stats": [
+   {
+    "n": 6,
+    "label": "battlezones"
+   },
+   {
+    "n": 5,
+    "label": "kinds of phenomena"
+   }
+  ],
+  "bullets": [
+   "Rulebook Method 2",
+   "any table size",
+   "the rules for what it rolled",
+   "a seed to share"
+  ],
+  "books": "Fleets v0.40 · Rulebook v1.11"
+ }
+}

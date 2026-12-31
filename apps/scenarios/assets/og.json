@@ -1,0 +1,32 @@
+{
+ "style": "bleed",
+ "sha": "9fdfde4f4e4cf18f99fd2f641008d6a746e2d100f2e8b5f489221518af1a78b4",
+ "shows": {
+  "head": [
+   "SCENARIO",
+   "LIBRARY"
+  ],
+  "tagline": "Every Battlefleet Gothic scenario, laid out for the table",
+  "stats": [
+   {
+    "n": 223,
+    "label": "scenarios"
+   },
+   {
+    "n": 52,
+    "label": "classic GW"
+   },
+   {
+    "n": 58,
+    "label": "Warp Rift"
+   }
+  ],
+  "bullets": [
+   "a map for your table",
+   "set-up checklist",
+   "turn reminders",
+   "victory check"
+  ],
+  "books": "Fleets v0.40 · Rulebook v1.11"
+ }
+}

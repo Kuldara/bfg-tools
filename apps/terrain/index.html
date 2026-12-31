@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Rolls Battlefleet Gothic celestial phenomena by the rulebook Method 2, plots the table and gives the in-play rules for what it rolled.">
+<style>
+  :root { color-scheme: light; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; }
+  img { max-width: 100%; }
+  [hidden] { display: none !important; }
+</style>
+<title>Battlezone Generator</title>
+
+<!-- The mark: the void, the sunward edge, a planet and its moon. The SVG is
+     the one that matters for tabs and bookmarks; the PNG covers Safari before
+     16.4, and apple-touch-icon must be a real file because iOS ignores a data
+     URI for it. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3CclipPath%20id='r'%3E%3Crect%20width='32'%20height='32'%20rx='6'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path='url%28%23r%29'%3E%3Crect%20width='32'%20height='32'%20fill='%23070a11'/%3E%3Crect%20width='32'%20height='5'%20fill='%23e8a33d'/%3E%3Ccircle%20cx='20.5'%20cy='20'%20r='7.5'%20fill='%238a7434'/%3E%3Ccircle%20cx='20.5'%20cy='18.7'%20r='6.3'%20fill='%23cbb98a'/%3E%3Ccircle%20cx='8'%20cy='12.5'%20r='3'%20fill='%23b3bdca'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="alternate icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e7ecf2">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070a11">
+<!--@fonts-->
+
+<style>
+@@include styles/terrain.css
+@@include ../../packages/ui/help.css
+@@include styles/help.css
+</style>
+
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="titlerow"><!--BFGTOOLS--><!--/BFGTOOLS--><button type="button" class="bfgh-q" id="helpbtn" data-help-open="" aria-label="Help" aria-pressed="false" title="Help: how to use this page">?</button><h1>Battlezone <span class="glyph">Generator</span></h1></div>
+  <p class="standfirst">
+    Celestial phenomena for <b>Battlefleet Gothic</b>, rolled by the book. Method&nbsp;2 divides the
+    table into 60&nbsp;cm areas, rolls a D6 for each, and rolls the survivors on one battlezone
+    generator picked for the whole battlefield. Every die is shown, including the ones it throws
+    away, so neither admiral decides anything. <b>Rulebook v1.11, pp.&nbsp;104–113.</b>
+  </p>
+</header>
+
+<div class="controls">
+  <div class="field">
+    <label for="zone">Battlezone</label>
+    <select id="zone">
+      <option value="roll" selected>Roll a D6</option>
+      <option value="1">1 · Flare Region</option>
+      <option value="2">2 · Mercurial Zone</option>
+      <option value="3">3 · Inner Biosphere</option>
+      <option value="4">4 · Primary Biosphere</option>
+      <option value="5">5 · Outer Reaches</option>
+      <option value="6">6 · Deep Space</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="preset">Table</label>
+    <select id="preset">
+      <option value="180x120" selected>180 × 120 cm</option>
+      <option value="240x180">240 × 180 cm</option>
+      <option value="120x90">120 × 90 cm</option>
+      <option value="90x60">90 × 60 cm</option>
+      <option value="custom">Custom…</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="tw">Table size (cm)</label>
+    <div class="dims">
+      <input type="number" id="tw" value="180" min="60" max="300" step="10" aria-label="Table width in cm">
+      <span class="by">×</span>
+      <input type="number" id="th" value="120" min="60" max="300" step="10" aria-label="Table height in cm">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="sector">Area size (cm)</label>
+    <input type="number" id="sector" value="60" min="20" max="120" step="10">
+  </div>
+
+  <div class="field">
+    <label for="threshold">Phenomena on</label>
+    <select id="threshold">
+      <option value="2">2+ very dense</option>
+      <option value="3">3+ dense</option>
+      <option value="4" selected>4+ as written</option>
+      <option value="5">5+ sparse</option>
+      <option value="6">6 very sparse</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="seed">Seed</label>
+    <input type="number" id="seed" value="27104" min="1" max="999999999" step="1">
+  </div>
+
+  <div class="field act">
+    <button id="roll" class="primary" type="button">Roll the table</button>
+  </div>
+</div>
+
+<main class="layout">
+
+  <div class="mapcol">
+    <div class="chartbox">
+      <canvas id="chart" aria-label="Plotted map of the generated celestial phenomena"></canvas>
+      <div class="legend" id="legend"></div>
+      <p class="charthint">Tap a template on the map, or a <span class="qm" aria-hidden="true">?</span> in the list, to see what it does in play.</p>
+    </div>
+
+    <div class="card rulescard">
+      <h2><span id="rulesTitle">Rules</span> <em id="rulesPage"></em></h2>
+      <div class="rules" id="rules"></div>
+    </div>
+  </div>
+
+  <div class="readout">
+
+    <div class="card" id="eventsCard" hidden>
+      <h2>Start of turn <em id="turnNo"></em></h2>
+      <div class="events" id="events"></div>
+      <div class="evfoot">
+        <button type="button" id="nextTurn">Next turn</button>
+        <button type="button" id="newGame">New game</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>The battlefield <em id="seedEcho"></em></h2>
+      <div class="verdict">
+        <div class="vrow">
+          <span class="vdie" id="zoneDie">D6 —</span>
+          <span class="vbody">
+            <span class="vname" id="zoneName">—</span>
+            <span class="vnote" id="zoneNote"></span>
+          </span>
+          <button type="button" class="qm" id="zoneHelp"
+                  aria-label="What this battlezone means in play">?</button>
+        </div>
+        <div class="vrow">
+          <span class="vdie" id="sunDie">D6 —</span>
+          <span class="vbody">
+            <span class="vname" id="sunName">—</span>
+            <span class="vnote">Sunward edge. Clouds and asteroid belts run parallel to it (p. 109).</span>
+          </span>
+          <button type="button" class="qm" id="sunHelp"
+                  aria-label="What the sunward edge means in play">?</button>
+        </div>
+      </div>
+      <div class="tally" id="tally"></div>
+    </div>
+
+    <div class="card">
+      <h2>Templates <em id="pieceCount"></em></h2>
+      <div class="manifest" id="manifest"></div>
+    </div>
+
+    <div class="card">
+      <h2>Roll log</h2>
+      <div class="log" id="log"></div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <p><b>Where the book contradicts itself.</b> Rings: the footnote on p. 108 says a large planet
+    has rings on a 4 or more, while the dedicated <i>Ringed Planets</i> section on p. 113 says 5 or 6.
+    This tool follows p. 113, on the principle that the section defining the thing outranks the
+    footnote mentioning it. The roll log states the threshold each time.</p>
+  <p><b>Where the book leaves a gap, and what this tool does instead.</b> The rulebook does not
+    print any of the following, and the roll log names each one where it happens.</p>
+  <ul>
+    <li><b>Planet and moon diameters.</b> The book gives planet <i>bands</i> (small up to 15 cm,
+      medium 16–25 cm, large 26–50 cm) and a 5 cm ceiling for moons, p. 113, but no die for
+      picking a size inside them. A D6 walks each planet band end to end and a D3 gives a moon
+      3, 4 or 5 cm. Small planets have no printed floor, so the 10 cm bottom end is this tool’s.</li>
+    <li><b>Position inside an area.</b> The book says to place phenomena “anywhere within the
+      area” (p. 105) — the last thing in the whole setup either player could still argue about
+      — so two D6 pick the sixth of the area, re-rolled until the template fits.</li>
+    <li><b>Spacing and containment.</b> The book says only to leave “plenty of empty space”
+      (p. 109), so templates are kept 2 cm apart and entirely on the table. Rings are the
+      exception: the book lets them merge (p. 113), so they are ignored when spacing everything
+      else and may run past the table edge.</li>
+    <li><b>Retries.</b> Positions, moon directions and the second-planet re-roll are all capped,
+      at 14, 24 and 20 attempts. A template or moon that still does not fit is reported as not
+      placed rather than forced.</li>
+    <li><b>Warp rift orientation.</b> The book aligns clouds and asteroid fields with the sunward
+      edge (pp. 110–111) but says nothing about rifts. This tool aligns them too.</li>
+    <li><b>Gravity wells.</b> The book gives them as maxima — “up to” 10, 15 and 30 cm from the
+      template edge (p. 113). The map draws the full distance.</li>
+    <li><b>The area threshold menu.</b> Only 4+ is the book’s (p. 105). The log says so whenever
+      you pick another, or change the area size.</li>
+  </ul>
+  <p>Two generator rows are printed in the plural with no die — Primary Biosphere 3 and Deep Space
+    2 — where the same spread prints the singular elsewhere. This tool reads both as one template
+    and says so in the log. The book calls all of its sizing and placement advice “guidelines to
+    take some of the brain ache out of setting up the tabletop, not… definitive rules” (p. 109).</p>
+  <p>Battlefleet Gothic is © Games Workshop Ltd. This is an unofficial fan-made tool with no
+    affiliation, reproducing the setup tables of the community <i>Battlefleet Gothic: Remastered</i>
+    rulebook v1.11 for use at the table.</p>
+</footer>
+
+</div>
+
+<script>
+<!--@script-->
+BZG.boot();
+</script>
+
+</body>
+</html>

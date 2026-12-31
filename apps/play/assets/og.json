@@ -1,0 +1,28 @@
+{
+ "style": "bleed",
+ "sha": "924b0826c7b1daefb05900cfe04ede4f84a857c0243b1d060a3ea3b0635a417d",
+ "shows": {
+  "head": [
+   "GOTHIC FLEET",
+   "PLAY"
+  ],
+  "tagline": "Your Registry fleet at the table, on your phone",
+  "stats": [
+   {
+    "n": 32,
+    "label": "fleet lists"
+   },
+   {
+    "n": 186,
+    "label": "ship profiles"
+   }
+  ],
+  "bullets": [
+   "hits and criticals",
+   "orders and braces",
+   "fleet by link or QR",
+   "works offline"
+  ],
+  "books": "Fleets v0.40 · Rulebook v1.11"
+ }
+}

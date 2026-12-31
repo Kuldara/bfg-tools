@@ -1,0 +1,285 @@
+import { $, APP_VERSION } from "./boot.js";
+import { FILE_TAG, fileNote, fleetDocument } from "./fleet-files.js";
+import { L, fleetPoints, switchList, total } from "./model.js";
+import { placeSaves } from "./panels.js";
+import { hasSendPage } from "./phone.js";
+import { savedListHTML } from "./saved-list.js";
+import { STASH_PTS, stashAll, stashUnits, unitDocs } from "./save.js";
+import { appState } from "./state.js";
+import { render } from "./view.js";
+import { LISTS } from "../../../packages/ui/catalog.js";
+import { esc } from "../../../packages/ui/format.js";
+import { fleetKey, resolveSaved } from "../../../packages/ui/saved-fleet.js";
+import DOMAIN from "../../../packages/rules/domain.js";
+
+/* ----------------------------------------------- named saved fleets ---- */
+/* (user 19.10.2026: "add saving fleets by name, as a separate save; the QR
+   code then adds fleets there; the app of course still remembers edits when
+   you switch fleets, as now; and export file also as export all as file")
+   The library is a store of its own (KEY_LIB, apps/registry/docs/save-format.md):
+   the working save under KEY is untouched - every list still keeps its
+   unsaved fleet by itself - and Save copies the open fleet in here under a
+   name. A saved fleet is a fleet document in the file's shape (names first,
+   indexes as a fallback) with an id, a name, its points and a date.
+   lib.open says which saved fleet each list's working fleet came from, so
+   Save updates it and the bar can say whether there are unsaved changes. */
+export const KEY_LIB = "gothic-fleet-registry-saves-v1";
+export function libRead(){
+  let o = null;
+  try{ o = JSON.parse(localStorage.getItem(KEY_LIB) || "null"); }catch(e){}
+  const saves = o && Array.isArray(o.saves) ? o.saves.filter(s => s && typeof s === "object" && s.id && Array.isArray(s.units)) : [];
+  return { v: 1, saves: saves, open: o && o.open && typeof o.open === "object" ? o.open : {} };
+}
+export function libWrite(lib){
+  try{ localStorage.setItem(KEY_LIB, JSON.stringify(lib)); return true; }
+  catch(e){ fileNote("This browser would not store the saved fleets (" + ((e && e.name) || "storage error") + ")."); return false; }
+}
+export const libToday = () => { const d = new Date(), p = n => (n < 10 ? "0" : "") + n; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); };
+export let LIB_SEQ = 0;
+export const libId = () => Date.now().toString(36) + "-" + (LIB_SEQ++).toString(36);
+/* Two documents are the same fleet when list, limit and ships are: as
+   written, or once both are in this page's own shape (a file or a link from
+   elsewhere may lack the names or carry them in another order). */
+export const libKey = fleetKey;
+const NORMAL_KEY = new WeakMap();   /* by the units array: asked on every render */
+function normalKey(d){
+  let m = NORMAL_KEY.get(d.units);
+  if(!m || m.raw !== libKey(d)){
+    /* a fleet with a row this version does not know is like no other: its
+       normal form lacks that row */
+    const lost = [], n = libNormal(d, lost);
+    m = { raw: libKey(d), key: lost.length ? libKey(d) : libKey(n) };
+    NORMAL_KEY.set(d.units, m);
+  }
+  return m.key;
+}
+export const sameFleet = (a, b) => libKey(a) === libKey(b) || (a.ln === b.ln && normalKey(a) === normalKey(b));
+/* A name that is not taken yet: "Name", then "Name (2)" ... */
+export function libName(lib, nm, skip){
+  const taken = n => lib.saves.some(s => s.name === n && s.id !== skip);
+  if(!taken(nm)) return nm;
+  let k = 2;
+  while(taken(nm + " (" + k + ")")) k++;
+  return nm + " (" + k + ")";
+}
+/* The fleet in front of the player as a document, without the file's tags. */
+export function openDoc(){
+  const d = fleetDocument(L().nm);
+  return d ? { ln: d.ln, limit: d.limit, units: d.units } : { ln: L().nm, limit: appState.S.limit | 0, units: [] };
+}
+/* A list's kept (stashed) fleet as a document, read on its own list. */
+export function stashDoc(nm){
+  const Lx = LISTS.filter(x => x.nm === nm)[0], k = stashAll()[nm];
+  return { ln: nm, limit: k ? k.limit | 0 : 0, units: k ? unitDocs(k.units, Lx) : [] };
+}
+/* The saved fleet the open one came from or was last saved as. */
+export function openSave(lib){
+  lib = lib || libRead();
+  const id = lib.open[L().nm];
+  return lib.saves.filter(s => s.id === id)[0] || null;
+}
+/* Unsaved: ships on the list and no save of them, or changes since it. */
+export function openUnsaved(lib){
+  if(!appState.S.units.length) return false;
+  const s = openSave(lib);
+  return !s || !sameFleet(s, openDoc());
+}
+/* Save the open fleet: over the saved fleet it came from while the name is
+   the same, else as a new one (user 28.10.2026: a changed name is always a
+   new save, not one over the old - the old one stays as it was). Returns
+   the saved fleet. */
+export function saveOpenAs(name, asNew){
+  if(!appState.S.units.length) return null;
+  const lib = libRead(), doc = openDoc();
+  const nm = String(name == null ? "" : name).trim() || (L().nm + " " + total());
+  let s = asNew ? null : openSave(lib);
+  if(s && s.name !== nm) s = null;
+  if(s){
+    s.ln = doc.ln; s.limit = doc.limit; s.units = doc.units;
+    s.pts = total(); s.saved = libToday(); delete s.from;
+  }else{
+    s = { id: libId(), name: libName(lib, nm), ln: doc.ln, limit: doc.limit, units: doc.units, pts: total(), saved: libToday() };
+    lib.saves.unshift(s);
+  }
+  lib.open[doc.ln] = s.id;
+  libWrite(lib);
+  return s;
+}
+/* Fleets from a file, pasted text or a link with several fleets go into the
+   library, never over a fleet on screen: nothing is lost and nothing has to
+   be asked (a link shows the dialog first: link-dialog.js). A fleet already
+   saved here (same list, limit and ships) is not added twice. A fleet
+   document is one fleet (units) and any number more (fleets), each with an
+   optional name. Returns { ids, notes }. */
+export function libAdd(o, how){
+  const out = { ids: [], notes: [] };
+  if(!o || typeof o !== "object" || !Array.isArray(o.units)){ out.notes.push("there is no fleet in it"); return out; }
+  if(typeof o.schemaVersion === "number" && o.schemaVersion > DOMAIN.SCHEMA_VERSION){
+    out.notes.push("it was written by a newer version of this page (schema " + o.schemaVersion + ", this page reads " + DOMAIN.SCHEMA_VERSION + ")");
+    return out;
+  }
+  const lib = libRead(), added = [];
+  [o].concat(Array.isArray(o.fleets) ? o.fleets : []).forEach(d => {
+    if(!d || typeof d !== "object" || !Array.isArray(d.units)) return;
+    let Lx = LISTS.filter(x => x.nm === d.ln)[0];
+    if(!Lx && !d.ln && typeof d.li === "number") Lx = LISTS[d.li];
+    if(!Lx){ out.notes.push("the fleet list " + (d.ln || "in it") + " is not in this version"); return; }
+    if(!d.units.length) return;
+    const doc = { ln: Lx.nm, limit: typeof d.limit === "number" && d.limit >= 0 ? d.limit | 0 : appState.S.limit | 0, units: d.units };
+    const same = lib.saves.concat(added).filter(s => libKey(s) === libKey(doc))[0];
+    if(same){ out.notes.push((d.name || Lx.nm) + " is saved here already, as " + same.name); return; }
+    const lost = [];
+    const pts = fleetPoints(resolveSaved(JSON.parse(JSON.stringify(d.units)), Lx, lost), Lx.nm);
+    if(lost.length)
+      out.notes.push(lost.length + " entr" + (lost.length > 1 ? "ies" : "y") + " of " + (d.name || Lx.nm) + " could not be matched (" +
+                     lost.slice(0, 3).join(", ") + (lost.length > 3 ? ", ..." : "") + ")");
+    const s = { id: libId(), name: libName({ saves: lib.saves.concat(added) }, String(d.name || "").trim() || (Lx.nm + " " + pts)),
+                ln: doc.ln, limit: doc.limit, units: doc.units, pts: pts, saved: libToday(), from: how };
+    added.push(s); out.ids.push(s.id);
+  });
+  if(added.length){ lib.saves = added.concat(lib.saves); libWrite(lib); }
+  return out;
+}
+export function libAddText(text, how){
+  let o = null;
+  try{ o = JSON.parse(text); }catch(e){ return { ids: [], notes: ["it is not a fleet: it could not be read as JSON"] }; }
+  return libAdd(o, how);
+}
+/* A saved fleet's units as this page writes them (the shape openDoc gives),
+   so a fleet that came in a file or a link compares equal to the same fleet
+   once it is open. */
+export function libNormal(d, lost){
+  const Lx = LISTS.filter(x => x.nm === d.ln)[0];
+  if(!Lx) return d;
+  return { ln: d.ln, limit: d.limit | 0, units: unitDocs(resolveSaved(JSON.parse(JSON.stringify(d.units)), Lx, lost || []), Lx) };
+}
+/* The saved fleet that is this document, as written or once normalised. */
+export function libFind(lib, doc){
+  const k = libKey(doc);
+  return lib.saves.filter(s => libKey(s) === k)[0] || lib.saves.filter(s => sameFleet(s, doc))[0] || null;
+}
+/* Open a saved fleet on its own list. The list's working fleet gives way
+   only when nothing would be lost: it is empty, the same, or saved; other
+   changes are asked about first. */
+export function libOpen(id){
+  const lib = libRead(), s = lib.saves.filter(x => x.id === id)[0];
+  if(!s) return false;
+  const li = LISTS.findIndex(x => x.nm === s.ln);
+  if(li < 0){ fileNote("The fleet list " + s.ln + " is not in this version."); return false; }
+  const open = li === appState.S.li;
+  const cur = open ? openDoc() : stashDoc(s.ln);
+  const curSave = lib.saves.filter(x => x.id === lib.open[s.ln])[0];
+  const lose = cur.units.length && !sameFleet(cur, s) && !(curSave && sameFleet(curSave, cur));
+  if(lose && !confirm("The " + s.ln + " fleet on this list has changes that are not saved (" +
+                      (open ? total() : (STASH_PTS[s.ln] || 0)) + " pts). Open " + s.name + " and drop them?")) return false;
+  const lost = [], units = resolveSaved(JSON.parse(JSON.stringify(s.units)), LISTS[li], lost);
+  if(!open) switchList(li);
+  appState.S.units = units;
+  if(typeof s.limit === "number") appState.S.limit = s.limit;
+  lib.open[s.ln] = s.id;
+  libWrite(lib);
+  render();
+  if(lost.length) fileNote("Opened " + s.name + " with notes: " + lost.length + " entr" + (lost.length > 1 ? "ies" : "y") + " could not be matched (" + lost.slice(0, 3).join(", ") + ").");
+  return true;
+}
+export function libDelete(id){
+  const lib = libRead();
+  lib.saves = lib.saves.filter(s => s.id !== id);
+  Object.keys(lib.open).forEach(k => { if(lib.open[k] === id) delete lib.open[k]; });
+  libWrite(lib);
+}
+/* What goes to a file, the clipboard or a phone: one saved fleet, or all
+   of them in one document - the first as its fleet, the rest as fleets,
+   names kept (the play page and Import read the same shape). */
+export const libOne = s => ({ name: s.name, ln: s.ln, limit: s.limit, units: s.units });
+export function libDocument(which){
+  const lib = libRead();
+  const list = which === "all" ? lib.saves : lib.saves.filter(s => s.id === which);
+  if(!list.length) return null;
+  const doc = Object.assign({ schemaVersion: DOMAIN.SCHEMA_VERSION }, libOne(list[0]));
+  if(list.length > 1) doc.fleets = list.slice(1).map(libOne);
+  return doc;
+}
+/* What Send carries: the document, and the same as a file with its name. */
+export function libFile(which){
+  const doc = libDocument(which);
+  if(!doc) return null;
+  const n = 1 + (doc.fleets || []).length;
+  const clean = t => String(t).replace(/ [^\w\s] /g, " - ").replace(/[^\w .()-]+/g, "_").replace(/\s+/g, " ").trim();
+  return { doc: doc, file: Object.assign({ app: FILE_TAG, page: APP_VERSION }, doc),
+           name: which === "all" ? "Gothic Fleet Registry - " + n + " saved fleet" + (n > 1 ? "s" : "") + ".json" : clean(doc.name + " - " + doc.ln) + ".json" };
+}
+/* Fleets just added by a file or a link are marked in the panel. */
+export let LIB_NEW = [];
+export function afterAdd(r, where){
+  LIB_NEW = r.ids.slice();
+  render();
+  fileNote((r.ids.length ? "Added " + r.ids.length + " fleet" + (r.ids.length > 1 ? "s" : "") + " from " + where + " to Saved fleets."
+                         : "Nothing was added from " + where + ".") + (r.notes.length ? " Notes: " + r.notes.join("; ") + "." : ""));
+  if(r.ids.length){ const d = $("#saves"); if(d){ d.open = true; placeSaves(); } }
+}
+
+/* The Save button's panel: the name, Save and Save as new, and what the
+   open fleet is now - not saved yet, saved, or changed since it was. */
+appState.SAVE_NAME = null; appState.SAVE_MSG = "";
+/* Text and file (user 3.11.2026): a button beside Send all, Receive and
+   Import file opens a box under them; the pasted text survives a redraw. */
+appState.XFER = { open: false, text: "" };
+export function renderSaveNow(lib){
+  const box = $("#savebody"), dot = $("#savedot");
+  const unsaved = openUnsaved(lib), s = openSave(lib);
+  if(dot) dot.hidden = !unsaved;
+  if(!box) return;
+  if(!appState.S.units.length){ box.innerHTML = `<div class="empty">Add ships first. Save keeps the open fleet in Saved fleets under a name, and Open there brings it back.</div>`; return; }
+  const nm = appState.SAVE_NAME != null ? appState.SAVE_NAME : (s ? s.name : (L().nm + " " + total()));
+  const state = s ? (unsaved ? "Changed since it was saved as " + esc(s.name) + " (" + esc(s.saved) + "). Save updates it; a new name, or Save as new, keeps both."
+                             : "Saved as " + esc(s.name) + " (" + esc(s.saved) + "). Saving under a new name keeps this one and makes a new save.")
+                  : "Not saved yet: it goes into Saved fleets. Every list also remembers its unsaved fleet by itself, as before.";
+  box.innerHTML = `<div class="rowf"><span class="nm"><b>Save the open fleet as</b><i>${state}</i></span>
+      <input type="text" id="savename" value="${esc(nm)}" maxlength="80" aria-label="Name of the saved fleet"></div>
+    <div class="rowf"><button class="go pri" data-saveopen="">Save</button>${s ? `<button class="go" data-saveopen="new">Save as new</button>` : ""}<span class="msg">${esc(appState.SAVE_MSG)}</span></div>`;
+}
+export function doSave(asNew){
+  const inp = $("#savename");
+  const s = saveOpenAs(inp && inp.value != null ? inp.value : appState.SAVE_NAME, asNew);
+  if(!s) return;
+  appState.SAVE_NAME = null; appState.SAVE_MSG = "Saved as " + s.name;
+  render();
+}
+/* The Saved fleets panel: the saved fleets with Open, Send and Delete; the
+   fleets being edited, one per list, as before; and Send all, Receive and
+   Import file. */
+export function renderSaves(){
+  const lib = libRead();
+  renderSaveNow(lib);
+  const sc = $("#savescount"); if(sc) sc.textContent = String(lib.saves.length);
+  const sb = $("#savesbody");
+  if(!sb) return;
+  const openId = appState.S.units.length ? lib.open[L().nm] : null;
+  const changed = openUnsaved(lib);
+  const saved = lib.saves.length ? savedListHTML(lib, { openId: openId, changed: changed,
+    fresh: id => LIB_NEW.indexOf(id) >= 0 }) : "";
+  sb.className = "panel" + (lib.saves.length ? " sf-panel" : "");
+  const kept = Object.keys(stashAll()).filter(nm => stashUnits(nm).length).sort();
+  const work = (appState.S.units.length ? [{ nm: L().nm, pts: total(), n: appState.S.units.length, open: true }] : [])
+    .concat(kept.map(nm => ({ nm: nm, pts: STASH_PTS[nm] || 0, n: stashUnits(nm).length, open: false })));
+  const editing = work.map(r => {
+    const sv = lib.saves.filter(s => s.id === lib.open[r.nm])[0];
+    const state = r.open ? (changed ? (sv ? "changed since " + esc(sv.name) : "not saved") : "saved as " + esc(sv ? sv.name : ""))
+                         : (sv ? "last saved as " + esc(sv.name) : "not saved");
+    return `<div class="rowf${r.open ? " open" : ""}"><span class="nm"><b>${esc(r.nm)}</b><i>${r.pts} pts &middot; ${r.n} unit${r.n === 1 ? "" : "s"} &middot; ${state}</i></span>${
+      r.open ? "" : `<button class="go" data-open="${esc(r.nm)}" title="${esc("Go to the " + r.nm + " list")}">Open</button>`
+    }<button class="del" data-drop="${esc(r.nm)}" title="${esc(r.open ? "Clear the open fleet (its saved copy stays)" : "Discard the " + r.nm + " fleet being edited")}">${r.open ? "Clear" : "Discard"}</button></div>`;
+  }).join("");
+  sb.innerHTML = (lib.saves.length ? "" : `<div class="sh">Saved</div>`) +
+    (saved || `<div class="empty">No saved fleets yet. Save keeps the open fleet here under a name; fleets sent from another device come here too.</div>`) +
+    (editing ? `<div class="sh">Being edited, one per list</div>` + editing : "") +
+    `<div class="rowf tools">${
+      lib.saves.length ? `<button class="go" data-send="all" title="Every saved fleet to another device, or as a file for safekeeping">Send all</button>` : ""
+    }${hasSendPage() ? `<button class="go" data-receive title="Take fleets another device is sending">Receive</button>` : ""}<button class="go" data-import title="Add the fleets in a saved file">Import file</button><button class="go${appState.XFER.open ? " on" : ""}" data-xfer aria-expanded="${appState.XFER.open}" title="The open fleet as text or a file; a fleet's text into Saved fleets">Text and file</button></div>` +
+    (appState.XFER.open ? `<div class="xf-body">
+      <p>The open fleet as text or a file, and a fleet's text back in. What comes in goes into Saved fleets; the fleet on the screen stays.</p>
+      <div class="xf-row"><span class="xf-h">Out</span><button class="go" data-xf="copy" title="The open fleet as text (JSON) on the clipboard">Copy as text</button><button class="go" data-xf="save" title="The open fleet as a file">Save file</button></div>
+      <div class="xf-row"><span class="xf-h">In</span><textarea id="xftext" rows="3" spellcheck="false" placeholder="Paste a fleet's text here" aria-label="A fleet's text">${esc(appState.XFER.text)}</textarea></div>
+      <div class="xf-row"><span class="xf-h"></span><button class="go" data-xf="add">Add to Saved fleets</button></div></div>` : "");
+}

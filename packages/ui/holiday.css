@@ -1,0 +1,10 @@
+/* holiday.js: over the page, never in its flow, never in the way of a tap */
+.bfgt-edge{position:absolute;left:0;right:0;top:0;top:env(safe-area-inset-top,0);height:10px;overflow:hidden;pointer-events:none;z-index:39;line-height:0}
+.bfgt-edge>svg{display:block}
+.bfgt-emblem{position:absolute;right:-6px;top:-7px;width:16px;height:16px;pointer-events:none;line-height:0}
+.bfgt>summary{position:relative}
+.bfgt-day{display:flex;align-items:center;gap:8px;margin:2px 2px 6px;padding:7px 6px;border-bottom:1px solid rgba(128,128,128,.3);font-size:13px;font-weight:600;line-height:1.3}
+.bfgt-day>svg{flex:none}
+/* (a page's own span styles, like the Registry's .brand span, stay out) */
+.bfgt-day>span{font:inherit;color:inherit;letter-spacing:0;text-transform:none}
+@media print{.bfgt-edge{display:none}}

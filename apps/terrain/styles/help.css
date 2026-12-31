@@ -1,0 +1,12 @@
+/* ------------------------------------------------------------------- help --
+   packages/ui/help.css is written with the tokens of packages/ui/theme.css.
+   This page has its own (--ink, --panel and --line are the same names), so
+   the rest are given here, in both themes through the page's own. */
+.bfgh, .bfgh-q { --sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif; --disp: "Saira Condensed", "IBM Plex Sans Condensed", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --sunk: var(--void); --ground: var(--panel-2);
+  --accent: var(--focus); --accent-ink: var(--focus); --accent-wash: color-mix(in srgb, var(--focus) 13%, transparent); --on-acc: var(--panel-2); }
+:root[data-theme="dark"] .bfgh, :root[data-theme="dark"] .bfgh-q { --on-acc: var(--void); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bfgh, :root:not([data-theme="light"]) .bfgh-q { --on-acc: var(--void); } }
+/* the "?" stands at the right end of the title's first row */
+.titlerow #helpbtn { margin-left: auto; }

@@ -1,0 +1,32 @@
+{
+ "style": "bleed",
+ "sha": "c47a8952f8303d9c3b149dfadabb545b208f0eb811f78c25d58a1357b482ae6a",
+ "shows": {
+  "head": [
+   "GOTHIC FLEET",
+   "REGISTRY"
+  ],
+  "tagline": "Fleet builder and printable ship cards",
+  "stats": [
+   {
+    "n": 32,
+    "label": "fleet lists"
+   },
+   {
+    "n": 186,
+    "label": "profiles"
+   },
+   {
+    "n": 735,
+    "label": "cards"
+   }
+  ],
+  "bullets": [
+   "free",
+   "one HTML file",
+   "no install",
+   "works offline"
+  ],
+  "books": "Fleets v0.40 · Rulebook v1.11"
+ }
+}

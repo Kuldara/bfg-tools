@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Every Battlefleet Gothic scenario from the rulebook, the classic publications, Warp Rift and eight fan supplements, laid out for the table: set-up checklist, map, turn reminders, dice tables and a victory check.">
+<title>Scenario Library</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='6'%20fill='%23070a11'/%3E%3Crect%20x='5'%20y='7'%20width='22'%20height='18'%20rx='1.5'%20fill='none'%20stroke='%2394a9c4'%20stroke-width='1.6'/%3E%3Crect%20x='5'%20y='7'%20width='5'%20height='18'%20fill='%236fa3e0'/%3E%3Crect%20x='22'%20y='7'%20width='5'%20height='18'%20fill='%23e07a5f'/%3E%3Ccircle%20cx='16'%20cy='16'%20r='3.2'%20fill='%23e8a33d'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e7ecf2">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#070a11">
+<style>
+@@include styles/scenarios.css
+@@include ../../packages/ui/help.css
+@@include styles/help.css
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="top-in">
+<!--BFGTOOLS--><!--/BFGTOOLS-->
+    <span id="nav"></span>
+    <span class="top-sp"></span>
+    <button type="button" class="bfgh-q" id="helpbtn" data-help-open="" aria-label="Help" aria-pressed="false" title="Help: how to use this page">?</button>
+  </div>
+</header>
+<main id="app"></main>
+<footer>
+  <p><b>Scenario Library</b> · version <!--@version--> · <span id="scn">204</span> scenarios · unofficial fan-made tool, not affiliated with Games Workshop · progress is saved in this browser only · <a href="#/sources">sources</a></p>
+  <details><summary>About the texts and abbreviations</summary><p>Every scenario here is summarised in our own words for play at the table; “Playing with other fleets” notes marked as suggestions are ours, not the source’s. Credit belongs to the original authors; the page references point to the sources: the BFG Remastered <i>Rulebook v1.10</i> and <i>Fleets v0.36</i>, the classic Games Workshop and Fanatic publications (<i>Warp Storm</i>, <i>Planet Killer</i>, <i>Battlefleet Gothic Magazine</i>, <i>Invasion</i>, <i>Fanatic Magazine</i>, <i>Fanatic Online</i>) the fan magazine <a href="https://specialist-arms.com/bfg/warprift/" target="_blank" rel="noopener">Warp Rift</a>, and the fan supplements <i>Book of Nemesis</i>, <i>Project Distant Darkness</i>, <i>Starblade</i>, <i>Book of the Void</i> I and II, the <i>BFG Tournament Mission Pack</i> and <i>BFG Advanced Scenarios</i>.</p>
+  <p>RB = Rulebook v1.11, FL = Fleets v0.40.</p></details>
+  <p class="kbd">Keyboard: <b>1</b>–<b>4</b> switch a scenario’s tabs · <b>←</b> <b>→</b> change the turn on Play.</p>
+</footer>
+
+<script src="battlezone-core.js"></script>
+<script src="app.js"></script>
+<!-- scenario files: each adds its scenarios with addScenarios([...]) -->
+<script src="scenarios/blackcrusade.js"></script>
+<script src="scenarios/fleets.js"></script>
+<script src="scenarios/cl-early.js"></script>
+<script src="scenarios/cl-mag-a.js"></script>
+<script src="scenarios/cl-mag-b.js"></script>
+<script src="scenarios/cl-mag-c.js"></script>
+<script src="scenarios/cl-mag-d.js"></script>
+<script src="scenarios/cl-fanatic.js"></script>
+<script src="scenarios/cl-invasion.js"></script>
+<script src="scenarios/_wr.js"></script>
+<script src="scenarios/wr-committee.js"></script>
+<script src="scenarios/wr-community-a.js"></script>
+<script src="scenarios/wr-spreading-war.js"></script>
+<script src="scenarios/wr-community-l4a.js"></script>
+<script src="scenarios/wr-community-l4b.js"></script>
+<script src="scenarios/wr-community-l4c.js"></script>
+<script src="scenarios/wr-community-l4d.js"></script>
+<script src="scenarios/fan-tournament.js"></script>
+<script src="scenarios/fan-nemesis.js"></script>
+<script src="scenarios/fan-pdd.js"></script>
+<script src="scenarios/fan-starblade.js"></script>
+<script src="scenarios/fan-botv.js"></script>
+<script src="scenarios/fan-bbgm.js"></script>
+<script src="scenarios/terrain-map.js"></script>
+<script src="scenarios/terrain-info.js"></script>
+<script src="scenarios/open-points.js"></script>
+<script src="scenarios/wr-rating.js"></script>
+<script src="scenarios/play-maps.js"></script>
+<script src="scenarios/sizes.js"></script>
+<script src="scenarios/fleet-rules.js"></script>
+<!--SCENARIO-FILES-->
+<script>SL.boot();</script>
+</body>
+</html>
