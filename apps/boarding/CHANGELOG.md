@@ -8,6 +8,7 @@ Releases are tags `boarding-v<yyyy.mm.dd>`.
 - **Help on the page** (8.12.2026): the `?` in the top bar opens help over the page. Two topics, *Resolve a boarding action* and *Change the action*, five and six steps that name their control by the control's own words; *Show me* steps aside to a strip and rings the real control, and the tap is the player's. The **Rules reference** the `?` used to open is the third row of the same list, one tap further than it was. Help never opens by itself. `tools/check_help.js` walks both topics in Chrome and fails when a control a step names is gone or says something else.
 
 ### Fixed
+- A damaged address from Play left the page empty; it now opens as it does without one (1.1.2027).
 - **The Stryxis Caravan Vessel takes its criticals as the book says** (31.12.2026, Fleets p. 207): each critical hit is 1 extra damage with no table, and at 0 Damage it breaks up into four Blast Markers. It rolled on the Defences table and for catastrophic damage. Two new tests hold every vessel's critical and catastrophic tables to its card and to Play.
 - The app's dice read Math.random at each roll, not once at load, so the Berzerker Tide test (check_tide.js) gets the dice it sets; it was rolling real ones and failed about one run in six. No change for a player.
 

@@ -890,6 +890,31 @@ interpretation is needed for any of them.
 (`DEMIURG_CRIT`), `rules.js` (`rulesInForce`, `sensorsLd`, `critHits`),
 `src/game-state.js` (`syncPre`, `syncCommanders`), `test_play.js`, `smoke_play.js`.
 
+**T68. Disengaging by a fleet's own rule, and the reactive hull in full.** Places
+where the page did not follow the book's own sentence (1.1.2027); only the choice
+among several hive ships is an interpretation.
+- **Necrons** "perform a 'fade out' disengage automatically" (Fleets p. 404), and a
+  **Daemonship** disengages "without having to make any dice roll" (p. 238). Actions
+  > Disengage asks them for no roll: one button, and what it costs.
+- **A Necron raider that disengages is 25 %** (p. 404) in a squadron of two classes
+  too; such a squadron counted 10 %.
+- **Tyranids** "must first pass a synaptic control test then pass another leadership
+  test using the leadership of the hive ship" (p. 420). The synaptic test is the
+  player's own; the second test is on a hive ship's Leadership. The book does not say
+  which of several hive ships: the player picks it. With none left on the table the
+  ship's own value is used. A Vanguard fleet has no hive ship and tests on its own
+  Leadership (p. 429).
+- **A reactive hull** is immune to the "Damage, Leadership and Movement modifiers from
+  solar flares, radiation, gas clouds and blast markers" (p. 404): a radiation burst no
+  longer lowers a Necron ship's Leadership, as Under Fire already did not. Asteroids
+  are not in the sentence, so they are as for any ship.
+- **What a failed test takes away stays taken** (Rulebook p. 57: no fire, no orders but
+  Brace): with order tracking off, a reload in the middle of the turn gave the guns
+  back, and the turn's teleport attack with them.
+**Code and tests:** `rules.js` (`disengageRule`, `squadronConceded`, `leadership`,
+`squadronLd`), `src/ship-actions.js`, `src/storage.js` (`normaliseUntracked`),
+`test_play.js`, `smoke_play.js`.
+
 ## What is not tracked, and why
 
 - The strength of torpedo salvoes and attack craft markers on the table

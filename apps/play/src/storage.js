@@ -37,10 +37,13 @@ export function loadOpts(){
 export let OPT = loadOpts();
 export function saveOpts(){ lsSet(KEY_TRACK, JSON.stringify(OPT)); }
 /* State the page does not track is cleared, so a switch turned off (or a
-   record from a device with other settings) cannot feed the numbers. */
+   record from a device with other settings) cannot feed the numbers. A failed
+   disengage's no-fire and the turn's teleport attack are not among it: a
+   ship's Actions set them with every switch off, and a reload in the middle
+   of the turn must not give the guns back (1.1.2027). */
 export function normaliseUntracked(g){
   (g.st || []).forEach(st => {
-    if(!OPT.orders){ st.order = null; st.braceTurn = 0; st.braceCarry = null; st.braceLock = false; st.boarding = false; st.noOrdersTurn = false; st.teleported = false; }
+    if(!OPT.orders){ st.order = null; st.braceTurn = 0; st.braceCarry = null; st.braceLock = false; st.boarding = false; }
     if(!OPT.blast) st.blast = 0;
     else if(st.blast > 1) st.blast = 1;   /* a game saved when the page counted them */
   });

@@ -39,6 +39,16 @@ function testLd(i){
     : PLAY.leadership(appState.U[i].R, appState.G.st[i], fl, opt);
   return l.now;
 }
+/* Tyranids disengage on "the leadership of the hive ship" (Fleets p. 420): the
+   hive ships on the table, for a ship that is none itself */
+function hivesFor(i){
+  const R = appState.U[i].R;
+  if(!PLAY.disengageRule(R).synaptic || PLAY.isHiveShip(R)) return [];
+  return appState.U.map((x, j) => j).filter(j => PLAY.isHiveShip(appState.U[j].R) && !PLAY.destroyed(appState.U[j].R, appState.G.st[j]) && !appState.G.st[j].disengaged);
+}
+const hiveOf = (i, A) => { const h = hivesFor(i); return h.indexOf(A.hive) >= 0 ? A.hive : h.length ? h[0] : null; };
+/* the Leadership the disengage test is taken on */
+function disLd(i, A){ const h = hiveOf(i, A); return testLd(h == null ? i : h); }
 /* the first free re-roll, the fleet's or the ship's own */
 export function freeRR(i){
   const G = appState.G;
@@ -90,9 +100,9 @@ export function shipAct(name, el){
     render(); return true;
   }
   if(name === "acdis"){
-    const ld = PLAY.disengageLd(testLd(A.i), A.blast, A.celestial, A.enemies);
-    const how = argS(), dice = how === "roll" ? rollN(2) : null;
-    const ok = dice ? PLAY.disengagePasses(ld, sum(dice)) : how === "pass";
+    const auto = PLAY.disengageRule(appState.U[A.i].R).auto, ld = PLAY.disengageLd(disLd(A.i, A), A.blast, A.celestial, A.enemies);
+    const how = argS(), dice = how === "roll" && !auto ? rollN(2) : null;
+    const ok = auto ? true : dice ? PLAY.disengagePasses(ld, sum(dice)) : how === "pass";
     act("disengage", A.i, { ok: ok, ms: covers(A.i) });
     A.res = { ok: ok, dice: dice, ld: ld }; render(); return true;
   }
@@ -236,21 +246,31 @@ function renderMain(i){
   return [
     row("board", "Board", "base contact, End Phase (Rulebook p. 89)"),
     still ? "" : row("ram", "Ram", "All Ahead Full, the dice and the damage (p. 55)"),
-    still ? "" : row("dis", "Disengage", st.noOrdersTurn ? "failed this turn: no fire, no orders but Brace (p. 57)" : "end of the Movement Phase, Leadership test (p. 56)"),
+    still ? "" : row("dis", "Disengage", st.noOrdersTurn ? "failed this turn: no fire, no orders but Brace (p. 57)" : PLAY.disengageRule(R).auto ? "end of the Movement Phase, no roll (Fleets p. " + PLAY.disengageRule(R).page + ")" : "end of the Movement Phase, Leadership test (p. 56)"),
     bar === "escort" ? "" : row("tele", "Hit-and-run", "teleport attack, or an assault boat's raid (pp. 85, 92)"),
     row("cel", "Celestial phenomena", "asteroids, clouds, warp rifts, planets, flares (pp. 109-115)")
   ].join("");
 }
 function renderDis(i){
-  const A = appState.V.actions, ld = testLd(i), r = A.res;
+  const A = appState.V.actions, ld = disLd(i, A), r = A.res;
+  const R = appState.U[i].R, esq = PLAY.isEscort(R), own = PLAY.disengageRule(R), pg = "(Fleets p. " + own.page + ")";
+  /* no roll (T68): what it does and what it costs, one button */
+  if(own.auto){
+    const cost = !PLAY.isNecron(R) ? "10% of its points, 25% if crippled (p. 123)" : esq ? "25% of its points " + pg : "10% of its points undamaged, 25% with any damage " + pg;
+    return (r ? `<p class="acres ok"><b>Disengaged.</b> ${own.back ? "It is in the Warp and may return in a later turn; <b>Status</b> on its card takes the mark off " + pg + "." : (esq ? "The squadron leaves" : "It leaves") + " the table and may not return."} For the enemy it counts ${cost}.</p>`
+      : `<p class="foot">${own.back ? "At the end of any of your Movement Phases it drops back into the Warp" : "At the end of its Movement Phase " + (esq ? "the squadron" : "it") + " may fade out"}: no roll ${pg}. For the enemy it counts ${cost}.</p>
+      <div class="r4"><button data-act="acdis" data-arg="pass">${own.back ? "Into the Warp" : "Fade out"}</button></div>`) + backBtn;
+  }
   if(ld == null) return `<p class="foot">Set this ship's Leadership first.</p>${backBtn}`;
   const total = PLAY.disengageLd(ld, A.blast, A.celestial, A.enemies);
-  const R = appState.U[i].R, esq = PLAY.isEscort(R);
+  const hives = hivesFor(i), hive = hiveOf(i, A);
+  const syn = !own.synaptic ? "" : `<p class="foot">First a synaptic control test. Passed, this test is on the hive ship's Leadership ${pg}.</p>` +
+    (hives.length > 1 ? `<div class="bchips acgap">${hives.map(j => chip("acset", "hive:" + j, esc(unitName(j)) + ": Ld " + testLd(j), j === hive)).join("")}</div>` : "");
   const rr = r && !r.ok && freeRR(i);
   const after = !r ? "" : r.ok
     ? `<p class="acres ok">${r.dice ? diceLine(r.dice) + " against Ld " + r.ld + ": " : ""}<b>Disengaged.</b> ${esq ? "The squadron leaves" : "It leaves"} the table and may not return. For the enemy it counts 10% of its points, 25% if crippled first (p. 57).</p>`
     : `<p class="acres bad">${r.dice ? diceLine(r.dice) + " against Ld " + r.ld + ": " : ""}<b>Failed.</b> It stays, and may not fire, launch ordnance or use special orders except Brace this turn (p. 57).</p>${rr ? `<button class="btn sec" data-act="acreroll" data-arg="dis">Re-roll<small>uses one re-roll</small></button>` : ""}`;
-  return `<p class="foot">At the end of its Movement Phase. ${esq ? "The squadron goes together: if one ship disengages, all must (p. 57)." : appState.G.grp[i] ? "A capital ship in a squadron tests alone, and a failure takes it out of the squadron (p. 57)." : ""}</p>
+  return `<p class="foot">At the end of its Movement Phase. ${esq ? "The squadron goes together: if one ship disengages, all must (p. 57)." : appState.G.grp[i] ? "A capital ship in a squadron tests alone, and a failure takes it out of the squadron (p. 57)." : ""}</p>${syn}
     <p class="aclab">Blast Markers within 5 cm: +1 each</p>${stepper("blast", A.blast, "+" + A.blast)}
     <p class="aclab">Enemy ships and ordnance markers within 15 cm: &minus;1 each</p>${stepper("enemies", A.enemies, "&minus;" + A.enemies)}
     <div class="bchips acgap">${chip("acset", "celestial:" + !A.celestial, "Celestial phenomena within 15 cm: +3", A.celestial)}</div>
@@ -356,7 +376,8 @@ function renderCel(i){
   if(A.cel === "asteroid") return renderAsteroid(i);
   if(A.cel === "rift") return renderRift(i);
   if(A.cel === "planet") return list(TERR_SHORT.planet.concat(TERR_SHORT.moon)) + celBack;
-  return list(A.cel === "gas" ? TERR_SHORT.gas : TEXT[A.cel]) + celBack;
+  const immune = /^(gas|flare|radiation)$/.test(A.cel) && PLAY.reactiveHull(appState.U[i].R) ? ["This ship's reactive hull is immune to its damage, Leadership and movement modifiers (Fleets p. 404)."] : [];
+  return list(immune.concat(A.cel === "gas" ? TERR_SHORT.gas : TEXT[A.cel])) + celBack;
 }
 export function renderActions(){
   const A = appState.V.actions, i = A.i;

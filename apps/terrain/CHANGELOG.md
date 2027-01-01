@@ -9,6 +9,7 @@ Releases are tags `terrain-v<yyyy.mm.dd>`.
 - Link preview (29.10.2026): a link to the app in Discord and elsewhere shows its own image (the app itself, the numbers from the data) and text. `npm test` fails when the image is out of date (`npm run og`).
 
 ### Fixed
+- Necron ships' reactive hulls are immune to gas clouds, solar flares and radiation bursts (Fleets p. 404); the rules texts of the three say so, here and in the Scenario Library (1.1.2027).
 - Low orbit is on Rulebook p. 116, not 115 (31.12.2026).
 
 ### Changed

@@ -76,6 +76,9 @@ NOT_ABOUT = {"fleets", "rulebook", "with", "from", "into", "have", "only", "each
 #: Right, read in the book by hand; the line's own words are not the book's.
 #  (file, page): the words the page must have instead
 BARE_READ = {
+    ("apps/play/rules.js", 404): "fade out",
+    ("apps/play/rules.js", 238): "without having to make any dice roll",
+    ("apps/play/rules.js", 420): "synaptic control test then pass another leadership test",
     ("apps/play/rules.js", 45): "leadership",
     ("apps/play/rules.js", 406): "carrying a sepulchre",
     ("packages/rules/src/unit.js", 499): "nominal leadership of 7",

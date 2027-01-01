@@ -1,7 +1,7 @@
 /* Gothic Fleet Play - the rules layer against the book.
 
    Every expectation below is read from Battlefleet Gothic: Remastered
-   Rulebook v1.10 at the page named, never from rules.js itself
+   Rulebook v1.11 at the page named, never from rules.js itself
    (AGENTS.md 5: a test derived from the implementation proves nothing).
    Ships come from the real catalogue through DOMAIN.resolveUnit, exactly as
    the play page resolves them, so the numbers under test are the numbers
@@ -43,7 +43,7 @@ const dictator = unit("Cruisers", "Dictator class cruiser");
 const swords = unit("ESCORTS", "Sword class frigate", 3);
 const admiral = unit("Admiral", "Fleet-Admiral (Ld 8)");
 
-console.log("rules.js vs Rulebook v1.10");
+console.log("rules.js vs Rulebook v1.11");
 
 /* --- damage and crippled, p. 65 -------------------------------------- */
 {
@@ -585,6 +585,9 @@ function unitIn(listRe, labelRe, hulls){
     check("... crippled: still text", PLAY.shields(cairn, st).now === null);
     const l = PLAY.leadership(cairn, st, PLAY.freshFleet());
     check("Necron Ld ignores Under Fire from Blast Markers (Fleets p. 404)", l.now === 7 && !l.mods.some(m => /fire/.test(m.t)), JSON.stringify(l));
+    const burst = Object.assign(PLAY.freshFleet(), { radiation: 3 });
+    check("... and a radiation burst: \"immune to Damage, Leadership and Movement modifiers from solar flares, radiation, gas clouds and blast markers\" (Fleets p. 404)",
+          PLAY.leadership(cairn, st, burst).now === 7 && PLAY.squadronLd([{ R: cairn, st: st }], burst).now === 7, JSON.stringify(PLAY.leadership(cairn, st, burst)));
     check("reactiveHull recognises it, not the Lunar", PLAY.reactiveHull(cairn) && !PLAY.reactiveHull(lunar));
   }
 }
@@ -1100,6 +1103,19 @@ function unitIn(listRe, labelRe, hulls){
     check("... disengaged: 25 % (Fleets p. 404)", PLAY.conceded(raid, rs) === Math.ceil(rp * 0.25), PLAY.conceded(raid, rs));
     rs.disengaged = false; rs.members.forEach(m => { m.dead = true; });
     check("... all destroyed: the full points", PLAY.conceded(raid, rs) === rp, PLAY.conceded(raid, rs));
+  }
+  /* the same raiders bought as two cards with one squadron letter (1.1.2027):
+     "any raider that disengages counts as 25 % destroyed", however they were
+     bought; until then the squadron of several cards paid the 10 % of p. 57 */
+  const dirge = unitIn(/^Necron/, /Dirge/i, 2), jackal = unitIn(/^Necron/, /Jackal/i, 2);
+  check("the Necron list has Dirge and Jackal raiders", !!dirge && !!jackal);
+  if(dirge && jackal){
+    const two = [dirge, jackal].map(R => ({ R: R, st: PLAY.freshUnit(R), plus: 0 })), tp = (dirge.points | 0) + (jackal.points | 0);
+    check("Necron raiders of two classes in one squadron, on the table: 0", PLAY.squadronConceded(two) === 0);
+    two.forEach(u => { u.st.disengaged = true; });
+    check("... disengaged: 25 % (Fleets p. 404)", PLAY.squadronConceded(two) === Math.ceil(tp * 0.25), PLAY.squadronConceded(two) + " of " + tp);
+    two.forEach(u => u.st.members.forEach(m => { m.dead = true; }));
+    check("... all destroyed: the full points", PLAY.squadronConceded(two) === tp, PLAY.squadronConceded(two));
   }
 }
 

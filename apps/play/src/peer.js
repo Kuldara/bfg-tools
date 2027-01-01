@@ -197,11 +197,13 @@ function scrub(v, d, q){
   if(v && typeof v === "object"){ const o = {}; Object.keys(v).slice(0, 200).forEach(k => { o[k] = scrub(v[k], d + 1, q || k === "doc"); }); return o; }
   return typeof v === "number" || typeof v === "boolean" || v == null ? v : null;
 }
+const UNREAD = "Their game arrived damaged and cannot be read here.";
 export function takeSnapshot(m){
   const P = appState.P;
   /* a record without a state and a group for every card cannot be drawn or scored */
   const whole = g => g && typeof g === "object" && g.doc && Array.isArray(g.st) && Array.isArray(g.grp) &&
-    g.grp.length === g.st.length && g.st.every(s => s && typeof s === "object" && !Array.isArray(s));
+    g.grp.length === g.st.length && g.st.every(s => s && typeof s === "object" && !Array.isArray(s) &&
+      (s.members == null || (Array.isArray(s.members) && s.members.every(x => x && typeof x === "object"))));
   const G = whole(m.G) ? scrub(m.G, 0) : null;
   P.name = typeof m.n === "string" ? scrub(m.n, 0).slice(0, 24) : P.name;
   P.opt = m.opt && typeof m.opt === "object" ? scrub(m.opt, 0) : {};
@@ -213,11 +215,15 @@ export function takeSnapshot(m){
      appended to it (T63) */
   const dfp = G ? fnv(JSON.stringify([G.doc.ln, G.doc.units])) : "";
   if(G && dfp !== P.fp){
-    const res = resolveFleet(G.doc);
+    let res; try{ res = resolveFleet(G.doc); }catch(e){ res = { error: UNREAD }; }
     P.rerr = res.error ? res.error : res.units.length !== G.st.length ? "Their roster does not resolve here as it does on their phone (" + res.units.length + " of " + G.st.length + " units): the two pages may be different versions." : "";
     P.U = P.rerr ? [] : res.units; P.L0 = P.rerr ? null : res.L0; P.fp = dfp; P.FR = null;
   }
   if(!G){ P.U = []; P.L0 = null; P.fp = ""; }
+  /* a record with damaged states is refused here, where the panel can say so,
+     and not in the middle of drawing this player's own page; the next one is
+     read afresh */
+  else if(!P.rerr) try{ withPeer(vpTotal); }catch(e){ P.rerr = UNREAD; P.U = []; P.L0 = null; P.fp = ""; P.FR = null; }
 }
 function take(raw){
   if(raw === "pong") return;

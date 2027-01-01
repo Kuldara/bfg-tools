@@ -28,12 +28,15 @@ function embedSide(p){
   s.blast = p && p.blast ? 1 : 0; s.orders = p && p.orders ? 1 : 0;
   return s;
 }
+/* false: the address is damaged, and the page is as it was left here */
 export function loadEmbed(p){
-  EMBED = true;
   load();                                /* the dice preference stays */
-  var dice = S.dice;
-  S = {v:1, dice:dice, round:p.round||1, att:embedSide(p.att), def:embedSide(p.def)};
-  migrate();
+  var own = S;
+  try{
+    S = {v:1, dice:own.dice, round:p.round||1, att:embedSide(p.att), def:embedSide(p.def)};
+    migrate();
+    return EMBED = true;
+  }catch(e){ S = own; return false; }
 }
 export function blankState(){ return {v:1, dice:null, round:1, att:blankSide(), def:blankSide()}; }
 export function load(){

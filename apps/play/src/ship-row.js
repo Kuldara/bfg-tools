@@ -114,7 +114,8 @@ export function renderRow(i, inGroup){
     (v.quadGone && !v.destroyed ? `<span class="chip crip">${qn}AT 0 ${MID} ASTEROID FIELD</span>` : "") +
     (v.destroyed && esq ? hulkChip(st) : "") +
     critChips(R, st, i) + (st.disengaged ? `<span class="chip">disengaged</span>` : "") +
-    (OPT.orders ? (st.braceLock ? `<span class="chip lock">brace locked</span>` : "") + (st.boarding ? `<span class="chip lock">boarding</span>` : "") + (st.noOrdersTurn ? `<span class="chip lock">no fire/orders</span>` : "") : "");
+    (OPT.orders ? (st.braceLock ? `<span class="chip lock">brace locked</span>` : "") + (st.boarding ? `<span class="chip lock">boarding</span>` : "") : "") +
+    (st.noOrdersTurn ? `<span class="chip lock">no fire/orders</span>` : "");
   /* The card at a glance (user 6.11.2026, prototype B): the arcs first -
      the armament as the ship seen from above, right under the name - then
      the spec line, the commander and re-roll lines, the damage, the chips,

@@ -109,6 +109,8 @@ const CORRUPT = `(() => { try { const o = JSON.parse(localStorage.getItem("bfg-b
       for (const sc of c.result) if (sc.url.startsWith(base))
         for (const f of sc.functions) if (f.functionName && f.ranges[0].count > 0) covered.add(f.functionName);
     }
+    /* an address from Play whose ships are no list opens the page as it is without one */
+    await go(base + "?seed=900001#play=" + encodeURIComponent(JSON.stringify({ att: { ships: [null] }, def: { ships: true } })));
   } finally { cd.close(); srv.close(); }
   const missed = MUST_REACH.filter(n => !covered.has(n));
   if (missed.length) problems.push("the walks no longer reach: " + missed.join(", "));

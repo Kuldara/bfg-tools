@@ -6,6 +6,7 @@ a tag `play-v<version>` deploys the Registry's site.
 ## Unreleased
 
 ### Added
+- **Random walks through the page** (for developers, 1.1.2027): `test_walk.js` plays random fleets with random taps in Chrome and checks after each one that nothing broke, that what is saved is what is shown, that Undo brings the turn back exactly, that a reload continues the same game and that the opponent's view counts the same victory points. `npm test` runs it; the walks are seeded, so a fault comes back with its number.
 - **Help on the page** (8.12.2026). Before a game, `?` in the top bar opens *Play a game* at the step the page is at, and *Show me* rings the control to tap (the strip comes along from the builder when the walk started there). In a game, *Menu > Help* lists the topics of the game: *End the turn*, *Track more on the cards*, *See the opponent's fleet*, *Count victory points*, each four to six steps with Show me. *Menu > What is on a card*: every tap is read instead of carried out - the tapped part of a card is ringed, and a strip says what it is and what a tap on it does (66 parts: the hits track and its crippled boxes, the weapons by side, Leadership, orders, the two bars). Nothing tapped then changes the game, a greyed button is explained too, and *Done* gives the taps back. On a wide screen the game's bar has the `?` as well; a phone's bar has no room for a fifth tool (the title has 119 px at 360 px). `tools/check_help.js` fails when a part of a card that can be tapped or read has no entry.
 
 ### Changed
@@ -35,6 +36,10 @@ a tag `play-v<version>` deploys the Registry's site.
 - A squadron's number of ships is read right after its kind (6.11.2026): on the row the tag says ESC and a large ×3 follows it; on the set-up a bold ×3 (×3 → 4 with a free escort); in the strip of ships a larger ×3.
 
 ### Fixed
+- **Disengaging by the fleet's own rule** (1.1.2027, RULINGS.md T68): Necrons fade out and Daemonships drop into the Warp without a roll (Fleets pp. 404, 238) - one button instead of a Leadership test. Tyranids are told of the synaptic test first and take the second on the hive ship's Leadership (p. 420). A Necron raider squadron of two classes that disengages gives the enemy 25 %, not 10 %.
+- A radiation burst no longer lowers a Necron ship's Leadership, and its reactive hull is said on gas clouds, flares and bursts (Fleets p. 404).
+- With order tracking off, a reload gave a ship its guns back after a failed disengage, and the turn's teleport attack; the *no fire/orders* mark was not shown at all. Undo past the moment a tracking option was turned off could bring back a hidden Leadership modifier with no button to remove it.
+- More kinds of damaged record from the opponent's device are refused with a sentence, instead of stopping your own page (the victory points, a unit list that is no list).
 - **The Leadership of what is on the ship, and only that** (31.12.2026, RULINGS.md T67), read from the book again:
   - A Chaos battle barge without its Chaos Space Marine crew has no +1 (Fleets pp. 234, 257), and a tombship without a Sepulchre rolls for its Leadership (p. 406). An option not taken is no longer printed on Play's card either.
   - Demiurg: Bridge Smashed is a point of damage, not 3 Leadership (pp. 488-490).

@@ -363,7 +363,8 @@ function isStill(R){
   return /^0+\s*(cm)?$/i.test(txt) || (txt !== "" && !/\d/.test(txt));
 }
 /* Necron reactive hulls (Fleets p. 404): "immune to Damage, Leadership and
-   Movement modifiers from ... Blast Markers". The resolved unit carries the
+   Movement modifiers from solar flares, radiation, gas clouds and blast
+   markers". The resolved unit carries the
    rule text; the card does not model the hull itself. */
 function reactiveHull(R){
   return !!(R && (R.rules || []).some(function(r){ return /reactive hull/i.test(String(r.t || "")); }));
@@ -555,7 +556,7 @@ function leadership(R, st, fleet, opt){
   if(st.ldPerm) mods.push({ t: "bridge smashed", v: st.ldPerm, page: 67 });
   if(!test && st.blast > 0 && !reactiveHull(R)) mods.push({ t: "under fire", v: -1, page: 48 });
   if(!test && fleet && fleet.enemyOrders) mods.push({ t: "enemy contacts", v: 1, page: 48 });
-  if(fleet && fleet.radiation) mods.push({ t: "radiation burst", v: -fleet.radiation, page: 115 });
+  if(fleet && fleet.radiation && !reactiveHull(R)) mods.push({ t: "radiation burst", v: -fleet.radiation, page: 115 });
   /* a Tyranid Vanguard squadron: its vessels left, at most 10 (Fleets p. 429) */
   var base = st.ldFrom === "vanguard" ? Math.min(10, alive(st)) : st.ld;
   var now = base + mods.reduce(function(a, m){ return a + m.v; }, 0);
@@ -701,7 +702,7 @@ function squadronLd(units, fleet, opt){
   if(best.st.ldPerm) mods.push({ t: "bridge smashed", v: best.st.ldPerm, page: 67 });
   if(fire && !test) mods.push({ t: "under fire", v: -1, page: 95 });
   if(!test && fleet && fleet.enemyOrders) mods.push({ t: "enemy contacts", v: 1, page: 48 });
-  if(fleet && fleet.radiation) mods.push({ t: "radiation burst", v: -fleet.radiation, page: 115 });
+  if(fleet && fleet.radiation && !units.every(function(u){ return reactiveHull(u.R); })) mods.push({ t: "radiation burst", v: -fleet.radiation, page: 115 });
   var now = base + mods.reduce(function(a, m){ return a + m.v; }, 0);
   if(now > 10) now = 10;
   return { base: base, now: now, mods: mods, idx: best.idx };
@@ -1018,6 +1019,21 @@ function powerRam(R){
    added before the roll; 11 and 12 still fail. */
 function disengageLd(ld, blast, celestial, enemies){ return ld + (blast | 0) + (celestial ? 3 : 0) - (enemies | 0); }
 function disengagePasses(ld, sum){ return sum <= ld && sum <= 10; }
+function isNecron(R){ return /NECRON/i.test(String(R && R.source && R.source.faction || "")); }
+/* The fleets whose own rule changes that test (RULINGS.md T68):
+   auto      no roll - a Necron ship's "fade out" (Fleets p. 404), a
+             Daemonship's drop into the Warp, from which it may return (p. 238)
+   synaptic  Tyranids "first pass a synaptic control test then pass another
+             leadership test using the leadership of the hive ship" (p. 420);
+             a Vanguard fleet has no hive ship and tests on its own (p. 429) */
+function disengageRule(R){
+  if(isNecron(R)) return { auto: true, page: 404 };
+  if(ruleIds(R).daemonship) return { auto: true, back: true, page: 238 };
+  if(/TYRANID/i.test(String(R && R.source && R.source.faction || "")) && !/Vanguard/i.test(String(R.entry && R.entry.list || "")))
+    return { synaptic: true, page: 420 };
+  return {};
+}
+function isHiveShip(R){ return /\(Ld \d+\)/i.test(String(R && R.entry && R.entry.label || "")) && !!disengageRule(R).synaptic; }
 
 
 /* What to call a ship nobody named: short enough for the strip and the lists,
@@ -1117,7 +1133,7 @@ function conceded(R, st, plus){
      modifiers" - disengaged undamaged 10 %, disengaged with any damage or
      any raider that disengages 25 %, crippled 50 %, destroyed 200 %, and
      left as a drifting hulk 300 %. A destroyed raider is a normal loss. */
-  if(/NECRON/i.test(String(R.source && R.source.faction || ""))){
+  if(isNecron(R)){
     if(destroyed(R, st)) return isEscort(R) ? pts : pts * (st.hulk === "drifting" ? 3 : 2);
     if(isEscort(R)) return st.disengaged ? Math.ceil(pts * 0.25) : 0;
     if(st.disengaged) return Math.ceil(pts * (st.hits > 0 ? 0.25 : 0.10));
@@ -1137,7 +1153,9 @@ function conceded(R, st, plus){
    concedes as ONE squadron (p. 123): "Each destroyed escort earns its value
    in victory points provided the entire escort squadron is destroyed", and
    a disengaged squadron 25 % of its total value if it lost half of its
-   ships (escortCrippled's count), else 10 %. units: [{ R, st, plus }]. */
+   ships (escortCrippled's count), else 10 %; "any raider that disengages
+   counts as 25 % destroyed" (Necrons, Fleets p. 404).
+   units: [{ R, st, plus }]. */
 function squadronConceded(units){
   if(!units || !units.length) return 0;
   var pts = units.reduce(function(a, u){
@@ -1147,7 +1165,7 @@ function squadronConceded(units){
   if(!live.length) return pts;
   if(!live.every(function(u){ return u.st.disengaged; })) return 0;
   var ms = [].concat.apply([], units.map(function(u){ return u.st.members || []; }));
-  return Math.ceil(pts * (escortCrippled({ members: ms }) ? 0.25 : 0.10));
+  return Math.ceil(pts * (isNecron(live[0].R) || escortCrippled({ members: ms }) ? 0.25 : 0.10));
 }
 
 /* The page the conceded figure comes from, for the card's own line:
@@ -1156,7 +1174,7 @@ function squadronConceded(units){
 function concededPage(R){
   if(tickUnit(R)) return "Fleets p. 512";
   if(isInstallation(R)) return "p. 123";
-  if(/NECRON/i.test(String(R && R.source && R.source.faction || ""))) return "Fleets p. 404";
+  if(isNecron(R)) return "Fleets p. 404";
   if(R && R.victory) return "p. 123, Fleets p. " + R.victory.page;
   return isEscort(R) ? "p. 57, 123" : "p. 123";
 }
@@ -1263,6 +1281,8 @@ function adoptRerolls(p, kinds, o){
   return p;
 }
 function rerollBoxes(p){
+  /* reading writes nothing into a record that has no re-roll at all */
+  if(!Array.isArray(p.rrKinds) && !((p.rerolls | 0) > 0)) return [];
   adoptRerolls(p, []);
   return p.rrKinds.map(function(k, i){
     return { kind: k, used: !!p.rrUsed[i] || !!p.rerollsLost, lost: !!p.rerollsLost };
@@ -1677,7 +1697,7 @@ return {
   freshUnit: freshUnit, freshFleet: freshFleet, isEscort: isEscort, isCapital: isCapital,
   crippled: crippled, destroyed: destroyed, remaining: remaining,
   shields: shields, turrets: turrets, speed: speed, turns: turns, leadership: leadership,
-  armament: armament, braced: braced, repairDice: repairDice, repairPlan: repairPlan, repairRoll: repairRoll, RAM_SIZES: RAM_SIZES, ramSize: ramSize, ramTestDice: ramTestDice, ramDice: ramDice, rammedDice: rammedDice, ramHits: ramHits, frontArmour: frontArmour, powerRam: powerRam, disengageLd: disengageLd, disengagePasses: disengagePasses, autoNames: autoNames, featureWord: featureWord, takenFeatures: takenFeatures, asteroidTestDice: asteroidTestDice, asteroidHits: asteroidHits, riftTestDice: riftTestDice, boardingValue: boardingValue,
+  armament: armament, braced: braced, repairDice: repairDice, repairPlan: repairPlan, repairRoll: repairRoll, RAM_SIZES: RAM_SIZES, ramSize: ramSize, ramTestDice: ramTestDice, ramDice: ramDice, rammedDice: rammedDice, ramHits: ramHits, frontArmour: frontArmour, powerRam: powerRam, disengageLd: disengageLd, disengageRule: disengageRule, isHiveShip: isHiveShip, isNecron: isNecron, disengagePasses: disengagePasses, autoNames: autoNames, featureWord: featureWord, takenFeatures: takenFeatures, asteroidTestDice: asteroidTestDice, asteroidHits: asteroidHits, riftTestDice: riftTestDice, boardingValue: boardingValue,
   conceded: conceded, squadronConceded: squadronConceded, addCrit: addCrit, repairCrit: repairCrit, removeCrit: removeCrit, activeCrits: activeCrits,
   standardCrits: standardCrits, critHits: critHits, rulesInForce: rulesInForce, critTarget: critTarget, hasLocation: hasLocation,
   catastrophic: catastrophic, hulkRules: hulkRules, isFort: isFort, staysInPlace: staysInPlace, concededPage: concededPage, fireDamage: fireDamage,

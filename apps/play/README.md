@@ -122,6 +122,7 @@ QR code), so a card on the phone shows exactly what the printed card shows.
 node apps/play/test_play.js -v       # rules.js against the book, then the smoke test
 node apps/play/test_play.js --rules  # the rules layer only
 node apps/play/smoke_play.js -v      # the built page in Node's vm: every screen and card renders clean
+node apps/play/test_walk.js 300      # random fleets and taps in Chrome (walks, steps, first seed)
 ```
 
 The input meter (`metrics/measure.js`, tape from `metrics/make_tape.js`) replays a recorded game on the real page in Chrome

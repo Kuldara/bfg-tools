@@ -740,6 +740,74 @@ function run(check){
     check("smoke: ... an escort squadron that fails stays one squadron (p. 57, T46)", e[0] === g0[2] && e[1] === g0[2], JSON.stringify(e));
   });
 
+  /* ------------- T68: the fleets whose own rule changes the test --- */
+  guard("Disengage by a fleet's own rule", () => {
+    const pg = open(), P = pg.P, list = re => pg.DATA.lists.find(x => re.test(x.nm));
+    P(`var NX = n => U.findIndex(x => x.u.name === n);
+       var EL = (i, a) => ({ getAttribute: k => k === "data-i" ? String(i) : k === "data-arg" ? a : null, value: "" });
+       var DIS = n => { V.actions = null; shipAct("actions", EL(NX(n), null)); var main = renderActions(); shipAct("actab", EL(null, "dis")); return { main: main, tab: renderActions() }; };
+       var GO = doc => { newGame(resolveFleet(doc)); V.screen = "setup"; save(); render(); U.forEach((x, i) => { if(x.R.kind === "ship" && G.st[i].ld == null) setLd(i, 8); }); act("start", null); };`);
+    const dis = n => JSON.parse(P(`JSON.stringify(DIS(${JSON.stringify(n)}))`)), tap = a => P(`shipAct("acdis", EL(null, "${a}")); renderActions()`);
+
+    const N = list(/^Necrons/);
+    pg.ctx.__doc = { ln: N.nm, limit: 9000, units: [saved(N, /^Tombships$/, /^Cairn/, 1, "Tomb"),
+      Object.assign(saved(N, /^Raiders$/, /^Jackal/, 2, "Jackals"), { sq: "X" }), Object.assign(saved(N, /^Raiders$/, /^Dirge/, 2, "Dirges"), { sq: "X" })] };
+    P(`GO(__doc)`);
+    const t = dis("Tomb");
+    check("smoke: a Necron ship fades out without a roll: one button, no modifiers to count (Fleets p. 404, T68)",
+          /Fade out/.test(t.tab) && !/Roll 2D6|Blast Markers within/.test(t.tab) && /no roll \(Fleets p\. 404\)/.test(strip(t.main)), strip(t.tab).slice(0, 300));
+    check("smoke: ... a capital ship that disengages counts 10 % undamaged, 25 % with any damage (Fleets p. 404)", /10% of its points undamaged, 25% with any damage/.test(strip(t.tab)), strip(t.tab).slice(0, 300));
+    const cel = k => strip(P(`(() => { V.actions = null; shipAct("actions", EL(NX("Tomb"), null)); shipAct("actab", EL(null, "cel")); shipAct("accel", EL(null, "${k}")); return renderActions(); })()`));
+    check("smoke: ... its reactive hull is said on gas, flares and radiation, not on asteroids (Fleets p. 404)",
+          ["gas", "flare", "radiation"].every(k => /reactive hull is immune/.test(cel(k))) && !/reactive hull is immune/.test(cel("asteroid")), cel("gas").slice(0, 200));
+    dis("Tomb");
+    check("smoke: ... and the tap disengages it", /Disengaged/.test(tap("pass")) && P(`G.st[NX("Tomb")].disengaged`) === true);
+    const j = dis("Jackals"); tap("pass");
+    check("smoke: raiders of two classes with one letter fade out together and concede 25 % (Fleets p. 404)",
+          /25% of its points/.test(strip(j.tab)) && P(`G.st[NX("Jackals")].disengaged && G.st[NX("Dirges")].disengaged`) === true &&
+          P(`vpOfGroup(NX("Jackals")) === Math.ceil((U[NX("Jackals")].R.points + U[NX("Dirges")].R.points) * 0.25)`) === true, P(`vpOfGroup(NX("Jackals"))`));
+
+    const C = list(/^Chaos . Black Crusade$/), D = Object.assign(saved(C, /^Battleships$/, /^Despoiler/, 1, "Daemon"), { upn: { "DAEMON SHIPS\u0001Daemonship: Battleship": "take" } });
+    pg.ctx.__doc = { ln: C.nm, limit: 9000, units: [D, saved(C, /^Cruisers$/, /^Murder/, 1, "Murder")] };
+    P(`GO(__doc)`);
+    const d = dis("Daemon"), m = dis("Murder");
+    check("smoke: a Daemonship drops back into the Warp without a roll and may return (Fleets p. 238, T68)", /Into the Warp/.test(d.tab) && !/Roll 2D6/.test(d.tab), strip(d.tab).slice(0, 300));
+    check("smoke: ... the Murder beside it tests as p. 56 says", /Roll 2D6/.test(m.tab) && !/synaptic/.test(m.tab), strip(m.tab).slice(0, 300));
+
+    const Y = list(/^Tyranids . Hive Fleet$/);
+    const hive = n => saved(Y, /^HIVE SHIPS$/, /^Hive ship/, 1, n);
+    pg.ctx.__doc = { ln: Y.nm, limit: 9000, units: [hive("Mother"), hive("Sister"), saved(Y, /^CAPITAL SHIPS$/, /^Cruiser/, 1, "Cruiser")] };
+    P(`GO(__doc); setLd(NX("Sister"), 10);`);
+    const y = dis("Cruiser"), h = dis("Mother");
+    check("smoke: a Tyranid cruiser disengages on the hive ship's Leadership after a synaptic control test (Fleets p. 420, T68)",
+          /First a synaptic control test/.test(y.tab) && /Ld 8 . roll 2D6, 8 or under/.test(strip(y.tab)), strip(y.tab).slice(0, 400));
+    P(`DIS("Cruiser"); shipAct("acset", EL(null, "hive:" + NX("Sister")))`);
+    check("smoke: ... the other hive ship's when it is the one in control", /Ld 10 . roll 2D6, 10 or under/.test(strip(P(`renderActions()`))), strip(P(`renderActions()`)).slice(0, 400));
+    check("smoke: ... a hive ship on its own", /Ld 8 . roll 2D6/.test(strip(h.tab)) && !/hive:/.test(h.tab), strip(h.tab).slice(0, 400));
+  });
+
+  /* Actions work with every tracking switch off, so what they mark for the
+     turn must outlive a reload; and UNDO past a switch turned off must not
+     bring back a modifier the page has no button for (1.1.2027). */
+  guard("marks with tracking off", () => {
+    const pg = open(), P = pg.P, L = pg.DATA.lists.find(x => /^Imperial Navy . Gothic Sector$/.test(x.nm));
+    pg.ctx.__doc = { ln: L.nm, limit: 9000, units: [saved(L, /^Cruisers$/, /^Lunar class cruiser$/, 1, "Alpha")] };
+    P(`TRACK.forEach(t => { OPT[t[0]] = false; }); newGame(resolveFleet(__doc)); V.screen = "setup"; save(); render(); setLd(0, 8); act("start", null);
+       act("disengage", 0, { ok: false, ms: [0] }); act("teleported", 0);`);
+    const guns = `PLAY.armament(U[0].R, G.st[0], G.fleet).every(w => !!w.silent)`;
+    check("smoke: a failed disengage silences the guns with every switch off (Rulebook p. 57)", P(guns) === true && /no fire\/orders/.test(P(`renderRow(0)`)));
+    P(`resumeGame(JSON.parse(JSON.stringify(G)))`);
+    check("smoke: ... and after a reload in the same turn, and the teleport attack is still spent (p. 92)", P(guns) === true && P(`G.st[0].teleported`) === true, P(`JSON.stringify(G.st[0])`));
+    P(`act("newturn", null)`);
+    check("smoke: ... until the next turn", P(guns) === false && P(`G.st[0].teleported`) === false);
+    P(`OPT.fleet = true; act("enemy", null); act("rad", -1, 1); act("track", null, "fleet");`);
+    const ld = P(`PLAY.leadership(U[0].R, G.st[0], G.fleet).now`);
+    P(`act("undo")`);
+    check("smoke: UNDO past a tracking switch turned off brings back no hidden Ld modifier", ld === 8 && P(`PLAY.leadership(U[0].R, G.st[0], G.fleet).now`) === 8, P(`JSON.stringify(G.fleet)`));
+    P(`OPT.orders = true; V.pop = { i: 0, kind: "order" }; act("track", null, "orders"); render();`);
+    check("smoke: turning order tracking off closes an open order box: an order given there would be tracked by nothing", P(`V.pop`) === null && !/Special orders/.test(strip(P(`renderRoster()`))));
+  });
+
   /* ------------ J233: every Ork Warlord aboard a ship of his own (T43) --- */
   guard("the Clanz Warlords", () => {
     const pg = open(), P = pg.P;
@@ -1221,8 +1289,10 @@ function run(check){
        not stop this player's own roster, whose bar shows both scores */
     P2(`V.side = "me"`);
     for (const [what, breakIt] of [["no groups", `delete s.G.grp`], ["groups of another length", `s.G.grp = s.G.grp.slice(1)`],
-                                   ["an empty state", `s.G.st[0] = null`], ["a state of the wrong shape", `s.G.st[1].members = 7; s.G.st[2] = []`]]) {
-      const own = P2(`(() => { const s = JSON.parse(JSON.stringify(__snap)); ${breakIt}; try{ takeSnapshot(s); return renderRoster(); }catch(e){ return "threw " + e.message; } })()`);
+                                   ["an empty state", `s.G.st[0] = null`], ["a state of the wrong shape", `s.G.st[1].members = 7; s.G.st[2] = []`],
+                                   ["members that are no list", `s.G.st.forEach(x => { x.members = true; })`], ["an empty member", `s.G.st.forEach(x => { x.members = [null]; })`],
+                                   ["units that are no list", `s.G.doc.units = true`], ["options that are no list", `s.G.doc.units[0].opts = true`]]) {
+      const own = P2(`(() => { const s = JSON.parse(JSON.stringify(__snap)); ${breakIt}; try{ takeSnapshot(s); return renderRoster() + renderVpSheet(); }catch(e){ return "threw " + e.message; } })()`);
       check("smoke: my own roster draws whatever the opponent's record holds: " + what, /Kill kroozer/i.test(strip(own)) && !/^threw/.test(own), strip(own).slice(0, 120));
     }
     P2(`takeSnapshot(__snap); V.side = "peer"`);

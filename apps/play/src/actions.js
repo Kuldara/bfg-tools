@@ -62,6 +62,9 @@ export function act(name, i, arg){
   if(name === "undo"){
     if(!appState.UNDO.length) return;
     appState.G = JSON.parse(appState.UNDO.pop());
+    /* a step from before a tracking switch was turned off brings back nothing
+       the page no longer shows a way to change */
+    normaliseUntracked(appState.G);
     clearRepairNotes();
     /* a helper's shown result went with what it marked */
     if(appState.V.actions) appState.V.actions.res = null;
@@ -136,6 +139,8 @@ export function act(name, i, arg){
     if(arg === "all"){ const on = !TRACK.every(t => OPT[t[0]]); TRACK.forEach(t => { OPT[t[0]] = on; }); }
     else OPT[arg] = !OPT[arg];
     saveOpts();
+    /* a box of orders left open under the menu would give one nothing tracks */
+    if(!OPT.orders && appState.V.pop && appState.V.pop.kind === "order") appState.V.pop = null;
     if(appState.G){ normaliseUntracked(appState.G); save(); }
     render(); return;
   }
@@ -172,7 +177,6 @@ export function act(name, i, arg){
       if(!appState.G.started || appState.V.screen === "setup") unapplyCards(skwCards(i));
       break;
     }
-    case "ldclear": st.ld = null; st.ldRoll = null; st.ldFrom = null; forgetLdDie(i); break;
     /* the set-up screen's dice (user 31.10.2026, RULINGS.md T44): only
        what is still without a value - there is no re-roll; a change after
        the roll is a manual input (user 31.10.2026). The Apply button under
@@ -345,7 +349,6 @@ export function act(name, i, arg){
       toast("Command check failed: no more special orders this turn except Brace (p. 48)"); break;
     case "clearorder": members(i).forEach(j => { appState.G.st[j].order = null; appState.G.st[j].braceTurn = 0; appState.G.st[j].braceCarry = null; }); appState.V.pop = null; break;
     case "boarding": st.boarding = !st.boarding; break;
-    case "nofire": st.noOrdersTurn = !st.noOrdersTurn; break;
     /* the helpers of a ship's Actions (ship-actions.js, p. 55-57, 92) */
     case "disengage":
       arg.ms.forEach(j => { const s = appState.G.st[j]; if(arg.ok) s.disengaged = true; else s.noOrdersTurn = true; });

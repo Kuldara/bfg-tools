@@ -49,8 +49,7 @@ export function boot(){
   var inPlay = /^#play=(.+)$/.exec(location.hash);
   var given = null;
   if(inPlay){ try{ given = JSON.parse(decodeURIComponent(inPlay[1])); }catch(e){} }
-  if(given){
-    loadEmbed(given);
+  if(given && loadEmbed(given)){
     var top = document.getElementById("top");
     var back = document.createElement("button");
     back.className = "ghost"; back.id = "backToPlay"; back.textContent = "\u2039 Play";

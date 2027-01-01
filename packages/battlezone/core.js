@@ -779,7 +779,8 @@ export const RULES = {
       ] },
       { head: 'Exceptions', cite: 'p. 110', items: [
         '<b>Eldar and their kin</b> may make a Leadership check to ignore every effect of a cloud, their escorts re-rolling free. A ship that passes takes no damage and suffers nothing from the contact.',
-        'If a ship with <b>0 shields</b> explodes from cloud contact, the explosion happens at the point where it entered the cloud.'
+        'If a ship with <b>0 shields</b> explodes from cloud contact, the explosion happens at the point where it entered the cloud.',
+        '<b>Necron</b> ships with a reactive hull are immune to its damage, Leadership and movement modifiers (Fleets p. 404).'
       ] }
     ]
   },
@@ -886,7 +887,8 @@ export const EVENT_RULES = {
       'One <b>Blast Marker</b> is placed sunward of every ship on the table.',
       'Any ship <b>without shields</b> suffers <b>one hit</b>, and takes <b>critical damage on a 4 or more</b>.',
       'Roll a D6 for <b>each ordnance marker</b> — on a <b>4 or more</b> it is removed from play.',
-      '<b>Eldar and their kin</b> may pass a Leadership check to ignore all of it, escorts re-rolling free. A ship that passes takes no damage and instead turns directly away from the flare and moves <b>2D6 cm</b>.'
+      '<b>Eldar and their kin</b> may pass a Leadership check to ignore all of it, escorts re-rolling free. A ship that passes takes no damage and instead turns directly away from the flare and moves <b>2D6 cm</b>.',
+      '<b>Necron</b> ships with a reactive hull are immune to its damage, Leadership and movement modifiers (Fleets p. 404).'
     ]
   },
   radiation: {
@@ -894,7 +896,7 @@ export const EVENT_RULES = {
     how: 'Roll a D6 for each burst generated, at the start of every turn. Each 5 or 6 triggers one, ' +
          'but only one burst happens per turn however many succeed. Unlike a flare, it can return every turn.',
     effects: [
-      'Every ship on the table <b>reduces its Leadership by the interference level for the rest of the turn</b>.',
+      'Every ship on the table <b>reduces its Leadership by the interference level for the rest of the turn</b>. <b>Necron</b> ships with a reactive hull do not (Fleets p. 404).',
       'While the burst lasts, a <b>Fleet Commander</b> may only use re-rolls on Command checks for his own ship or squadron.'
     ]
   }
