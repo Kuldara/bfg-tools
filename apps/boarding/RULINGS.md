@@ -60,8 +60,8 @@ hit-and-run and teleports p. 92.
    lets an escort save against a critical on a 4+, where RB p. 66 says "Escort
    ships which suffer a critical hit for any reason, such as during a boarding
    action, are automatically destroyed". The save is only in the example and the
-   entry does not say it changes the book, so the app keeps the book (provisional,
-   the owner has not decided).
+   entry does not say it changes the book, so the app keeps the book (the
+   owner's decision, 1.1.2027).
 8. **Tyranid spore cysts count as the defender's turrets** (REF and its example 3),
    added **after** the doubling.
 9. **A boarding Tyranid always gets the blast-marker modifier**, because boarding
