@@ -176,6 +176,7 @@ npm run serve -- --watch    # http://localhost:8800, rebuilds on change
 npm test                    # everything that needs only the repository
 npm run test:quick          # the same without the slow runs
 npm run check:books         # the checks against the PDFs (needs books/)
+npm run check:links         # asks every outside address of the Scenario Library (before its release)
 node tools/test.js --list   # every step and its command
 npm run og                  # link preview images (after a build; needs Chrome)
 ```

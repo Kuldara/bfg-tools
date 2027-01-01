@@ -13,7 +13,7 @@ Releases are tags `scenarios-v<version>`; the version is in `app.json`.
 ### Changed
 - **UX review (7.12.2026): the front page is on the screen at first paint.** The build draws the front page a first visitor on a phone gets and puts it in the page, so it shows with the styles and not after 1.4 MB of scenario files (largest paint on a slow phone profile 3.6 s -> 0.7 s, layout shift 0.18 -> 0). The page draws the same over it when its script has loaded; a saved state, a deep link or a wide screen starts empty as before.
 - The same review: *Set-up steps* button from a scenario's glance down to its steps on a phone; the record dot and the star have 44 px hit areas; fields are 16 px for a finger; the phone's top bar no longer breaks the back link onto two lines; the light theme's blue, green and amber read 4.5:1.
-- Fleets WiP v0.40 and Rulebook v1.11 (29.10.2026): "FL p." citations are v0.40 pages. The link to the Fleets PDF on specialist-arms.com still opens v0.36, the version hosted there, at the page with the same text.
+- Fleets WiP v0.40 and Rulebook v1.11 (29.10.2026): "FL p." citations are v0.40 pages.
 
 ### Removed (for developers)
 - The discovery lab (`lab/`, prototypes B-G, built only with `BFG_LAB=1`) and its
@@ -29,6 +29,8 @@ Releases are tags `scenarios-v<version>`; the version is in `app.json`.
   and the chosen name are remembered.
 
 ### Fixed
+- **"Open the original" opens the book again** (1.1.2027). specialist-arms.com now hosts Rulebook v1.11 and Fleets v0.40: the links to v1.10 answered "not found", and those to Fleets opened v0.40 at v0.36's pages. They lead to the hosted editions, at the page cited. Warp Rift 48-50 are hosted too, and their scenarios have a link. `npm test` checks the editions and pages; `npm run check:links` asks every address and is for before a release.
+- A damaged link to a record of marks left the page empty; it now says the link held no marks (1.1.2027).
 - **Book pages** (31.12.2026): some thirty "FL p." citations still had the pages of Fleets v0.36, or a page beside the right one (the Convoy threat tables are on pp. 208-209, the Chaos Space Hulk on 288-290). `extractor/check_cited_pages.py` now reads them all against the book.
 - Book of the Void, *Solar Collectors*: the references now point to the
   right Rulebook pages, Flare region p. 107 (was 106) and Miserable defeat

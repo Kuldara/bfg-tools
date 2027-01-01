@@ -28,7 +28,7 @@ export function parseHash() {
 }
 export function render(keepScroll) {
   const y = window.scrollY, stick = document.querySelector(".mapstick > .col:last-child"), sy = stick ? stick.scrollTop : 0;
-  if (/^#\/rec\//.test(location.hash)) { importRec(decodeURIComponent(location.hash.slice(6))); try { history.replaceState(null, "", "#/"); } catch (e) {} }
+  if (/^#\/rec\//.test(location.hash)) { let rec = ""; try { rec = decodeURIComponent(location.hash.slice(6)); } catch (e) {} importRec(rec); try { history.replaceState(null, "", "#/"); } catch (e) {} }
   route = (routeHook && routeHook()) || parseHash();
   applyLayout();
   if (route.view === "list") renderList(); else if (route.view === "prep") renderPrep(); else if (route.view === "subplots") renderSubplots(); else if (route.view === "sources") renderSources(); else renderSc();
