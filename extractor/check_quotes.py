@@ -46,7 +46,7 @@ FAQ = books.FAQ2010_ALLIES
 #: A fourth source (the user's decision 20.10.2026): the High Admiralty's Collected FAQ
 #  2026 is the third authority alongside the books and wins over them in a conflict.
 #  The locked export is copied into the repository byte for byte
-#  (tulosteet/ref/warp_rift/faq2026_live_20261020.txt), so that a quotation
+#  (tulosteet/ref/warp_rift/faq2026_live_20270101.txt), so that a quotation
 #  that rests on it can be checked. The living document changes: a new export is not
 #  swapped in here without a check.
 FAQ2026 = books.FAQ2026

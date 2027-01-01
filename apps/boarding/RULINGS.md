@@ -49,6 +49,19 @@ hit-and-run and teleports p. 92.
    ship that "may defend against an enemy boarding action normally". Neither
    book says outright that a defender cannot; until 4.11.2026 the app offered it
    to a defending Mark of Khorne ship too.
+   **Since 1.1.2027 the D3 comes before the boarding dice** (FAQ 2026, *Khorne
+   Berserker tide*, added to the FAQ after Fleets v0.40): it is rolled when the
+   boarding starts and its damage counts whoever wins, a draw included; the ship
+   has no special orders until the end of its next turn. The app had offered it
+   after the result, and not in a draw. In a grapple it is offered in the first
+   round only. The same entry confirms the D3 for each ship and the free choice
+   of target. Its one D3 for an escort squadron does not come up here: the lists
+   give the Mark to capital ships. **One point is not followed:** its example
+   lets an escort save against a critical on a 4+, where RB p. 66 says "Escort
+   ships which suffer a critical hit for any reason, such as during a boarding
+   action, are automatically destroyed". The save is only in the example and the
+   entry does not say it changes the book, so the app keeps the book (provisional,
+   the owner has not decided).
 8. **Tyranid spore cysts count as the defender's turrets** (REF and its example 3),
    added **after** the doubling.
 9. **A boarding Tyranid always gets the blast-marker modifier**, because boarding

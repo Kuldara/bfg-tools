@@ -6,7 +6,7 @@ import { esc, prep, render } from "./render.js";
 import { diceReady, pending, resetRound } from "./action.js";
 import { openSheet, pickDp, pickFleet, pickShip, showMods, showValue } from "./sheets.js";
 import { shipOpts } from "./ship-options.js";
-import { R, cataDiceFor, cataNeeded, cataTableIdFor, clearHolo, closeResult, critTableIdFor, doHolo, doRoll, livingIdx, outcome, rng, roll, setTableFor, shipName, startMain } from "./rolling.js";
+import { R, cataDiceFor, cataNeeded, cataTableIdFor, clearHolo, closeResult, critTableIdFor, doHolo, doRoll, livingIdx, outcome, rng, roll, rollBoarding, setTableFor, shipName, startMain } from "./rolling.js";
 import { drawResult, reroll, rerollDie } from "./result-view.js";
 import { askReset, showRef } from "./reference.js";
 
@@ -38,35 +38,21 @@ function onDie(which, v, idx){
 
 
 /* ------------------------------------------------------------------ events */
-/* The Berzerker Tide, one Mark of Khorne ship at a time (FL p.250: "Any ships
-   with the Mark of Khorne conducting a boarding action may roll D3 extra
-   critical damage rolls"): key "att:2" is that side's ship 2. The player's own
-   D3 comes as n (user 4.11.2026: "let me roll the Berzerker Tide myself"); with
-   none the app rolls it. The extra rolls are critical damage rolls with no roll
-   to cause them (Remastered team on Discord, 27.9.2023: "Plus D3 critical damage
-   rolls. Not needing a 3+ first."); with several enemy ships the boarder picks the
-   ship for each roll (RULINGS.md 7). */
+/* The Berzerker Tide, one Mark of Khorne ship at a time, before the boarding
+   dice (RULINGS.md 7): key "att:2" is the boarder's ship 2. The player's own D3
+   comes as n (user 4.11.2026: "let me roll the Berzerker Tide myself") and can be
+   changed or taken back until the dice are rolled; with none the app rolls it,
+   and that roll stands. */
 function useTide(key, n){
-  var k = String(key).split(":")[0], si = +String(key).split(":")[1];
-  if(k !== "att") return;                 /* the boarding side only (RULINGS.md 7) */
-  if(!(n >= 1 && n <= 3)) n = 1 + Math.floor(rng()*3);
-  R.tide = R.tide || {};
-  if(R.tide[key]) return;
-  R.tide[key] = {n:n};
-  var other = k==="att" ? "def" : "att";
-  var targets = livingIdx(other);
-  /* one enemy ship: every roll hits it; several: the boarder picks the ship
-     for each roll (user 4.11.2026), and i stays null until then */
-  var choose = targets.length > 1;
-  for(var i=0;i<n && targets.length;i++){
-    R.crits.push({cid:"t"+k+si+"_"+i, to:other, i:choose ? null : targets[0], from:k, by:si, need:0, bonus:0, roll:null, hit:true,
-                  table:null, extra:null, followup:null, tide:true, choose:choose});
-  }
-  rollTideTables();
+  var cur = R.tide[key];
+  if(R.stage !== "tide" || (cur && cur.app)) return;
+  var app = !(n >= 1 && n <= 3);
+  if(cur && cur.n === n) delete R.tide[key];
+  else R.tide[key] = {n: app ? 1 + Math.floor(rng()*3) : n, app:app};
   drawResult();
 }
 /* The app's dice roll the table at once for every extra roll with a target. */
-function rollTideTables(){
+export function rollTideTables(){
   if(S.dice!=="digital") return;
   R.crits.filter(function(c){ return c.tide && !c.table && c.i!==null; }).forEach(function(c){
     var tid = critTableIdFor(c.to, c.i), T = B.CRIT_TABLES[tid];
@@ -150,9 +136,13 @@ function applyResult(){
   var spent = [];
   spendOncePerGame(spent);
   notes = notes.concat(spent);
-  S.round = 1;
+  /* a drawn round that only the Berzerker Tide hurt: the grapple goes on while
+     both sides have a ship left (RB p.90) */
+  var on = !R.score.winner && ["att","def"].every(function(k){ return livingIdx(k).length > 0; });
+  S.round = on ? S.round + 1 : 1;
+  var round = S.round;
   closeResult();
-  if(EMBED){ tellPlay({t:"result", ships:forPlay, spent:spent.length>0}); return; }
+  if(EMBED){ tellPlay({t:"result", ships:forPlay, spent:spent.length>0, round:on ? round : 0}); return; }
   if(notes.length) flash(notes.join(" · "));
 }
 /* "+2 to one boarding dice roll per game" (FL p.374): once it has been used in
@@ -266,6 +256,7 @@ export function wireEvents(){
       case "critex": { var ce = byKey(c); if(ce) ce.extra = v; drawResult(); break; }
       case "critfollow": { var cf = byKey(c); if(cf) setFollowupFor(cf, v); drawResult(); break; }
       case "tide": useTide(c, v); break;
+      case "tidego": rollBoarding(R.tide); break;
       case "tidetgt": tideTarget(c, v); break;
       case "reroll": reroll(c); break;
       case "rerolldie": rerollDie(c, v, +(t.dataset.idx || 0)); break;

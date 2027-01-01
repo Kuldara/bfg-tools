@@ -101,7 +101,8 @@ if(typeof window !== "undefined" && window.addEventListener) window.addEventList
   if(m.spent){ G.wlSpent = G.wlSpent || {}; mine.forEach(j => { G.wlSpent[j] = 1; }); }
   if(m.t === "round"){ G.board = { sig: frame.mine, round: m.round }; save(); return; }
   if(m.t !== "result") return;
-  G.board = null;
+  /* round: a draw with Berzerker Tide damage, and the grapple goes on */
+  G.board = m.round ? { sig: frame.mine, round: m.round } : null;
   closeFrame();
   const ships = m.ships || [], byUnit = {};
   ships.forEach(x => { if(x.pj != null) (byUnit[x.pj] = byUnit[x.pj] || []).push(x); });

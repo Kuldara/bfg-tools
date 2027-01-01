@@ -268,6 +268,8 @@ TM("wr-shattered-gate", { z: "any", by: "src", rolls: "d6+2", everyArea: true, e
   keep: (v, W, H) => [{ shape: "circle", x: W / 2, y: H / 2, r: 15 }],
   why: "The source: D6+2 phenomena around the gate, none within 15 cm of it (Warp Rift 47). Roll the battlezone for them, or pick one." });
 TM("wr-srinagar", { z: [4, 3], by: "src", note: "Two adjacent sunward edges: the bands follow the left one here." });
+TM("wr-scavengers-assemble", { z: 5, by: "src", why: "The source: the Outer Reaches, nothing within 20 cm of the centre (Warp Rift 50).",
+  keep: (v, W, H) => [{ shape: "circle", x: W / 2, y: H / 2, r: 20 }] });
 
 /* ---------------------------------------------------------------- fan supplements: Tournament Mission Pack, Advanced Scenarios */
 TM("fan-t-manna", { z: "any", by: "book", warn: TURNS_FREE });

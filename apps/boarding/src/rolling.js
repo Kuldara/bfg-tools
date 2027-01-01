@@ -6,7 +6,7 @@ import { S, eShip, eSide, profile } from "./state.js";
 import { prep, render } from "./render.js";
 import { clearPending, pending } from "./action.js";
 import { drawResult } from "./result-view.js";
-import { setFollowupFor } from "./events.js";
+import { rollTideTables, setFollowupFor } from "./events.js";
 
 /* ------------------------------------------------------------------ rolling */
 /* Math.random looked up at each roll, not taken once at load: a test that
@@ -34,7 +34,21 @@ export function clearHolo(){
     S[k].ships.forEach(function(u){ delete u.holo; });
   });
 }
+/* The Mark of Khorne ships of the boarding side that may use the Berzerker Tide.
+   The D3 is rolled "when starting the boarding action" (FAQ 2026, *Khorne
+   Berserker tide*; RULINGS.md 7): before the boarding dice, whatever they then
+   say, and not again in a later round of the same grapple. */
+export function tideShips(){
+  if(S.round > 1 || !B.extraCritRolls(eSide("att"))) return [];
+  return livingIdx("att").filter(function(i){ return B.has(eSide("att").ships[i], "khorne"); })
+    .map(function(i){ return {k:"att", i:i, key:"att:"+i}; });
+}
 export function doRoll(){
+  if(tideShips().length){ showResult({stage:"tide"}); return; }
+  rollBoarding({});
+}
+/* The boarding dice themselves; tide holds the D3s chosen before them. */
+export function rollBoarding(tide){
   var a = [], d = [];
   if(S.dice === "digital"){
     for(var i=0;i<prep.att.dice;i++) a.push(roll());
@@ -44,7 +58,7 @@ export function doRoll(){
     d = (pending.def || []).slice(0, prep.def.dice);
   }
   var rolls = {att:a, def:d};
-  showResult({score:B.score(prep, rolls), rolls:rolls});
+  showResult({score:B.score(prep, rolls), rolls:rolls, tide:tide});
 }
 
 /* ------------------------------------------------------------------- result */
@@ -150,10 +164,11 @@ export function cataNeeded(){
 
 function showResult(o){
   R = {score:o.score||null, holo:o.holo||null, rolls:o.rolls||{att:[],def:[]}, rrDice:{},
-       stage:"main", crits:[], alloc:{att:[],def:[]}, cata:{}, rerolled:{}, seq:0};
+       stage:o.stage||"main", crits:[], alloc:{att:[],def:[]}, cata:{}, rerolled:{}, seq:0, tide:o.tide||{}};
   /* A re-roll is decided on the boarding result alone, so nothing else is
      rolled until the offer has been taken or passed (FL p.118, p.157, p.312). */
-  if(R.score && prep && (prep.att.reroll || prep.def.reroll)) R.stage = "reroll";
+  if(R.stage === "tide") { /* the D3s first: nothing is rolled yet */ }
+  else if(R.score && prep && (prep.att.reroll || prep.def.reroll)) R.stage = "reroll";
   else startMain();
   document.getElementById("resultSheet").hidden = false;
   drawResult();
@@ -165,6 +180,21 @@ export function startMain(){
     R.alloc = initAlloc();
     if(S.dice === "digital") autoCrits();
   }
+  addTideCrits();
+}
+/* The Tide's extra rolls are critical damage rolls with no roll to cause them,
+   won, lost or drawn (RULINGS.md 7). One enemy ship: every roll hits it; several:
+   the boarder picks the ship for each roll (user 4.11.2026), and i stays null
+   until then. */
+function addTideCrits(){
+  var targets = livingIdx("def"), choose = targets.length > 1;
+  Object.keys(R.tide).forEach(function(key){
+    var si = +key.split(":")[1];
+    for(var i=0;i<R.tide[key].n && targets.length;i++)
+      R.crits.push({cid:"tatt"+si+"_"+i, to:"def", i:choose ? null : targets[0], from:"att", by:si, need:0, bonus:0, roll:null, hit:true,
+                    table:null, extra:null, followup:null, tide:true, choose:choose});
+  });
+  rollTideTables();
 }
 function autoCrits(){
   R.crits.forEach(function(c){

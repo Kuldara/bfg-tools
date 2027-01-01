@@ -173,6 +173,7 @@ Z("wr-norduun", "M", "Fixed: about 350–420 vs about 1020–1090", "Ships at li
 Z("wr-fall-of-hyra", "S", "Pre-made lists, about 740 each", "Each player takes a pre-made list of about 730–750 pts; a side may have several players.");
 Z("wr-shattered-gate", "SM", "750–1250 each", "750–1250 pts each, as agreed.");
 Z("wr-srinagar", "L", "2000 each", "2000 pts a side.");
+Z("wr-scavengers-assemble", "any", "Equal, as agreed", EQUAL);
 
 /* ---------------------------------------------------------------- Fan supplements: tournament */
 ["fan-t-manna", "fan-t-road-to-hell", "fan-t-space-power", "fan-t-edge-of-warp", "fan-t-scavenger", "fan-t-black-hole", "fan-t-bismark", "fan-t-unexpected",

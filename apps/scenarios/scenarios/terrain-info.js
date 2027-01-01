@@ -74,6 +74,10 @@ const TERR_INFO = {
     { n: "The Psultoroth nest", m: it => it.z === "circ" || (it.z === "text" && /nest/.test(it.l || "")), w: ["End of your turn", "Carrying eggs", "Leaving"],
       t: ["A 15 cm circle; the article gives it no other properties."] }
   ],
+  "wr-scavengers-assemble": [
+    { n: "The wreck’s remains", m: it => it.z === "mark" || it.z === "ring",
+      t: ["4D6 Blast Markers in the centre, removed in the End Phases as normal. The dashed ring is 20 cm from the centre: no phenomena inside it."] }
+  ],
   "wr-shattered-gate": [
     { n: "The webway gate", m: it => it.z === "mark" || (it.z === "ring" && it.s === "n"), w: ["The Gate", "If it is destroyed", "Turn 3", "Controlling the Gate"],
       t: ["No phenomena within 15 cm of it (the dashed ring)."] }

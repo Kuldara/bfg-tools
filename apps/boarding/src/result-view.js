@@ -5,7 +5,7 @@ import { B } from "./catalogue.js";
 import { S, eSide } from "./state.js";
 import { esc, prep } from "./render.js";
 import { diceInfo, fieldWord, fmt } from "./action.js";
-import { R, allocDone, cataDiceFor, cataNeeded, cataTableIdFor, critTableIdFor, livingIdx, outcome, roll, setTableFor, shipHp, shipName, sideName } from "./rolling.js";
+import { R, allocDone, cataDiceFor, cataNeeded, cataTableIdFor, critTableIdFor, livingIdx, outcome, roll, setTableFor, shipHp, shipName, sideName, tideShips } from "./rolling.js";
 
 /* ---------------------------------------------------------------- drawing -- */
 /* Escorts and Kroot Warspheres roll on no table; settle those before drawing so
@@ -28,6 +28,7 @@ function paint(box, html){
 export function drawResult(){
   var box = document.getElementById("resultBox");
   if(R.holo) return drawHolo(box);
+  if(R.stage==="tide") return drawTide(box);
   if(R.crits) resolveFreeTables();
   if(R.stage==="reroll") return drawReroll(box);
   if(R.stage==="cata") return drawCata(box);
@@ -38,14 +39,16 @@ export function drawResult(){
     h.push('<div class="verdict grapple"><div class="head">Grapple</div><div class="sub">'+
       'The ships grapple together and fight again in every following End Phase. Neither may move, '+
       'shoot or launch ordnance until one side is reduced to zero damage points. '+
-      'No damage and no critical hits this round.</div></div>');
+      (R.crits.length ? 'The Berzerker Tide still does its damage.' : 'No damage and no critical hits this round.')+'</div></div>');
+  }
+  if(!sc.winner && !R.crits.length){
     h.push('<div class="spacer"></div>');
     h.push('<div class="actRow"><button data-r="undo">Undo this roll</button>'+
       '<button class="primary" data-r="next">Next End Phase</button></div>');
     paint(box, h.join("")); return;
   }
 
-  h.push('<div class="verdict"><div class="head">'+esc(sc.result.name)+'</div><div class="sub"><b>'+
+  if(sc.winner) h.push('<div class="verdict"><div class="head">'+esc(sc.result.name)+'</div><div class="sub"><b>'+
     esc(sideName(sc.winner))+'</b> wins by '+sc.diff+'</div></div>');
 
   h.push(critBlock());
@@ -356,7 +359,7 @@ function damageBlock(){
   h.push('<div class="step" style="gap:4px">'+rows.join(""));
 
   /* the owning player distributes the boarding damage himself (p.91) */
-  var ids = livingIdx(sc.loser);
+  var ids = sc.loser ? livingIdx(sc.loser) : [];   /* a draw has no loser */
   var pool = ids.reduce(function(n,i){ return n + S[sc.loser].ships[i].dp; },0);
   var assignable = Math.min(sc.damage, pool);
   var wasted = sc.damage - assignable;
@@ -402,41 +405,49 @@ function arkBlock(){
    boarding action may roll D3 extra critical damage rolls if desired, but then
    it may not take any special orders (including Brace for Impact) in the next
    turn" (FL p.250) - so each Mark of Khorne ship of the side, with its own D3
-   and its own lost orders. The player's own D3 first, the app's roll beside it
-   (user 4.11.2026). The extra rolls need no roll to cause them (Remastered team
-   on Discord, 27.9.2023; RULINGS.md 7). Only the boarding side: a ship
-   "conducting a boarding action", where the other side may "defend against an
-   enemy boarding action" (RB p.89; user 4.11.2026). */
-function tideShips(){
-  var sc = R.score; if(!sc || !sc.winner) return [];
-  var out = [];
-  if(!B.extraCritRolls(eSide("att"))) return out;
-  livingIdx("att").forEach(function(i){ if(B.has(eSide("att").ships[i], "khorne")) out.push({k:"att", i:i, key:"att:"+i}); });
-  return out;
+   and its own lost orders, chosen before the boarding dice (FAQ 2026, *Khorne
+   Berserker tide*). The player's own D3 first, the app's roll beside it (user
+   4.11.2026). Only the boarding side: a ship "conducting a boarding action",
+   where the other side may "defend against an enemy boarding action" (RB p.89;
+   user 4.11.2026). RULINGS.md 7. */
+/* two ships of one class are Hades 1 and Hades 2 */
+function tideName(s, ships){
+  var same = ships.filter(function(o){ return shipName(o.k, o.i)===shipName(s.k, s.i); });
+  return esc(shipName(s.k, s.i) + (same.length > 1 ? " " + (same.indexOf(s) + 1) : ""));
 }
-function tideBlock(){
-  var ships = tideShips(); if(!ships.length) return "";
-  var h = [];
+function drawTide(box){
+  var ships = tideShips(), h = [];
+  h.push('<div class="verdict"><div class="head">Berzerker Tide</div><div class="sub">'+
+    'Decide before the boarding dice. The extra critical damage rolls count whoever wins (FAQ 2026).</div></div>');
   ships.forEach(function(s){
-    /* two ships of one class are Hades 1 and Hades 2 */
-    var same = ships.filter(function(o){ return o.k===s.k && shipName(o.k, o.i)===shipName(s.k, s.i); });
-    var used = R.tide && R.tide[s.key], nm = esc(shipName(s.k, s.i) + (same.length > 1 ? " " + (same.indexOf(s) + 1) : ""));
+    var used = R.tide[s.key], nm = tideName(s, ships);
     h.push('<div class="step'+(used?" done":"")+'"><div class="q"><b>Berzerker Tide</b> — '+nm+
       ' may roll D3 extra critical rolls, but may then take no special orders (Brace for Impact '+
-      'included) next turn (FL p.250).</div>');
-    if(used){
-      h.push('<div class="q" style="color:var(--dim)">D3: <b>'+used.n+'</b> automatic critical damage roll'+
-        (used.n===1?"":"s")+' (above). '+nm+' takes no special orders next turn.</div>');
+      'included) until the end of its next turn (FL p.250).</div>');
+    if(used && used.app){
+      h.push('<div class="q">D3: <b>'+used.n+'</b></div>');
     } else {
       h.push('<div class="dieRow '+s.k+'"><div class="lab '+s.k+'-lab">'+nm+'<br>D3</div>');
-      for(var n=1;n<=3;n++) h.push('<button class="die" data-r="tide" data-c="'+s.key+'" data-v="'+n+'">'+n+'</button>');
-      h.push(S.dice==="digital" ? '<button class="die tideroll" data-r="tide" data-c="'+s.key+'" data-v="0" title="The app rolls the D3">Roll</button>'
+      for(var n=1;n<=3;n++) h.push('<button class="die'+(used && used.n===n?" sel":"")+'" data-r="tide" data-c="'+s.key+'" data-v="'+n+'">'+n+'</button>');
+      h.push(S.dice==="digital" && !used ? '<button class="die tideroll" data-r="tide" data-c="'+s.key+'" data-v="0" title="The app rolls the D3">Roll</button>'
                                 : '<div style="flex:1 1 0"></div>');
       h.push('<div style="flex:2 1 0"></div></div>');
     }
     h.push('</div>');
   });
-  return h.join("");
+  h.push('<div class="spacer"></div>');
+  h.push('<div class="actRow"><button data-r="close">Close</button><button class="primary" data-r="tidego">'+
+    (Object.keys(R.tide).length ? "" : "No Tide: ")+(S.dice==="digital" ? "roll the boarding dice" : "show the result")+'</button></div>');
+  paint(box, h.join(""));
+}
+/* what the Tide costs, under the result */
+function tideBlock(){
+  var ships = tideShips();
+  return ships.filter(function(s){ return R.tide[s.key]; }).map(function(s){
+    var n = R.tide[s.key].n;
+    return '<div class="step done"><div class="q"><b>Berzerker Tide</b> — '+tideName(s, ships)+', D3: <b>'+n+
+      '</b> automatic critical damage roll'+(n===1?"":"s")+'. It takes no special orders, Brace for Impact included, until the end of its next turn.</div></div>';
+  }).join("");
 }
 
 /* -------------------------------------------------------- catastrophic ---- */

@@ -234,6 +234,47 @@
       if (!get(st, "pa", false)) return st.turn > 10 ? ["a", "Imperial victory", "No planetary assault in 10 turns."] : [null, "Battle in progress", "The Word Bearers must land troops."];
       return get(st, "half", false) ? ["b", "Word Bearers win", "Troops landed and the fleet got out."] : [null, "Pyrrhic Word Bearer victory (if they leave)", "Troops landed, but fewer than half the capital ships got out."]; },
     info: { bg: "Kor Phaeron’s Word Bearers, aided by the Black Legion sorcerer Tenebrus, raid the astropathic relay of Srinagar to learn the nature and whereabouts of the Star Child. Warned by the Astra Telepathica and the Inquisition, Group Mistress Athagey’s battlegroup is sent to defend it. The Saint Aster and its commander come from Guy Haley’s novels.", cr: [wrCredit(48, "Gagassi"), "Ship profiles for the Saint Aster and the Dominant Will on p. 7 of the same issue."] }
+  },
+  /* ------------------------------------------------------------ SCAVENGERS ASSEMBLE */
+  {
+    id: "wr-scavengers-assemble", grp: "untested", name: "Scavengers Assemble", series: "Salvage", trust: "untested",
+    why: NO_REPORT, src: "Warp Rift 50, p. 38", book: "K", suggest: null,
+    others: "Any fleets: scavengers picking the wreck clean, or rescuers looking for survivors.",
+    sides: { a: { n: "Fleet A" }, b: { n: "Fleet B" } },
+    pitch: "Something big died here, and its remains are still drifting. Grab what you can, keep the ship that carries it alive, and hold the field at the end for the rest.",
+    glance: [["Points", "Equal, as agreed"], ["Table", "180 × 120 cm if possible"], ["Battlezone", "Outer Reaches, 4D6 Blast Markers in the centre"], ["First turn", "The attacker"], ["Game ends", "When one fleet is gone"]],
+    bring: ["10 loot tokens, no larger than an ordnance marker", "Up to 24 Blast Markers", "Celestial phenomena"],
+    forces: { a: ["Agree a points limit; both fleets may spend all of it."], b: ["The same points limit."] },
+    draw: (v, W, H) => [R(0, 0, W, 30, "a", "Fleet A: 30 cm"), R(0, H - 30, W, 30, "b", "Fleet B: 30 cm"),
+      { z: "mark", x: W / 2, y: H / 2, s: "n", l: "the wreck" }, { z: "ring", cx: W / 2, cy: H / 2, r: 20, s: "n" }],
+    fit: () => [90, 90], srcTable: [180, 120],
+    mapNote: "No phenomena within 20 cm of the centre (dashed). Loot tokens go anywhere on the enemy’s half at least 10 cm from a table edge, a phenomenon and each other.",
+    steps: [
+      { t: "Before any phenomena, place 4D6 Blast Markers in the centre of the table (tool below): all that is left of a capital ship or a station. They are removed in the End Phases as normal." },
+      { t: "Outer Reaches: roll the celestial phenomena, or place them as you both agree, at least 20 cm from the centre." },
+      { t: "Each player rolls a D6. The higher chooses a long table edge and deploys first; then take turns placing one capital ship or escort squadron, within 30 cm of your own edge." },
+      { t: "Then take turns placing the 10 loot tokens, 5 each, on the enemy’s side of the table, each at least 10 cm from any other token, table edge or phenomenon. The player who deployed first starts." },
+      { t: "Who is the attacker: {a:att}. The attacker has the first turn." }
+    ],
+    stools: [{ k: "val", id: "bm", l: "Blast Markers in the centre (4D6)", opts: [], roll: () => dn(6) + dn(6) + dn(6) + dn(6) }],
+    notes: ["The source gives the attacker the first turn but never says who that is.", "The 30 cm deployment depth is only on the source’s map. “Their opponent’s side” is read here as the enemy’s half of the table.", "“The fleet that controls the battlefield” is read as the fleet that holds the field: no enemy ship left, and at least one operational ship of your own (RB p. 123).", "The source has no turn limit. For an evening game, agree one before you start; if both fleets are still there, nobody holds the field and the unclaimed tokens score nothing (Our suggestion)."],
+    refs: [["Outer Reaches", "RB p. 108"], ["Attackers and defenders", "RB p. 121"], ["Victory points, holding the field", "RB p. 123"]],
+    play: [
+      { w: "Picking up loot", t: "A ship whose base overlaps a token may pick it up, unless it is on All Ahead Full." },
+      { w: "Losing loot", t: "When a ship is destroyed, the tokens it carries are lost. Take them out of the game." },
+      { w: "Disengaging with loot", t: "A ship that disengages keeps its tokens, and they still score." }
+    ],
+    tools: [{ k: "counter", id: "ka", l: "Fleet A: tokens aboard", s: "a", max: 10 }, { k: "counter", id: "kb", l: "Fleet B: tokens aboard", s: "b", max: 10 }],
+    rtools: [
+      { k: "num", id: "va", l: "Fleet A: normal victory points", s: "a", after: v => v + " VP" }, { k: "num", id: "vb", l: "Fleet B: normal victory points", s: "b", after: v => v + " VP" },
+      { k: "num", id: "da", l: "Fleet A: total of a D6 for each token", s: "a", after: v => "+" + 10 * v + " VP" }, { k: "num", id: "db", l: "Fleet B: total of a D6 for each token", s: "b", after: v => "+" + 10 * v + " VP" }
+    ],
+    end: ["When one fleet has disengaged or is destroyed."],
+    win: ["Normal victory points (RB p. 123), plus D6 × 10 for each token your ships still hold, disengaged ships included.", "The fleet that holds the field also takes every unclaimed token.", "Most victory points wins."],
+    result(st) { const a = num(st, "va") + 10 * num(st, "da"), b = num(st, "vb") + 10 * num(st, "db");
+      if (!a && !b) return [null, "Count victory points", "Normal victory points, then a D6 for each token held, × 10."];
+      return a === b ? ["draw", "Draw", a + " VP each."] : [a > b ? "a" : "b", "Fleet " + (a > b ? "A" : "B") + " wins", "Fleet A " + a + " – Fleet B " + b + " VP, loot included."]; },
+    info: { bg: "When something mighty falls, scavengers gather over what is left. Now and then the survivors are lucky, and the ships that come are there to rescue them.", cr: [wrCredit(50, "Benitzcvf")] }
   }
   ]);
 })();

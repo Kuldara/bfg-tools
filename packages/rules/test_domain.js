@@ -846,6 +846,15 @@ if(VERBOSE) console.log("  (expectation kinds only in test_golden.js: " + [...sk
   { const L = list("Eldar — Iyanden Craftworld");
     expect("2 Dragonships, 2 Wraithships, Eldar Hero", fleet(L, 3000, [unit(L, "^Eldar Hero"), unit(L, "^Dragonship$"), unit(L, "^Dragonship$"), unit(L, "^Wraithship", 2)]), "^Dragonships$", false);
     expect("2 Dragonships, 2 Wraithships, Autarch", fleet(L, 3000, [unit(L, "^Eldar Autarch"), unit(L, "^Dragonship$"), unit(L, "^Dragonship$"), unit(L, "^Wraithship", 2)]), "^Dragonships$", true); }
+  /* FAQ 2026: no squadron of a Ghostship and a crewed Eldar ship */
+  { const L = list("Eldar — Iyanden Craftworld");
+    const wraith = ghost => { const u = unit(L, "^Wraithship"); u.sq = "A";
+      if(ghost) L.secs.forEach(s => s.ents.forEach(e => { if(e.l === "Ghostship") u.upgrades[DOMAIN.upgradeId(L.nm, s.t, e.l)] = "take"; }));
+      return u; };
+    const sq = (a, b) => fleet(L, 3000, [unit(L, "^Eldar Hero"), wraith(a), wraith(b)]);
+    expect("a Ghostship with a crewed Wraithship", sq(true, false), "^Ghostships in squadron A$", false);
+    check("two Ghostships may be a squadron", !chk(sq(true, true), "^Ghostships in squadron") && chk(sq(true, true), "^Squadron A$").ok === true, "");
+    check("two crewed Wraithships may be a squadron", !chk(sq(false, false), "^Ghostships in squadron") && chk(sq(false, false), "^Squadron A$").ok === true, ""); }
   /* Da Ork Clanz p.374: Space Hulk needs three Warlords (conditional_cap) */
   { const L = list("Orks — Da Ork Clanz");
     expect("Ork hulk with 2 Warlords", fleet(L, 3000, [unit(L, "^Ork Warlord"), unit(L, "^Ork Warlord"), unit(L, "^Ork hulk")]), "^Space Hulk$", false);

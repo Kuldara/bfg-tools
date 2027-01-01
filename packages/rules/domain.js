@@ -1830,7 +1830,7 @@ var __rules = (() => {
       wep: /^$/,
       up: /^ghostship/i,
       mentions: [/ghostship/i],
-      text: "Ghostship: normal Eldar Leadership. If it fails a Command check for Special Orders it may do nothing but move this turn, and no other Ghostship may test that turn (a failed Brace may still Brace, then does nothing but move next turn). Deathless: critical hits only on a 6. Uncrewed: no Aspect Warriors, no launch bays, no boarding or Hit & Run attacks; enemies get +1 boarding and +1 Hit & Run against it; damage control rolls half the dice. (Fleets p. 309)"
+      text: "Ghostship: normal Eldar Leadership. If it fails a Command check for Special Orders it may do nothing but move this turn, and no other Ghostship may test that turn (a failed Brace may still Brace, then does nothing but move next turn). Deathless: critical hits only on a 6. Uncrewed: no Aspect Warriors, no launch bays, no boarding or Hit & Run attacks; enemies get +1 boarding and +1 Hit & Run against it; damage control rolls half the dice. Squadrons only with other Ghostships. (Fleets p. 309; FAQ 2026)"
     },
     {
       id: "klaws",
@@ -6656,6 +6656,12 @@ var __rules = (() => {
     return { sqTags, sqOf };
   }
   var MECH_SQ = { s: "Mechanicus vessels cannot be placed in squadrons with Rogue Trader, regular Imperial Navy or Adeptus Astartes vessels.", pg: 122 };
+  var GHOST_SQ = "Ghostships cannot be in a squadron with crewed Eldar ships. (FAQ 2026, Can Craftworld Eldar Ghostships squadron with crewed Eldar ships?)";
+  function isGhostship(m) {
+    return takenUpgradeLabels(m.sel).some(function(l) {
+      return /^ghostship/i.test(l);
+    });
+  }
   var ALLY_SQ = { s: "Allied vessels taken in this way cannot be placed in squadrons with vessels in the core fleet unless specifically allowed to in the core fleet's list.", pg: 16 };
   var TYPE_SQ = { s: "The ships in a squadron can be of different classes as long as they are all of the same type.", pg: 95, rb: true };
   function checkSquadronMix(F) {
@@ -6718,6 +6724,16 @@ var __rules = (() => {
           t: "Mechanicus vessels in squadron " + tag,
           v: me.map(name).join(" + ") + " (Mechanicus) with " + other.map(name).join(" + "),
           s: citeText(MECH_SQ)
+        });
+      var ghost = ms.filter(isGhostship), crewed = ms.filter(function(m) {
+        return !isGhostship(m);
+      });
+      if (ghost.length && crewed.length)
+        out.push({
+          ok: false,
+          t: "Ghostships in squadron " + tag,
+          v: ghost.map(name).join(" + ") + " (Ghostship) with " + crewed.map(name).join(" + "),
+          s: GHOST_SQ
         });
       if (esc.length && !esc.some(function(m) {
         return m.own;

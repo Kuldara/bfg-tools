@@ -24,6 +24,7 @@ the Finnish backlog, `docs/history/registry/BACKLOG.md`.
 - The Tyranid fire ship drone is named "Fire Ship (Escort Drone)" in the fleet, folded or open (8.11.2026).
 
 ### Changed
+- **A Ghostship in a squadron with a crewed Eldar ship is a red row** (1.1.2027, FAQ 2026): Ghostships may squadron only with each other. Fleets p. 309 does not say it; the FAQ has it as a rule change.
 - The page is 147 kB smaller (31.12.2026): two of its fonts were in it two and three times over, once per weight. It looks the same to the pixel.
 - The rules engine answers in about a third of the time (31.12.2026); the answers are the same.
 - **UX review (7.12.2026): the builder on a phone, measured at 360 x 800 against WCAG 2.2 and the Core Web Vitals.**

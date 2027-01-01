@@ -134,6 +134,7 @@ const WR_RATE = {
       { id: "solo", l: "Without the linked Kill Team and One Page Rules games", d: "Orbital support still scores its point; skip its effect on the ground game. A boarded ship’s fate: a normal boarding action", o: 1 }] },
   "wr-shattered-gate": { r: "Book rules only; one holofield rule is unclear and the length is not given. No play report.",
     a: [{ id: "holo", l: "Gate holofield saves without Eldar", d: "Roll off for who rolls the Gate’s holofield saves", o: 1 }, WR_A.len] },
+  "wr-scavengers-assemble": { r: "Book rules only; the source does not say who the attacker is. No play report.", a: [WR_A.att] },
   "wr-srinagar": { r: "Named ships with fan-made profiles in the same issue, but any fleets can play; one ship has no profile.", t: ["Fan rules optional"],
     a: [{ id: "cb", l: "The Cantatum Bellum", d: "An Imperial cruiser of your choice; when it is destroyed, a warp rift opens where it was", o: 1 }] }
 };

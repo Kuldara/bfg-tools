@@ -2,6 +2,7 @@
    auxiliaries, Blood Axes, Wardens, Clanz, space hulks. Called by resolveFleet. */
 
 import { DEMIURG_CMD, SQ_BIG, SQ_CR, citeText, clanzTiddlas, isDemiurg, placeRe, placeTaken, sqClass } from "./fleet.js";
+import { takenUpgradeLabels } from "./upgrades.js";
 
 /* Squadrons by tag: sizes and classes. Returns the tags and their ships. */
 export function checkSquadrons(F){
@@ -58,10 +59,14 @@ export function checkSquadrons(F){
      with Rogue Trader, regular Imperial Navy or Adeptus Astartes vessels"
      (Fleets p. 122). A Mechanicus vessel is one bought from the Explorator
      list, whichever hull: its Lunar is as Mechanicus as its Ark.
+   - Ghostships: never with crewed Eldar ships (FAQ 2026). Fleets p. 309 does
+     not say so; the FAQ calls it an oversight and a rule change (1.1.2027).
    A squadron of borrowed escorts only has no list section to size it, so
    its own row's rule does (the source list's, else 2-6, p. 13).
    Da Ork Clanz is left to its own rules (commandeered escorts, p. 371). */
 var MECH_SQ = { s: "Mechanicus vessels cannot be placed in squadrons with Rogue Trader, regular Imperial Navy or Adeptus Astartes vessels.", pg: 122 };
+var GHOST_SQ = "Ghostships cannot be in a squadron with crewed Eldar ships. (FAQ 2026, Can Craftworld Eldar Ghostships squadron with crewed Eldar ships?)";
+function isGhostship(m){ return takenUpgradeLabels(m.sel).some(function(l){ return /^ghostship/i.test(l); }); }
 var ALLY_SQ = { s: "Allied vessels taken in this way cannot be placed in squadrons with vessels in the core fleet unless specifically allowed to in the core fleet's list.", pg: 16 };
 var TYPE_SQ = { s: "The ships in a squadron can be of different classes as long as they are all of the same type.", pg: 95, rb: true };
 export function checkSquadronMix(F){
@@ -89,6 +94,11 @@ export function checkSquadronMix(F){
     if(me.length && other.length)
       out.push({ ok: false, t: "Mechanicus vessels in squadron " + tag,
         v: me.map(name).join(" + ") + " (Mechanicus) with " + other.map(name).join(" + "), s: citeText(MECH_SQ) });
+    /* Ghostships and crewed vessels (T69): the books are silent, the FAQ is not */
+    var ghost = ms.filter(isGhostship), crewed = ms.filter(function(m){ return !isGhostship(m); });
+    if(ghost.length && crewed.length)
+      out.push({ ok: false, t: "Ghostships in squadron " + tag,
+        v: ghost.map(name).join(" + ") + " (Ghostship) with " + crewed.map(name).join(" + "), s: GHOST_SQ });
     /* borrowed escorts only: sized by their own row's rule */
     if(esc.length && !esc.some(function(m){ return m.own; })){
       var q = (esc[0].R && esc[0].R.squadron) || { min: 2, max: 6 };
